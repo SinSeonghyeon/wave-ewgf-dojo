@@ -19,16 +19,27 @@ module.exports = {
   pages: [
     {
       slug: 'guide/',
-      updated: '2026-10-16',
-      title: '鉄拳 三島系入力ガイド — 最風・ウェーブ・バックダッシュ・3+2連係',
+      updated: '2026-11-29',
+      title: '鉄拳の入力ガイド',
       description: '鉄拳8の三島系キャラの最風、風神ステップ連続(ウェーブ)、韓国式バックダッシュ、3+2からの最風連係をフレーム単位で解説する無料ガイド集です。表記と練習の順番もまとめました。',
-      lead: '三島道場の練習モードを作りながらまとめた入力解説です。まず表記を確認して、練習したい技のガイドへ進んでください。',
+      lead: '練習したい技を選んで、コマンドと入力タイミングを確認できます。',
       body: `
-<h2>このガイドについて</h2>
-<p>三島道場は、鉄拳の三島系キャラの要となる入力をブラウザでフレーム単位に判定する無料の練習ツールです。練習画面では結果を短く表示するだけなので、判定が<strong>なぜ</strong>そうなるのか、どの順番で練習すればよいのかをこのガイドにまとめました。すべての記事はサイトの実際の判定ルールと同じ基準で書いています。</p>
-<p>このサイトは非公式のファン製作ツールです。ゲームを起動せず、キーボード・パッド・レバーレス(ヒットボックス)の入力だけで判定し、ゲーム本体に接続したりマクロのように動作したりはしません。</p>
-
-<h2>表記</h2>
+<div class="guide-index">
+<ul class="cards">
+<li><a href="@guide/ewgf/"><span class="card-name">最風(最速風神拳)入力ガイド<span aria-hidden="true">→</span></span><code>6 · N · 2 · 3+RP</code><p>3とRPを同じフレームに。無足最風の入力も確認できます。</p><small class="card-video">動画</small></a></li>
+<li><a href="@guide/wave-dash/"><span class="card-name">ウェーブ(風神ステップ連続)ガイド<span aria-hidden="true">→</span></span><code>6N23 · 6 · N</code><p>キャンセルの6と次のステップの6を分けます。</p><small class="card-video">動画</small></a></li>
+<li><a href="@guide/wsc/"><span class="card-name">ウェーブキャンセル立ち途中RPガイド<span aria-hidden="true">→</span></span><code>6N23 · 4 · RP</code><p>4を入れるフレームとRPまでの間隔を合わせます。</p><small class="card-video">動画</small></a></li>
+<li><a href="@guide/backdash/"><span class="card-name">韓国式バックダッシュガイド<span aria-hidden="true">→</span></span><code>4 · 1 · 4 · N</code><p>キャンセルのタイミングを合わせて素早く下がります。</p><small class="card-video">動画</small></a></li>
+<li><a href="@guide/giwon-link/"><span class="card-name">3+2 → 最風連係ガイド<span aria-hidden="true">→</span></span><code>3+RP → 49f</code><p>3+RPの後、49Fまでに最風を出す連係です。</p><small class="card-video">動画</small></a></li>
+<li><a href="@guide/jfsr/"><span class="card-name">青ライガイド<span aria-hidden="true">→</span></span><code>6 · N · 3+RK</code><p>ファランの3とRKを同じフレームに。</p></a></li>
+<li><a href="@guide/tju/"><span class="card-name">挑発ジェットガイド<span aria-hidden="true">→</span></span><code>29f 6 · 30f N · 31f 4+RP</code><p>膝が当たった次のフレームから6 · N · 4+RP。</p><small class="card-video">動画</small></a></li>
+<li><a href="@guide/frames/"><span class="card-name">フレームと入力判定の仕組み<span aria-hidden="true">→</span></span><code>60 Hz</code><p>同じフレームの基準と入力機器による違い。</p><small class="card-video">動画</small></a></li>
+</ul>
+<div class="guide-video-links">
+<a href="https://www.youtube.com/shorts/obwjuT3O1UU" target="_blank" rel="noopener"><span aria-hidden="true">▶</span> 三島道場の使い方を動画で見る ↗</a>
+<a href="https://www.youtube.com/@master_shin" target="_blank" rel="noopener">master_shinのチャンネル ↗</a>
+</div>
+<details class="guide-basics"><summary>コマンド表記の読み方</summary>
 <p>すべての記事はテンキー表記を使います。キャラクターが右向きの場合の方向です。</p>
 <div class="table"><table>
 <tr><th>表記</th><th>方向</th><th>英語表記</th></tr>
@@ -40,18 +51,11 @@ module.exports = {
 <tr><td><code>N</code></td><td>ニュートラル(レバーを離した状態)</td><td>n</td></tr>
 </table></div>
 <p>ボタンは左パンチ1(LP)、右パンチ2(RP)、左キック3(LK)、右キック4(RK)です。本文の「ボタン2」はRPのことです。<code>+</code>は同時押し、スペースは順番の入力です。1フレーム(1f)は60分の1秒、約16.67msです。</p>
-
-<h2>ガイド一覧</h2>
-<ul class="cards">
-<li><a href="@guide/ewgf/">最風(最速風神拳)入力ガイド</a><p>6N23+2のジャストフレームの仕組み、風神拳になる理由、ニュートラル省略の623と無足最風6N3まで。</p></li>
-<li><a href="@guide/wave-dash/">ウェーブ(風神ステップ連続)ガイド</a><p>6N23 6 Nの繰り返しでキャンセル6と始動6を分ける方法、途切れる二つの原因、速くする順番。</p></li>
-<li><a href="@guide/wsc/">ウェーブキャンセル立ち途中RPガイド</a><p>ウェーブ中に後ろでキャンセルして立ち途中RPを出す入力。後ろ8・9・10fとRP間隔の組み合わせ表。</p></li>
-<li><a href="@guide/backdash/">韓国式バックダッシュガイド</a><p>414 Nの繰り返しで素早く下がる仕組み、キャンセルのタイミングと横キャンセルのミス。</p></li>
-<li><a href="@guide/giwon-link/">3+2 → 最風連係ガイド</a><p>3+2の硬直が解ける48fにニュートラル、49fまでに最風を出す連係の練習。</p></li>
-<li><a href="@guide/jfsr/">青ライガイド</a><p>ファラン6N3+4:3と4を同じフレームに。通常版や3RKが出る理由と練習方法。</p></li>
-<li><a href="@guide/tju/">挑発ジェットガイド</a><p>ブライアンの挑発(1+3+4):28Fの膝のあと29Fに6・30FにN・31Fに4+RP。キャンセル区間とガードされる理由。</p></li>
-<li><a href="@guide/frames/">フレームと入力判定の仕組み</a><p>60Hz枠による判定、ブラウザとゲームの違い、入力機器ごとの誤差と減らし方。</p></li>
-</ul>
+</details>
+<details class="guide-basics"><summary>はじめての方へ</summary>
+<h2>このガイドについて</h2>
+<p>三島道場は、鉄拳の三島系キャラの要となる入力をブラウザでフレーム単位に判定する無料の練習ツールです。練習画面では結果を短く表示するだけなので、判定が<strong>なぜ</strong>そうなるのか、どの順番で練習すればよいのかをこのガイドにまとめました。すべての記事はサイトの実際の判定ルールと同じ基準で書いています。</p>
+<p>このサイトは非公式のファン製作ツールです。ゲームを起動せず、キーボード・パッド・レバーレス(ヒットボックス)の入力だけで判定し、ゲーム本体に接続したりマクロのように動作したりはしません。</p>
 
 <h2>おすすめの練習順</h2>
 <ol>
@@ -63,15 +67,18 @@ module.exports = {
 
 <h2>運営者とお問い合わせ</h2>
 <p>三島道場は鉄拳を楽しむ個人開発者が運営しています。判定が実際のゲームと違うと感じたときや記事の誤りは、下のメールアドレスまでお知らせください。扱う情報は<a href="@privacy/">プライバシーポリシー</a>に、運営方針とお問い合わせ方法は<a href="@about/">サイトについて</a>にまとめています。</p>
+</details>
+</div>
 `,
     },
     {
       slug: 'guide/ewgf/',
-      updated: '2026-10-01',
+      updated: '2026-11-29',
       title: '最風入力ガイド — 6N23+2のジャストフレーム',
       description: '鉄拳の最速風神拳(最風、6N23+2)の入力をフレーム単位で解説します。風神拳になる理由、623のニュートラル省略、無足最風6N3、機器別のコツと練習順をまとめました。',
       lead: '最風はコマンドそのものより「3とボタン2を同じフレームに」入れるタイミングが要です。この記事はその1フレームのつかみ方を説明します。',
       body: `
+<p class="related-video"><strong>関連ショート</strong> <a href="https://www.youtube.com/shorts/obwjuT3O1UU" target="_blank" rel="noopener">道場で最風とウェーブを練習する ↗</a></p>
 <h2>最風とは</h2>
 <p>最風(最速風神拳、Electric Wind God Fist、EWGF)は三島系キャラが共有する代表的な技です。コマンドは<code>6 N 2 3+2</code>、略して<code>6N23+2</code>です。同じコマンドでも、ボタン2が3(↘)と<strong>同じフレーム</strong>に入れば最風、1フレームでも遅れると通常の風神拳になります。最風は風神拳より速く、ガードされても不利にならないため、三島系を使うなら必ず練習することになります。</p>
 
@@ -126,11 +133,12 @@ module.exports = {
     },
     {
       slug: 'guide/wave-dash/',
-      updated: '2026-10-01',
+      updated: '2026-11-29',
       title: 'ウェーブガイド — 6N23 6 Nの繰り返しとキャンセル6',
       description: '鉄拳三島系のウェーブ(風神ステップ連続)6N23 6 Nの入力を解説します。キャンセル6と始動6の分け方、途切れる原因、速くする練習順をまとめました。',
       lead: 'ウェーブは風神ステップを途切れさせずにつないで前に踏み込む移動です。要は3の後に入れる「キャンセル6」です。',
       body: `
+<p class="related-video"><strong>関連ショート</strong> <a href="https://www.youtube.com/shorts/obwjuT3O1UU" target="_blank" rel="noopener">道場で最風とウェーブを練習する ↗</a></p>
 <h2>ウェーブとは</h2>
 <p>風神ステップ(しゃがみダッシュ)は<code>6N23</code>で低い姿勢のまま前に滑る移動です。1回だけなら最後に短い硬直がありますが、3の直後に6を入れるとその硬直を切ってすぐ次のステップにつなげられます。これを連ねたものがウェーブで、表記は次のとおりです。</p>
 <p><code>6N23 6 N 6N23 6 N 6N23 …</code></p>
@@ -177,12 +185,13 @@ module.exports = {
     },
     {
       slug: 'guide/wsc/',
-      updated: '2026-10-11',
+      updated: '2026-11-29',
       title: 'ウェーブキャンセル立ち途中RPガイド — 後ろ8〜10fとRPの間隔',
       description: '鉄拳三島系のウェーブキャンセル立ち途中RPの入力をフレーム単位で解説します。斜め下前基準の後ろ入力8・9・10f、RP間隔の組み合わせ表、よくあるミスと10回チャレンジの練習法をまとめました。',
       lead: 'ウェーブ中に後ろでキャンセルし、立ち上がる瞬間にRPを押して立ち途中技を出す入力です。コマンドは合っているのに出ない理由は、ほとんどがタイミングにあります。',
       video: {id: 'bu4R8n7Y4J4', title: '웨캔기어 사용법, 커맨드는 맞는데 왜 안 될까? | 철권'}, videoNote: '動画は韓国語です。',
       body: `
+<p class="related-video"><strong>関連ショート</strong> <a href="https://www.youtube.com/shorts/pV20HzBoJ1c" target="_blank" rel="noopener">ウェーブキャンセルで合わせる二つのタイミング ↗</a></p>
 <h2>この入力について</h2>
 <p>ウェーブ(<code>6N23</code>)の途中で後ろ(4)を入れてしゃがみ状態を切り、立ち上がる瞬間にRPを押して立ち途中技を出します。概念上の入力順は次のとおりです。</p>
 <p><code>6 N 2 3 … 4 … RP</code></p>
@@ -234,11 +243,13 @@ module.exports = {
     },
     {
       slug: 'guide/backdash/',
-      updated: '2026-10-04',
+      updated: '2026-11-29',
       title: '韓国式バックダッシュガイド — 414 Nの繰り返しとキャンセルのタイミング',
       description: '鉄拳の韓国式バックダッシュ(414 Nの繰り返し)の仕組みとキャンセルのタイミングを解説します。1キャンセル、横キャンセルのミス、セット速度の段階とバックダッシュ10秒での練習法をまとめました。',
       lead: '韓国式バックダッシュは、バックダッシュの硬直を斜め下後ろ(1)で切ってすぐ次のバックダッシュにつなぎ、素早く下がる技術です。',
+      video: {id: 'MFZ09Nwddjk', title: '백대시에 대한 분석, 어디까지 알고 있니? | 철권'}, videoNote: '動画は韓国語です。',
       body: `
+<p class="related-video"><strong>関連ショート</strong> <a href="https://www.youtube.com/shorts/9XXAxN3xXcA" target="_blank" rel="noopener">キャラクター別バックダッシュのランク ↗</a></p>
 <h2>仕組み</h2>
 <p>鉄拳のバックダッシュは<code>4 N 4</code>で出ます。そのままだと1回下がった後に硬直があり、次のバックダッシュがすぐには出ません。この硬直を斜め下後ろ(1、↙)で切り、1からそのまま4へ倒して次の<code>4 N 4</code>を始めるのが韓国式バックダッシュです。</p>
 <p><code>4 N 4 1 4 N 4 1 4 N …</code> 略して<code>414 N 414 N …</code></p>
@@ -282,11 +293,13 @@ module.exports = {
     },
     {
       slug: 'guide/giwon-link/',
-      updated: '2026-10-01',
+      updated: '2026-11-29',
       title: '3+2 → 最風連係ガイド — 49フレームまでに最風',
       description: '鉄拳三島系の3+2(↘+RP)から最風へつなぐ連係をフレーム単位で解説します。40〜46fの始動6先行入力、48fのニュートラル、49fの最風という基準と練習方法をまとめました。',
       lead: 'これは技の名前ではなく連係です。3+2の硬直が解けた瞬間に最風を入れてつなぐリンクのことです。',
+      video: {id: '8YhAKsEC68Q', title: '풍신류의 로망, 기원초는 왜 어려울까? | 철권'}, videoNote: '動画は韓国語です。',
       body: `
+<p class="related-video"><strong>関連ショート</strong> <a href="https://www.youtube.com/shorts/4KKKcisv0ck" target="_blank" rel="noopener">3+2から最風をつなぐ実戦例 ↗</a></p>
 <h2>3+2と連係</h2>
 <p><strong>3+2</strong>は斜め下前(↘)を押したまま右パンチを押す技です。最風と手の形が同じなので、最風を狙ったのに前の<code>6N2</code>が抜けるとこの技が出ます。三島道場もこの場合は3+2として認め、「最風を狙ったなら6N23が抜けた」と併せて知らせます。</p>
 <p><strong>連係</strong>は3+2を当てた後、硬直が解ける瞬間に最風を入れてつなぐ<strong>リンク</strong>です。キャンセルやバッファで自動的につながるのではなく、決まったフレームまでに最風の入力を終える必要があります。</p>
@@ -367,11 +380,13 @@ module.exports = {
     },
     {
       slug: 'guide/tju/',
-      updated: '2026-10-16',
+      updated: '2026-11-29',
       title: '挑発ジェットガイド — ブライアンの挑発キャンセル29F最速コンボ',
       description: '鉄拳のブライアンの挑発ジェット(挑発からジェットアッパー)をフレーム単位で解説します。28Fのガード不能の膝、29Fに6・30FにN・31Fに4+RPの順番、キャンセルできる区間とガードされる理由、タイムラインでの練習方法をまとめました。',
       lead: '挑発ジェットは、ブライアンの挑発(1+3+4)の膝を当てたあと挑発をキャンセルし、ジェットアッパーをつなぐコンボ始動です。三島道場のキャラ選択でブライアンを選ぶと練習できます。',
+      video: {id: 'qViA8K8IBmU', title: '브라이언 도발과 도발 제트어퍼 완벽 가이드 | 철권'}, videoNote: '動画は韓国語です。',
       body: `
+<p class="related-video"><strong>関連ショート</strong> <a href="https://www.youtube.com/shorts/X4jDEjYFt9Q" target="_blank" rel="noopener">挑発ジェットのタイミングに挑戦 ↗</a></p>
 <h2>挑発ジェットとは</h2>
 <p>ブライアンの挑発(<code>1+3+4</code>)には、途中で膝を突き上げる攻撃判定があります。この膝は<strong>28フレーム</strong>に当たり、<strong>ガードできません</strong>。膝が当たった相手は一瞬固まり、その間に挑発をキャンセルしてジェットアッパー(<code>6 N 4+RP</code>、発生14フレーム)を入れるとコンボになります。これが挑発ジェットです。</p>
 <p>難しいのは猶予がまったくないことです。膝のヒット時の有利は+16なので、膝(28F)のあと<strong>44Fまで</strong>に当たる技だけがコンボになります。発生14Fのジェットアッパーを44Fに当てるには4+RPが31F、その前の6とNは1フレームずつなので、<strong>29Fに6・30FにN・31Fに4+RP</strong>の一通りしかありません。</p>
@@ -434,11 +449,13 @@ module.exports = {
     },
     {
       slug: 'guide/frames/',
-      updated: '2026-10-01',
+      updated: '2026-11-29',
       title: 'フレームと入力判定の仕組み — 60Hz枠と入力遅延',
       description: '格闘ゲームのフレームの考え方と、三島道場の60Hz枠による判定方式を解説します。ブラウザとゲームの違い、キーボード・パッド・レバーの入力誤差と減らし方をまとめました。',
       lead: '「1フレームのジャスト入力」とは何か、そしてブラウザの練習ツールがそれをどう測っているかを説明します。',
+      video: {id: '2Om0xSBKogE', title: '철권의 기묘한 판정에 대하여 - 히트박스편'}, videoNote: '動画は韓国語です。',
       body: `
+<p class="related-video"><strong>関連ショート</strong> <a href="https://www.youtube.com/shorts/ZqjmFsCPgxk" target="_blank" rel="noopener">ゲームの当たり判定と特許 ↗</a></p>
 <h2>フレームとは</h2>
 <p>鉄拳は1秒を60フレームに分けてゲームを進めます。1フレームは約16.67msで、技の発生・硬直・有利不利はすべてこの単位で表します。最風のように「ジャスト入力」が必要な技は、二つの入力が<strong>同じフレーム</strong>に入ると成功します。二つの入力の間隔が短くてもフレームの境目をまたげば失敗し、逆に間隔が少し長くても同じフレーム内なら成功します。</p>
 
@@ -530,7 +547,7 @@ module.exports = {
     },
     {
       slug: 'privacy/',
-      updated: '2026-10-16',
+      updated: '2026-11-29',
       title: 'プライバシーポリシー',
       description: '三島道場が扱う情報、ブラウザ保存領域の利用、広告(Google AdSense)のCookie、保管と削除の方法を説明します。',
       lead: '三島道場(mishimaryu.com、以下「本サイト」)には会員登録がなく、サービスに必要な最小限の情報だけを扱います。',
@@ -545,6 +562,7 @@ module.exports = {
 <li>練習記録、モード別の最高記録、累計統計、実績、衣装、出席報酬</li>
 <li>お知らせの既読、自分が押したいいね・よくないねの表示</li>
 <li>ニックネームと、そのニックネームの所有を確認するランダムなトークン</li>
+<li><strong>ページ閲覧集計</strong>: 直近7日間の人気ページを表示するため、ページごとの日別閲覧数を保存します。同じ日の重複集計を防ぐため、ブラウザにはページごとに最後に集計した日付を保存します。集計データにニックネームやブラウザ識別子は含まれません。 流入元は直前の道場ページ、または検索・YouTube・コミュニティなどの分類で集計します。外部の完全なURLや検索語は保存しません。</li>
 </ul>
 <p>設定画面の「記録・実績の初期化」は練習記録・統計・実績・衣装を初期化し、設定とニックネーム・トークンは保持します。ブラウザのサイトデータ削除はこのブラウザに保存された情報を消去しますが、サーバーの記録は削除しません。所有確認トークンも失われるため、自分のランキング記録の削除など所有確認が必要な機能は使えなくなります。</p>
 
@@ -597,3 +615,5 @@ module.exports = {
     },
   ],
 };
+
+require('./pageviews')(module.exports.pages);

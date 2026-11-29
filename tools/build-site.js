@@ -104,7 +104,8 @@ function contentPage(source, lang, slug, all=contentSources()){
   if(!page)throw new Error('Unknown content page: '+lang+' '+slug);
   const site=source.match(/<link rel="canonical" href="([^"]+)">/)[1];
   const rel=target=>'../'.repeat(1+slug.split('/').filter(Boolean).length)+target;
-  const at=target=>rel(lang+'/'+target); // same-language page, or the app for ''
+  const lobby=rel(lang+'/');
+  const at=target=>target ? rel(lang+'/'+target) : lobby+'?view=practice';
   const url=l=>site+l+'/'+slug;
   const isGuide=slug.startsWith('guide/')&&slug!=='guide/';
   // Colour tokens stay defined once, in src/style.css (decision 5(theme-layout)).
@@ -162,7 +163,7 @@ ${css}</style>
 </head>
 <body>
 <div class="page">
-<header class="top"><a class="brand" href="${at('')}">${escape(ui.siteName)}</a><nav>${nav}</nav><div class="langs">${langs}</div></header>
+<header class="top"><a class="brand" href="${lobby}">${escape(ui.siteName)}</a><nav>${nav}</nav><div class="langs">${langs}</div></header>
 ${isGuide?`<p class="crumbs"><a href="${at('guide/')}">${escape(ui.home)}</a> ›</p>\n`:''}<article>
 <h1>${escape(page.title)}</h1>
 <p class="lead">${escape(page.lead)}</p>

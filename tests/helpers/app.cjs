@@ -39,7 +39,7 @@ function boot(saved,fetch,env={}){ // fetch: optional stub for the backend calls
   const elements=new Map(), events={}, timers=new Map(); let next=1;
   function element(){
     return {textContent:'',innerHTML:'',style:{setProperty(k,v){this[k]=v;}},dataset:{},children:[],clientWidth:800,clientHeight:360,offsetWidth:180,offsetHeight:55,
-      classList:{add(){},toggle(){}},setAttribute(){},addEventListener(type,fn){this[type]=fn;},
+      classList:{add(){},toggle(){}},setAttribute(){},removeAttribute(){},addEventListener(type,fn){this[type]=fn;},
       querySelectorAll(){return [];},querySelector(){return element();},
       getBoundingClientRect(){return {width:800,height:360};},getContext(){return {setTransform(){}};}};
   }
@@ -48,7 +48,7 @@ function boot(saved,fetch,env={}){ // fetch: optional stub for the backend calls
   for(const id of ['setDlg','donateDlg','fitDlg','noticeDlg']) get(id).showModal=function(){this.open=true;};
   const context=vm.createContext({performance:{now:()=>now},document:{documentElement:{dataset:{pageLang:env.pageLang||''}},getElementById:get,querySelectorAll:()=>[],hasFocus:()=>true,hidden:false},
     navigator:{getGamepads:()=>pads},localStorage:{getItem:()=>saved===undefined?null:JSON.stringify(saved),setItem(){}},
-    matchMedia:()=>({matches:false}),devicePixelRatio:1,requestAnimationFrame(){},
+    matchMedia:()=>({matches:false}),devicePixelRatio:1,requestAnimationFrame:()=>next++,cancelAnimationFrame(){},
     addEventListener:(name,fn)=>{const previous=events[name];events[name]=(...args)=>{if(previous)previous(...args);fn(...args);};},
     setInterval:fn=>{const id=next++;timers.set(id,fn);return id;},clearInterval:id=>timers.delete(id),
     setTimeout:fn=>{const id=next++;timers.set(id,fn);return id;},clearTimeout:id=>timers.delete(id),...(fetch?{fetch}:{}),...env});

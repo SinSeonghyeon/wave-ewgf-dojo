@@ -16,8 +16,7 @@ function roomProject(p,c,width,height){
 // Embedded original wood/plaster atlas; same-origin data URL also works from file://.
 // Deterministic materials fill in while the atlas decodes or if it is unavailable.
 const ROOM_ATLAS='@@DATA_URI:assets/room-atlas.webp@@'; // tools/assemble.js inlines src/assets/room-atlas.webp
-const roomAtlas=typeof Image==='function'?new Image():null;
-if(roomAtlas)roomAtlas.src=ROOM_ATLAS;
+let roomAtlas;
 function roomTexture(kind){
   const c=document.createElement('canvas');c.width=256;c.height=512;const g=c.getContext('2d');
   if(roomAtlas&&roomAtlas.complete&&roomAtlas.naturalWidth){
@@ -154,7 +153,24 @@ function createDojo3D(canvas){
       gl.drawArrays(gl.TRIANGLES,0,state.count);return true;
     }};
 }
-const dojo3d=createDojo3D($('stageBack'));
+let dojo3d, stageFrame = null;
+function startStage(){
+  if(stageFrame!==null) return;
+  if(dojo3d===undefined){
+    if(typeof Image==='function'){
+      roomAtlas=new Image();
+      roomAtlas.src=ROOM_ATLAS;
+    }
+    dojo3d=createDojo3D($('stageBack'));
+  }
+  anim.lastT=0;
+  stageFrame=requestAnimationFrame(frame);
+}
+function stopStage(){
+  if(stageFrame===null) return;
+  cancelAnimationFrame(stageFrame);
+  stageFrame=null;
+}
 // Fallback uses the very same perspective and world seam, never independently scrolled image slices.
 function drawRoomFallback(g,c){
   const center=Math.floor(c.x/ROOM.bay)*ROOM.bay, left=center-36,right=center+36;
@@ -392,5 +408,5 @@ function frame(now){
     ctx.restore(); }
   ctx.restore();
   if(flash>0.02){ ctx.fillStyle = flashGold ? `rgba(255,222,120,${flash*0.55})` : `rgba(180,235,255,${flash*0.55})`; ctx.fillRect(0,0,W,H); flash*=0.85; } else { flash=0; flashGold=false; }
-  requestAnimationFrame(frame);
+  stageFrame=requestAnimationFrame(frame);
 }

@@ -19,16 +19,27 @@ module.exports = {
   pages: [
     {
       slug: 'guide/',
-      updated: '2026-10-16',
-      title: 'Tekken Mishima Input Guides — EWGF, Wave Dash, Backdash, d/f+2 Link',
+      updated: '2026-11-29',
+      title: 'Tekken Input Guides',
       description: 'Free frame-by-frame guides to the Tekken 8 Mishima inputs: EWGF, wave dash, Korean backdash and the d/f+2 → EWGF link, with notation and a practice order.',
-      lead: 'These guides explain the inputs behind Mishima Dojo\'s practice modes. Start with the notation, then open the guide for the move you are working on.',
+      lead: 'Choose a move to see its command and timing.',
       body: `
-<h2>About these guides</h2>
-<p>Mishima Dojo is a free browser tool that judges the core inputs of Tekken\'s Mishima-style characters frame by frame. The practice screen only has room for short verdicts, so these guides explain <strong>why</strong> an input is judged the way it is and in what order to practise. Every guide follows the same rules the app actually uses.</p>
-<p>The site is an unofficial fan project. It judges keyboard, gamepad and leverless (hitbox) inputs without the game running; it never connects to the game and does not act like a macro.</p>
-
-<h2>Notation</h2>
+<div class="guide-index">
+<ul class="cards">
+<li><a href="@guide/ewgf/"><span class="card-name">EWGF input guide<span aria-hidden="true">→</span></span><code>6 · N · 2 · 3+RP</code><p>Press d/f and RP on the same frame. Includes the Mist Step route.</p><small class="card-video">Video</small></a></li>
+<li><a href="@guide/wave-dash/"><span class="card-name">Wave dash guide<span aria-hidden="true">→</span></span><code>6N23 · 6 · N</code><p>Separate the cancel forward from the next dash’s forward.</p><small class="card-video">Video</small></a></li>
+<li><a href="@guide/wsc/"><span class="card-name">Wave-cancel WS upper guide<span aria-hidden="true">→</span></span><code>6N23 · 4 · RP</code><p>Time the back input and the gap before RP.</p><small class="card-video">Video</small></a></li>
+<li><a href="@guide/backdash/"><span class="card-name">Korean backdash guide<span aria-hidden="true">→</span></span><code>4 · 1 · 4 · N</code><p>Time the cancel to move back quickly.</p><small class="card-video">Video</small></a></li>
+<li><a href="@guide/giwon-link/"><span class="card-name">d/f+2 → EWGF link guide<span aria-hidden="true">→</span></span><code>3+RP → 49f</code><p>Link EWGF by frame 49 after d/f+2.</p><small class="card-video">Video</small></a></li>
+<li><a href="@guide/jfsr/"><span class="card-name">JF Sky Rocket guide<span aria-hidden="true">→</span></span><code>6 · N · 3+RK</code><p>Press Hwoarang’s d/f and RK on the same frame.</p></a></li>
+<li><a href="@guide/tju/"><span class="card-name">Taunt Jet Upper guide<span aria-hidden="true">→</span></span><code>29f 6 · 30f N · 31f 4+RP</code><p>Enter f · n · b+RP starting the frame after the knee hits.</p><small class="card-video">Video</small></a></li>
+<li><a href="@guide/frames/"><span class="card-name">Frames and input judging<span aria-hidden="true">→</span></span><code>60 Hz</code><p>How the trainer groups inputs and where devices differ.</p><small class="card-video">Video</small></a></li>
+</ul>
+<div class="guide-video-links">
+<a href="https://www.youtube.com/shorts/obwjuT3O1UU" target="_blank" rel="noopener"><span aria-hidden="true">▶</span> See Mishima Dojo in action ↗</a>
+<a href="https://www.youtube.com/@master_shin" target="_blank" rel="noopener">master_shin on YouTube ↗</a>
+</div>
+<details class="guide-basics"><summary>How to read the notation</summary>
 <p>All guides use numpad notation, assuming your character faces right.</p>
 <div class="table"><table>
 <tr><th>Numpad</th><th>Direction</th><th>Tekken notation</th></tr>
@@ -40,18 +51,11 @@ module.exports = {
 <tr><td><code>N</code></td><td>neutral (stick released)</td><td>n</td></tr>
 </table></div>
 <p>Buttons are 1 (left punch, LP), 2 (right punch, RP), 3 (left kick, LK) and 4 (right kick, RK). “Button 2” in the text means RP. <code>+</code> means pressed together, a space means one after another. One frame (1f) is 1/60 of a second, about 16.67ms.</p>
-
-<h2>Guides</h2>
-<ul class="cards">
-<li><a href="@guide/ewgf/">EWGF input guide</a><p>The just-frame rule behind f,N,d,d/f+2, why you get a plain WGF, the no-neutral 623 route and the f,N,d/f+2 shortcut.</p></li>
-<li><a href="@guide/wave-dash/">Wave dash guide</a><p>How to separate the cancel forward from the start forward in 6N23 6 N, the two ways a chain breaks, and how to build speed.</p></li>
-<li><a href="@guide/wsc/">Wave-cancel WS upper guide</a><p>Cancelling a wave dash with back and pressing RP as you rise: back on frame 8, 9 or 10 and the RP gap that goes with each.</p></li>
-<li><a href="@guide/backdash/">Korean backdash guide</a><p>Retreating fast with 414 N, cancel timing and the sidestep-cancel mistake.</p></li>
-<li><a href="@guide/giwon-link/">d/f+2 → EWGF link guide</a><p>Neutral on frame 48 and EWGF by frame 49 after d/f+2 recovers.</p></li>
-<li><a href="@guide/jfsr/">JF Sky Rocket guide</a><p>Hwoarang f,n,df:4: d/f and 4 on one frame, and why a normal Sky Rocket or d/f+4 comes out instead.</p></li>
-<li><a href="@guide/tju/">Taunt Jet Upper guide</a><p>Bryan's taunt (1+3+4): the knee on 28, then f on 29 · n on 30 · b+2 on 31. The cancel window and why it gets blocked.</p></li>
-<li><a href="@guide/frames/">Frames and input judging</a><p>The 60Hz grid, why a browser is not the game, and device timing errors.</p></li>
-</ul>
+</details>
+<details class="guide-basics"><summary>Getting started</summary>
+<h2>About these guides</h2>
+<p>Mishima Dojo is a free browser tool that judges the core inputs of Tekken\'s Mishima-style characters frame by frame. The practice screen only has room for short verdicts, so these guides explain <strong>why</strong> an input is judged the way it is and in what order to practise. Every guide follows the same rules the app actually uses.</p>
+<p>The site is an unofficial fan project. It judges keyboard, gamepad and leverless (hitbox) inputs without the game running; it never connects to the game and does not act like a macro.</p>
 
 <h2>Suggested order</h2>
 <ol>
@@ -63,15 +67,18 @@ module.exports = {
 
 <h2>Who runs this and how to reach us</h2>
 <p>Mishima Dojo is run by an individual developer who plays Tekken. If a verdict feels different from the game or a guide gets something wrong, please write to the address below. What the site stores is described in the <a href="@privacy/">privacy policy</a>, and how the site is run on the <a href="@about/">About &amp; contact</a> page.</p>
+</details>
+</div>
 `,
     },
     {
       slug: 'guide/ewgf/',
-      updated: '2026-10-01',
+      updated: '2026-11-29',
       title: 'EWGF Input Guide — the f,N,d,d/f+2 Just Frame',
       description: 'A frame-by-frame guide to the Tekken Electric Wind God Fist (EWGF, f,N,d,d/f+2): why you get a normal WGF, the 623 route, the f,N,d/f+2 shortcut, device tips and a practice plan.',
       lead: 'The hard part of the EWGF is not the motion but pressing d/f and button 2 in the same frame. This guide is about catching that one frame.',
       body: `
+<p class="related-video"><strong>Related Short</strong> <a href="https://www.youtube.com/shorts/obwjuT3O1UU" target="_blank" rel="noopener">How to practise EWGF and wave dash in the dojo ↗</a></p>
 <h2>What the EWGF is</h2>
 <p>The Electric Wind God Fist (EWGF) is the signature move shared by Mishima-style characters. The command is <code>f,N,d,d/f+2</code>, written <code>6N23+2</code> on this site. With the same motion, button 2 in the <strong>same frame</strong> as d/f gives the EWGF; one frame late gives the normal Wind God Fist (WGF). The EWGF is faster and safe on block, which is why every Mishima player drills it.</p>
 
@@ -126,11 +133,12 @@ module.exports = {
     },
     {
       slug: 'guide/wave-dash/',
-      updated: '2026-10-01',
+      updated: '2026-11-29',
       title: 'Wave Dash Guide — 6N23 6 N and the Cancel Forward',
       description: 'How the Tekken Mishima wave dash (chained crouch dashes, f,N,d,d/f f N) works: separating the cancel forward from the start forward, why chains break, and a plan to build speed.',
       lead: 'The wave dash chains crouch dashes without a break. The key is the “cancel forward” that comes right after d/f.',
       body: `
+<p class="related-video"><strong>Related Short</strong> <a href="https://www.youtube.com/shorts/obwjuT3O1UU" target="_blank" rel="noopener">How to practise EWGF and wave dash in the dojo ↗</a></p>
 <h2>What the wave dash is</h2>
 <p>The crouch dash (wind god step), <code>6N23</code>, slides the character forward in a low stance. On its own it ends with a short recovery, but a forward input straight after d/f cancels that recovery so the next dash can start at once. Chained together this is the wave dash:</p>
 <p><code>6N23 6 N 6N23 6 N 6N23 …</code></p>
@@ -177,12 +185,13 @@ module.exports = {
     },
     {
       slug: 'guide/wsc/',
-      updated: '2026-10-11',
+      updated: '2026-11-29',
       title: 'Wave-Cancel WS Upper Guide — Back on Frame 8–10, Then RP',
       description: 'A frame-by-frame guide to the Tekken Mishima wave-cancel while-standing upper: back input on frame 8, 9 or 10 after d/f, the matching RP gaps, common mistakes and how to practise.',
       lead: 'Cancel a wave dash with back, then press RP as you rise to get the while-standing upper. When the command is right but nothing comes out, the timing is almost always the reason.',
       video: {id: 'bu4R8n7Y4J4', title: '웨캔기어 사용법, 커맨드는 맞는데 왜 안 될까? | 철권'}, videoNote: 'Video in Korean.',
       body: `
+<p class="related-video"><strong>Related Short</strong> <a href="https://www.youtube.com/shorts/pV20HzBoJ1c" target="_blank" rel="noopener">Two timings to check for the wave-cancel upper ↗</a></p>
 <h2>What it is</h2>
 <p>The wave-cancel WS upper cuts the crouching state of a wave dash (<code>6N23</code>) with back (4), then presses RP while rising to get the while-standing move. Conceptually:</p>
 <p><code>6 N 2 3 … 4 … RP</code></p>
@@ -234,11 +243,13 @@ module.exports = {
     },
     {
       slug: 'guide/backdash/',
-      updated: '2026-10-04',
+      updated: '2026-11-29',
       title: 'Korean Backdash Guide — 414 N and Cancel Timing',
       description: 'How the Tekken Korean backdash (b,N,b,d/b repeated) works: the d/b cancel, the sidestep-cancel mistake, set speed grades and how to practise with Backdash 10s.',
       lead: 'The Korean backdash cancels the backdash recovery with down-back (1) and rolls straight into the next backdash to retreat fast.',
+      video: {id: 'MFZ09Nwddjk', title: '백대시에 대한 분석, 어디까지 알고 있니? | 철권'}, videoNote: 'Video in Korean.',
       body: `
+<p class="related-video"><strong>Related Short</strong> <a href="https://www.youtube.com/shorts/9XXAxN3xXcA" target="_blank" rel="noopener">Backdash tiers by character ↗</a></p>
 <h2>How it works</h2>
 <p>A backdash in Tekken is <code>4 N 4</code> (b,N,b). Left alone it has recovery, so the next backdash cannot come out immediately. The Korean backdash cancels that recovery with down-back (1, ↙) and rolls from 1 straight into 4 to start the next <code>4 N 4</code>.</p>
 <p><code>4 N 4 1 4 N 4 1 4 N …</code>, written <code>414 N 414 N …</code></p>
@@ -282,11 +293,13 @@ module.exports = {
     },
     {
       slug: 'guide/giwon-link/',
-      updated: '2026-10-01',
+      updated: '2026-11-29',
       title: 'd/f+2 → EWGF Link Guide — EWGF by Frame 49',
       description: 'A frame-by-frame guide to linking d/f+2 into EWGF in Tekken: pre-input forward on frames 40–46, neutral on 48, EWGF by 49, and how to practise it.',
       lead: 'This is a link, not a move: an EWGF entered the moment d/f+2 recovers.',
+      video: {id: '8YhAKsEC68Q', title: '풍신류의 로망, 기원초는 왜 어려울까? | 철권'}, videoNote: 'Video in Korean.',
       body: `
+<p class="related-video"><strong>Related Short</strong> <a href="https://www.youtube.com/shorts/4KKKcisv0ck" target="_blank" rel="noopener">d/f+2 into EWGF in a match ↗</a></p>
 <h2>d/f+2 and the link</h2>
 <p><strong>d/f+2</strong> is right punch pressed while holding down-forward. It shares a hand shape with the EWGF, so when you aim for an EWGF but drop the <code>f,N,d</code> you get this move instead. Mishima Dojo accepts it as d/f+2 and also tells you that the <code>6N23</code> was missing if you meant an EWGF.</p>
 <p>The <strong>link</strong> is landing d/f+2 and then entering an EWGF as soon as its recovery ends. Nothing cancels or buffers it for you; the EWGF input must be finished within a set frame.</p>
@@ -367,11 +380,13 @@ module.exports = {
     },
     {
       slug: 'guide/tju/',
-      updated: '2026-10-16',
+      updated: '2026-11-29',
       title: 'Taunt Jet Upper guide — Bryan\'s taunt cancel on frame 29',
       description: 'A frame-by-frame guide to Bryan\'s Taunt Jet Upper (TJU) in Tekken: the unblockable knee on frame 28, the f on 29 · n on 30 · b+2 on 31 order, the cancel window, why it gets blocked, and how to practice it with the timeline.',
       lead: 'The Taunt Jet Upper lands the knee of Bryan\'s taunt (1+3+4), cancels the taunt and links a Jet Upper into a combo. Pick Bryan in Mishima Dojo\'s character selector to practice it.',
+      video: {id: 'qViA8K8IBmU', title: '브라이언 도발과 도발 제트어퍼 완벽 가이드 | 철권'}, videoNote: 'Video in Korean.',
       body: `
+<p class="related-video"><strong>Related Short</strong> <a href="https://www.youtube.com/shorts/X4jDEjYFt9Q" target="_blank" rel="noopener">Try timing the Taunt Jet Upper ↗</a></p>
 <h2>What it is</h2>
 <p>Bryan\'s taunt (<code>1+3+4</code>) has a knee in the middle of it. The knee hits on <strong>frame 28</strong> and <strong>cannot be blocked</strong>. It leaves the opponent stuck for a moment; cancel the taunt in that moment and a Jet Upper (<code>f,n,b+2</code>, 14 frames) combos. That is the Taunt Jet Upper.</p>
 <p>The catch is that there is no slack at all. The knee is +16 on hit, so only a move that lands <strong>by frame 44</strong> combos. A 14-frame Jet Upper lands on 44 only when b+2 is on frame 31, and the f and n in front of it get one frame each: <strong>f on 29 · n on 30 · b+2 on 31</strong> is the only order that works.</p>
@@ -434,11 +449,13 @@ module.exports = {
     },
     {
       slug: 'guide/frames/',
-      updated: '2026-10-01',
+      updated: '2026-11-29',
       title: 'Frames and Input Judging — the 60Hz Grid and Input Lag',
       description: 'What a frame is in fighting games and how Mishima Dojo judges inputs on a 60Hz grid: why a browser differs from the game, device timing errors and how to reduce them.',
       lead: 'What “one-frame just input” means, and how a browser practice tool measures it.',
+      video: {id: '2Om0xSBKogE', title: '철권의 기묘한 판정에 대하여 - 히트박스편'}, videoNote: 'Video in Korean.',
       body: `
+<p class="related-video"><strong>Related Short</strong> <a href="https://www.youtube.com/shorts/ZqjmFsCPgxk" target="_blank" rel="noopener">Hit detection and patents in games ↗</a></p>
 <h2>What a frame is</h2>
 <p>Tekken runs at 60 frames per second. One frame is about 16.67ms, and startup, recovery and frame advantage are all given in frames. A “just” move like the EWGF needs two inputs in the <strong>same frame</strong>. Two inputs close in time can still fail if they straddle a frame boundary, and two a little further apart succeed if they fall in the same frame.</p>
 
@@ -530,7 +547,7 @@ module.exports = {
     },
     {
       slug: 'privacy/',
-      updated: '2026-10-16',
+      updated: '2026-11-29',
       title: 'Privacy Policy',
       description: 'What Mishima Dojo stores, how it uses browser storage, advertising (Google AdSense) cookies, and how to delete your data.',
       lead: 'Mishima Dojo (mishimaryu.com, “the site”) has no accounts and handles only the minimum information the service needs.',
@@ -545,6 +562,7 @@ module.exports = {
 <li>Practice records, best records per mode, running statistics, achievements, outfits and daily rewards</li>
 <li>Which announcements you have read and which posts you liked or disliked</li>
 <li>Your nickname and a random token that proves you own it</li>
+<li><strong>Page views</strong>: the site stores daily totals to display popular pages over the last seven days. The browser keeps the last counted date per page to prevent repeat counts on the same day. The totals do not contain nicknames or browser identifiers. Referrals are grouped by the previous dojo page or by categories such as search, YouTube and communities. Full external URLs and search terms are not stored.</li>
 </ul>
 <p>“Reset records &amp; achievements” in settings resets practice records, statistics, achievements and outfits; it keeps settings, your nickname and token. Clearing the site\'s data in your browser removes locally stored information but does not delete server records. It also removes your ownership token, so you will lose access to actions that require proof of ownership, such as deleting your leaderboard records.</p>
 
@@ -597,3 +615,5 @@ module.exports = {
     },
   ],
 };
+
+require('./pageviews')(module.exports.pages);

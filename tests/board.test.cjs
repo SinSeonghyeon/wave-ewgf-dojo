@@ -21,6 +21,61 @@ const owned = (w, env) => { const tokens = {}; return {
   tokens}; };
 const ch = code => String.fromCharCode(code);
 
+test('popular pages use seven KST days, exclude the lobby and only count known page IDs', async () => {
+  const w = await worker(), env = {DB:fakeD1()};
+  const day = 86400000;
+  const midnight = Date.UTC(2026, 10, 28, 15, 0);
+  const insert = env.DB.db.prepare('INSERT INTO pageviews (day,page,n) VALUES (?,?,?)');
+  insert.run(w.dayKey(midnight - 7 * day), 'guide/wsc/', 500);
+  insert.run(w.dayKey(midnight - 6 * day), 'guide/wsc/', 7);
+  insert.run(w.dayKey(midnight), 'lobby', 1000);
+  insert.run(w.dayKey(midnight + day), 'guide/wsc/', 250);
+  assert.equal((await post('/pageviews', {page:'unknown'}, midnight)(w, env)).status, 400);
+  assert.equal((await post('/pageviews', {page:'practice'}, midnight, {origin:'https://other.test'})(w, env)).status, 403);
+  const denied = {...env,PAGE_VIEW_LIMIT:{limit:async()=>({success:false})}};
+  assert.equal((await post('/pageviews', {page:'practice'}, midnight)(w, denied)).status, 429);
+  const hits = await Promise.all(Array.from({length:8}, () => post('/pageviews', {page:'practice'}, midnight)(w, env)));
+  assert.ok(hits.every(response => response.status===204));
+  const get = now => w.handle(req('/pageviews'), env, now).then(r=>r.json());
+  assert.deepEqual(await get(midnight), {
+    day:'2026-11-29', pages:[
+      {page:'practice', views:8, average:8/7, today:8},
+      {page:'guide/wsc/', views:7, average:1, today:0},
+    ],
+  });
+  const reads = env.DB.queries.filter(q=>q.includes('SUM(n) AS views')).length;
+  await get(midnight + 1000);
+  assert.equal(env.DB.queries.filter(q=>q.includes('SUM(n) AS views')).length, reads);
+  assert.deepEqual((await get(midnight + day)).pages.map(p=>[p.page,p.views,p.today]), [['guide/wsc/',250,250],['practice',8,0]]);
+});
+
+test('page source reports are private, validate source labels and preserve historic popularity totals',async()=>{
+  const w=await worker(), env={DB:fakeD1(),ADMIN_TOKEN:'test-admin'};
+  const counts = path => w.handle(req(path,{headers:{authorization:'Bearer test-admin'}}),env,NOW);
+  const page = 'guide/backdash/';
+  const path = '/admin/pageviews?days=7&page='+encodeURIComponent(page);
+  assert.equal((await w.handle(req(path),env,NOW)).status,403);
+  assert.equal((await counts('/admin/pageviews?days=31')).status,400);
+  assert.equal((await counts('/admin/pageviews?page=unknown')).status,400);
+  for (const source of ['https://google.com/?q=private','internal:private/',null]) {
+    assert.equal((await post('/pageviews',{page,source})(w,env)).status,400);
+  }
+  for (const source of ['youtube','youtube','internal:lobby','direct',undefined]) {
+    assert.equal((await post('/pageviews',{page,source})(w,env)).status,204);
+  }
+  await post('/pageviews',{page:'practice',source:'google'})(w,env);
+  const report = await (await counts(path)).json();
+  assert.deepEqual(report,{from:w.dayKey(NOW-6*86400000),through:w.dayKey(NOW),rows:[
+    {page,source:'youtube',views:2},
+    {page,source:'direct',views:1},
+    {page,source:'internal:lobby',views:1},
+    {page,source:'legacy',views:1},
+  ]});
+  const publicRows = await (await w.handle(req('/pageviews'),env,NOW)).json();
+  assert.deepEqual(publicRows.pages[0],{page,views:5,average:5/7,today:5});
+  assert.equal((await (await counts('/admin/pageviews')).json()).rows.length,5);
+});
+
 test('leaderboard ban lookup uses indexed nickname searches instead of scanning every registered nickname',async()=>{
   const w=await worker(), env={DB:fakeD1()};
   await w.handle(req('/top?board=wave10'),env,NOW);
@@ -650,4 +705,16 @@ test('migration 2026-10-16: an existing posts/replies table gets edited_at and d
   assert.ok(db.prepare('PRAGMA table_info(replies)').all().some(c => c.name === 'edited_at'));
   db.exec(fs.readFileSync(path.join(__dirname, '../worker/schema.sql'), 'utf8')); // schema.sql stays safe to re-run on the migrated database (creates replays)
   assert.ok(db.prepare("SELECT name FROM sqlite_master WHERE name='replays'").get());
+});
+test('every built article is navigable in the app and accepted by page view tracking',async()=>{
+  const {slugs}=require('../tools/build-site').contentSources();
+  const html=require('../tools/assemble').assemble();
+  const tree=html.slice(html.indexOf('id="navTree"'),html.indexOf('class="sidebar-tools"'));
+  const pages=[...tree.matchAll(/data-page="([^"]+)"/g)].map(match=>match[1]);
+  assert.deepEqual(pages.sort(),[...slugs].sort());
+  const w=await worker(), env={DB:fakeD1()};
+  for(const page of slugs) {
+    const response=await post('/pageviews',{page,source:'internal:'+page})(w,env);
+    assert.equal(response.status,204,page);
+  }
 });

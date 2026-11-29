@@ -134,7 +134,7 @@ test('donate: header/footer stay visible while the result prompt waits for a dai
     assert.equal(a.get('donateShare').hidden,true,l+' result prompt hidden without a personal best');
   }
   for(const id of ['donateTop','donateShareBtn','donateBtn']) assert.ok(html.includes('id="'+id+'" type="button"'),id+' is a button');
-  assert.ok(html.indexOf('id="donateShareBtn"')>html.indexOf('id="shareDlg"')&&html.indexOf('id="donateShareBtn"')<html.indexOf('id="donateDlg"'),'result-dialog button lives inside #shareDlg (not on the canvas)');
+  assert.match(html.match(/<dialog[^>]*id="shareDlg"[\s\S]*?<\/dialog>/)[0],/id="donateShareBtn"/,'result-dialog button lives inside #shareDlg');
   a.get('donateTop').click();assert.equal(a.get('donateChoose').hidden,false);assert.equal(a.get('donateKakao').hidden,true);
   let prevented=false;a.get('donateOptions').click({target:{closest:()=>({dataset:{opt:'kakao'}})},preventDefault(){prevented=true;}});
   assert.equal(prevented,true);assert.equal(a.get('donateKakao').hidden,false);assert.equal(a.get('donateChoose').hidden,true);
@@ -145,4 +145,34 @@ test('donate: header/footer stay visible while the result prompt waits for a dai
 test('every <dialog> pauses input through MODAL_IDS',()=>{
   const ids=[...html.matchAll(/<dialog[^>]*\bid="(\w+)"/g)].map(m=>m[1]);
   assert.deepEqual([...boot().MODAL_IDS].sort(),ids.sort(),'a new dialog must join MODAL_IDS (07-input.js), or input keeps judging behind it');
+});
+test('leaving practice stops donation time until fresh practice input',()=>{
+  const a=boot(undefined,undefined,{location:new URL('file:///dojo/index.html'),URLSearchParams});
+  a.practiceInput();
+  a.store.donatePlayMs=a.DONATE_ACTIVE_MS-1000;
+  a.setSiteView('reader');
+  a.time(2000);
+  assert.equal(a.practiceTick(),false);
+  a.setSiteView('practice');
+  a.time(3000);
+  assert.equal(a.practiceTick(),false);
+  assert.equal(a.store.donatePlayMs,a.DONATE_ACTIVE_MS-1000);
+  a.practiceInput();
+  a.time(4000);
+  assert.equal(a.practiceTick(),true);
+});
+test('the stage owns one animation frame while practicing and releases it in the reader',()=>{
+  let next=0;
+  const pending=new Set();
+  const a=boot(undefined,undefined,{
+    location:new URL('file:///dojo/index.html'),URLSearchParams,
+    requestAnimationFrame(){ pending.add(++next); return next; },
+    cancelAnimationFrame(id){ pending.delete(id); },
+  });
+  assert.equal(pending.size,1);
+  a.setSiteView('reader');
+  assert.equal(pending.size,0);
+  a.setSiteView('practice');
+  a.setSiteView('practice');
+  assert.equal(pending.size,1);
 });

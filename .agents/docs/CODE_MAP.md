@@ -7,7 +7,7 @@
 - 원본은 `src/`이고 저장소 루트에 `index.html`은 없다(2026-09-30, 결정 4). `tools/assemble.js`가 `src/app.html`의 `@@include <file>` 줄을 파일 내용으로 바꿔 **한 페이지**를 만든다. JS는 모두 IIFE 하나(`(() => { 'use strict'; … })();`) 안에 이어 붙으므로 파일끼리 최상위 이름을 그대로 공유한다. **include 순서가 실행 순서**다: 최상위에서 바로 실행되는 코드는 앞 파일의 `const`만 쓸 수 있다(함수 선언은 호이스팅되지만 함수 안에서 읽는 `const`는 그 함수가 **호출되는** 시점에 초기화돼 있어야 한다).
 - 새 JS 파일을 만들면 `src/app.html`에 include 줄을 넣고 이 파일 지도에 한 줄을 더한다(`tests/docs.test.cjs`가 빠진 파일을 잡는다). 파일 하나는 단독으로 파싱되는 문장들이어야 한다(문장 중간에서 자르지 않는다).
 - `src/assets/room-atlas.webp`는 `@@DATA_URI:assets/room-atlas.webp@@` 자리에 data URI로 들어간다. 배포 결과는 여전히 file://에서도 텍스처가 오염되지 않는 인라인 이미지다.
-- `node tools/build-site.js` → `_site/`(루트 + `ko/`·`en/`·`ja/` 언어별 앱 + 공개 자원 + `bgm/playlist.json`). 로컬 미리보기는 루트 `preview.cmd` 더블클릭(= 빌드 후 `tools/serve.js --open`, `--no-open`은 빌드만). `file://`로 `_site/index.html`을 직접 열면 가이드 같은 폴더 링크(/ko/guide/)가 브라우저 폴더 목록으로 열리므로 서버로 띄운다. 로컬 주소는 워커 `ALLOWED_ORIGINS` 밖이라 순위·한마디는 불러오지 못한다. `_site/`는 커밋하지 않는다.
+- `node tools/build-site.js` → `_site/`(루트 + `ko/`·`en/`·`ja/` 언어별 앱 + 공개 자원 + `bgm/playlist.json`). 로컬 미리보기는 루트 `preview.cmd` 더블클릭(= 빌드 후 `tools/serve.js --open`, `--no-open`은 빌드만). `file://`로 `_site/index.html`을 직접 열면 가이드 같은 폴더 링크(/ko/guide/)가 브라우저 폴더 목록으로 열리므로 서버로 띄운다. 로컬 주소는 워커 `ALLOWED_ORIGINS` 밖이라 순위·한마디는 불러오지 못한다. 기본 Worker 설정으로 로컬 HTTP 미리보기를 열면 오늘·누적 방문과 최근 7일 인기 페이지에 예시 데이터를 표시한다. `_site/`는 커밋하지 않는다.
 - Pages 배포: `.github/workflows/pages.yml`(main 푸시) = 단위 테스트(`SKIP_DOC_CHECKS=1`로 문서 검사만 건너뜀) → `build-site` → artifact. 문서 검사와 브라우저 스모크는 `.github/workflows/smoke.yml`(배포를 막지 않는 별도 워크플로, CI에서는 `tools/cdp.js`가 SwiftShader로 WebGL을 켠다).
 - 효과음은 `sfx/<이름>.mp3`. 2026-09-30 이동 전 주소로 열린 탭을 위해 빌드가 `_site/sfx-<이름>.mp3` 사본도 만든다(`tools/build-site.js`, 2026-10-31 이후 제거).
 - 무대 스프라이트 시트는 `sprites/<이름>.webp`(인라인하지 않는 같은 출처 파일, `CHARS[id].refs[기술]`이 가리킴 — 브라이언 `taunt`, 카즈야 `giwon`). 빌드(`_site/sprites/`)와 스모크(`stageAssets`)가 폴더째 복사하므로 폴더가 없으면 둘 다 멈춘다 — 코드와 같은 커밋에 넣는다.
@@ -53,7 +53,7 @@
 | `src/js/23-settings-ui.js` | 설정 대화상자, 컨트롤러 설정 하위 화면(`ctlView`), 바인딩 카드(`bindingCards`·`btnDots`·`padGlyph`), 모드 탭 클릭(`revealTab`), 1P/2P `setSide` |
 | `src/js/24-share-dialog.js` | 공유 카드 대화상자·복사·다운로드 |
 | `src/js/25-notices-ui.js` | 공지 대화상자·NEW 배지·자동 열기 |
-| `src/js/26-backend-config.js` | `BOARD_URL`(비우면 백엔드 UI 전체 숨김) |
+| `src/js/26-backend-config.js` | `BOARD_URL`(비우면 백엔드 UI 전체 숨김), 로컬 미리보기의 방문·인기 페이지 예시 데이터 |
 | `src/js/27-donate.js` | 후원 대화상자·결과창 안내·헤더 말풍선 |
 | `src/js/28-rewards.js` | 업적 카운터·보상 상자·잭팟 연출·옷장 대화상자 |
 | `src/js/29-backend.js` | 도전 완주 처리, 순위(등록·삭제·경합 방지, 옛 워커의 413이면 다시보기 없이 재등록, 다시보기가 있는 행의 ▶), 닉네임, 방문자, 한마디·답글·투표·본인 수정/삭제(`ownChange`·`live.edit`)·왕관(`crownHTML`, `live.crowns`) |
@@ -64,10 +64,13 @@
 | `src/js/34-share-draw.js` | 공유 카드 캔버스 그리기(`drawCard`) |
 | `src/js/35-dojo3d.js` | WebGL 3D 도장·Canvas 대체, `frame()` 렌더 루프(맨 앞에서 `replayFrame`), 게임 녹화 레퍼런스 스프라이트 `drawRefSprite`(`refSprite`·`refPlay`·`refStop`·`refPreload`·`refFrame`), 최속 제트어퍼 궤적(`juTrail`) |
 | `src/js/35-replay.js` | 다시보기(결정 39): 녹화 `recorder`(`recBegin`·`recDir`·`recBtn`·`recGo`·`recFinish`, 입력보다 늦은 프레임 처리는 `REC_TICK`), 재생 창 `player`(`replayLoad`·`replayFrame`·`replayStep`·`replayEnded`·`replayBoot`), 부모 페이지 대화상자(`replayOpen`·`replayMount`, `message` 주고받기) |
+| `src/js/35-site-nav.js` | 주소·브라우저 히스토리로 화면과 연습 캐릭터 복원, 로비·연습 진입 시 닉네임 확인. 로비 첫 진입 때 한마디 조회, 연습 진입·이탈 때 무대 루프 시작·정지(첫 진입 때 WebGL 초기화). 연습 보상·순위, 사이드바 글 목록 기반 라우팅, 가이드 본문과 최근 7일 인기 페이지 |
 | `src/js/36-boot.js` | 부트 순서 |
+| `src/assets/lobby-ewgf.webp` | 앱에서 EWGF! 성공 표시와 초풍 연출을 캡처한 입장 카드 그림. 조립 시 인라인 |
 | `src/assets/room-atlas.webp` | 목재/회벽 재질 아틀라스(자체 생성) |
 | `src/assets/portrait-kazuya.webp` · `src/assets/portrait-hwoarang.webp` · `src/assets/portrait-bryan.webp` | 캐릭터 선택 초상(tekken.com 공식 fighter-select 이미지를 240×300 WebP로 자름, 2026-10-11 사용자 결정 — 결정 3 예외. 브라이언은 2026-10-15 같은 예외 적용, 2026-10-16 사용자 확인). `CHARS[id].portrait`에 data URI로 인라인 |
 | `src/pages/ko.js` · `en.js` · `ja.js` | 가이드·소개·문의(`/<언어>/about/`)·개인정보처리방침 원고(CommonJS, 앱에 포함되지 않음). 세 파일은 같은 slug 순서와 `ui` 키. 본문 링크 `href="@<slug>"`는 같은 언어 페이지, `@`만 쓰면 연습 화면 |
+| `src/pages/pageviews-client.js` · `src/pages/pageviews.js` | 로비·연습·가이드 조회 전송 공용 함수, 정적 글의 집계 스크립트 생성 |
 | `src/pages/page.css` | 가이드·소개·개인정보 페이지 스타일. 색 토큰은 빌드가 `src/style.css`의 `:root`를 복사해 붙인다 |
 
 테스트·도구:
@@ -164,7 +167,7 @@
 원본 앱은 `src/`를 조립한 한 페이지이며 외부 라이브러리는 없다. `tools/build-site.js`가 I18N 사전의 정적 문자열로 최초 HTML을 번역해 `_site/ko/`·`en/`·`ja/`에 앱을 생성한다. 루트는 조립한 페이지 그대로다. 세 언어의 인라인 앱 스크립트는 원본과 동일하며 `data-page-lang`으로 고정 언어를 지정한다. 제목·설명·OG·JSON-LD·본문·접근성 문구를 언어에 맞추고 자원 경로는 루트 공유 자원으로 보정한다. 상대 `#` 링크는 그대로 유지한다.
 루트 및 생성 페이지에 기존 승인 AdSense 연결 스크립트를 유지한다.
 
-가이드·개인정보처리방침(2026-10-01, AdSense 심사의 "가치 없는 콘텐츠" 대응): `src/pages/{ko,en,ja}.js`의 원고를 `contentPage`가 `_site/<언어>/<slug>index.html` 정적 글로 만든다. 앱 스크립트는 없고 AdSense 연결 스크립트·JSON-LD(가이드는 Article)·Google Fonts만 쓴다. canonical은 각 주소, hreflang은 같은 slug의 ko/en/ja + x-default=영어. `sitemap.xml`은 루트 파일이 아니라 빌드가 앱 4 URL + 글 전체로 생성한다(`sitemap()`). 글 머리·바닥 메뉴는 연습·가이드·소개·문의·개인정보처리방침(`contentPage`의 `nav`). 앱 소개 블록 `#about`은 기본으로 펼친 `<details open>`이다(2026-10-16, 방문자가 접을 수 있고 상태는 저장하지 않음). 앱 푸터·소개 블록의 링크는 `data-page="<slug>"`로 표시하고, 빌드는 언어별 앱에서 그 언어 주소로, `applyStatic`은 현재 언어 주소로 바꾼다. 글마다 `updated: 'YYYY-MM-DD'`가 있고(없거나 형식이 틀리면 빌드 실패) 화면의 최종 수정일·JSON-LD `dateModified`·사이트맵 `<lastmod>`가 모두 이 값이다. **본문을 고치면 그 글의 `updated`를 그날로 고친다**(번역판도 고쳤으면 그 언어 것도). 구글은 lastmod가 실제 수정과 꾸준히 맞을 때만 믿으므로 글 단위로 두고, 앱 주소에는 정직한 수정일이 없어 lastmod를 넣지 않는다. changefreq는 쓰지 않는다. 모드 이름 옆 `?` 버튼(`#dGuide`, 새 탭)은 `MODES[mode].guide`의 글을 연다(`renderMode`). 영상은 글 항목의 `video: {id, title}`(선택 `videoNote`)로 넣으며, 빌드가 메타 줄 아래에 `youtube-nocookie.com/embed/<id>` iframe(lazy)과 YouTube 링크를 그린다. id는 11자 검사. 다른 iframe은 테스트가 막는다.
+가이드·개인정보처리방침(2026-10-01, AdSense 심사의 "가치 없는 콘텐츠" 대응): `src/pages/{ko,en,ja}.js`의 원고를 `contentPage`가 `_site/<언어>/<slug>index.html` 정적 글로 만든다. 앱 스크립트는 없고 AdSense 연결 스크립트·JSON-LD(가이드는 Article)·Google Fonts만 쓴다. canonical은 각 주소, hreflang은 같은 slug의 ko/en/ja + x-default=영어. `sitemap.xml`은 루트 파일이 아니라 빌드가 앱 4 URL + 글 전체로 생성한다(`sitemap()`). 글 머리·바닥 메뉴는 연습·가이드·소개·문의·개인정보처리방침(`contentPage`의 `nav`). 앱 소개 블록 `#about`은 기본으로 펼친 `<details open>`이다(2026-10-16, 방문자가 접을 수 있고 상태는 저장하지 않음). 앱 푸터·소개 블록의 링크는 `data-page="<slug>"`로 표시하고, 빌드는 언어별 앱에서 그 언어 주소로, `applyStatic`은 현재 언어 주소로 바꾼다. 글마다 `updated: 'YYYY-MM-DD'`가 있고(없거나 형식이 틀리면 빌드 실패) 화면의 최종 수정일·JSON-LD `dateModified`·사이트맵 `<lastmod>`가 모두 이 값이다. **본문을 고치면 그 글의 `updated`를 그날로 고친다**(번역판도 고쳤으면 그 언어 것도). 구글은 lastmod가 실제 수정과 꾸준히 맞을 때만 믿으므로 글 단위로 두고, 앱 주소에는 정직한 수정일이 없어 lastmod를 넣지 않는다. changefreq는 쓰지 않는다. 연습 정보 줄의 입력 가이드(`#dGuide`)는 `MODES[mode].guide`의 글을 본문에서 연다(`renderMode`, `openReader`). 사이드바 트리에도 기술별 가이드가 있다. 새 문서로 탐색하지 않아 BGM이 이어진다(결정 43(lobby-navigation)). 가이드 목록은 기술별 커맨드를 먼저 보여 주고, 표기법과 입문 설명은 기본으로 접어 둔다. 영상은 글 항목의 `video: {id, title}`(선택 `videoNote`)로 넣으며, 빌드가 메타 줄 아래에 `youtube-nocookie.com/embed/<id>` iframe(lazy)과 YouTube 링크를 그린다. id는 11자 검사. 다른 iframe은 테스트가 막는다.
 
 배포는 `.github/workflows/pages.yml`(main 푸시/수동 실행)의 단위 테스트 → Node 생성 → Pages artifact 게시다. 기존 main/root Jekyll 배포에서 사용자가 Pages Source를 GitHub Actions로 전환해야 한다. `_site/`는 빌드 때 교체하며 커밋하지 않는다. 공개 자원 화이트리스트로 CNAME·robots·이미지·효과음·검색 소유권 파일을 복사하고 BGM MP3/playlist.json을 생성한다.
 Worker·DB·도메인은 변경하지 않는다. 절차는 [LOCALIZED_PAGES.md](LOCALIZED_PAGES.md).
@@ -268,7 +271,7 @@ OG 카드   buildOgCard(): og.png용 소개 모델(style:'wood', hero:null, tagl
           claim이 서버 쪽 이유(taken·nick 외: 네트워크·5xx·429)로 실패하면 live.nickLater로 #nickLater("나중에 · 순위 없이 연습") 버튼이 나타나 게이트를 닫을 수 있다(서버가 죽어도 연습은 가능). openNick()은 진행 중인 측정 모드(running/cdTimer)을 endTrial(true)로 취소한다(모달은 입력만 멈추고 시계는 멈추지 않으므로).
           서버가 403 auth를 주면 lostNick()이 비우고, 결과 창이 열려 있거나 열리는 중(trial.openTimer)이면 live.nickLost만 켜 두었다가 #shareDlg close 때 게이트를 연다(모달 겹침 방지). 폼에서 내 닉의 대소문자/전각만 바꾼 경우(nickKey 동일)는 claim 없이 닫는다(서버는 409를 줄 것이므로). 한마디 폼은 #postNickLabel로 표시만
           boardFetch(path, init): fetch + JSON, 실패는 Error(message=서버 error 코드 또는 'http N'). AbortSignal.timeout(10초)로 멈춘 요청이 busy 플래그(게이트·등록·게시)를 영원히 붙들지 않게 한다
-          backendInit(): boardLoad·postsLoad·visitsLoad + 60초 setInterval(열린 탭에서 KST 날짜 전환과 미완료 방문 집계만 확인). 순위·한마디는 주기 조회하지 않는다(결정 24)
+          backendInit(): visitsLoad + 60초 setInterval(열린 탭에서 KST 날짜 전환과 미완료 방문 집계만 확인). 순위는 첫 연습 진입, 한마디는 첫 로비 진입 때 조회한다(결정 24).
           boardEntry(trial.result, mode): 순수. 측정 결과 → {board,win,lang,score,tie,detail}. wave10 score=대시/초·tie=최고 연속·detail{dashes,chain} / ewgf20 score=성공률·tie=−|mean|(−0 방지)·detail{hits,target,mean} / combo10 tie=detail.dps(측정 모드 중 cycles 평균 대시/초). 자유 연습·결과 없음 → null
           boardRowText(board,row): recText 재사용으로 표 셀 문자열(현재 언어)
           순위 등록: endTrial 끝에서 boardSubmit()을 항상 호출(토큰 없으면 no-op)하고 900ms 뒤 openShare()로 결과 창(#shareDlg)을 자동으로 연다(trial.openTimer는 창이 실제로 열릴 때까지 유지). boardSubmit은 시작 시점의 nick·board.tab을 기억해, 응답이 왔을 때 닉이 바뀌었으면 보드 데이터를 버리고, 사용자가 다른 탭으로 옮겼으면 탭을 되돌리지 않고 data[board]만 저장(seq는 탭이 그대로일 때만 올려 옛 로드를 버림).
@@ -278,7 +281,7 @@ OG 카드   buildOgCard(): og.png용 소개 모델(style:'wood', hero:null, tagl
           boardLoad는 GET /top?board=&nick=(hasNick()일 때만 store.nick. 토큰 없는 옛 닉으로 남의 행을 내 행처럼 보이지 않게); 삭제 중 호출되면 `loadAfterDelete`로 예약해 닉네임 변경 뒤 재조회를 잃지 않는다. boardDelete는 확인 후 `DELETE /score {board,nick,token}`으로 서버가 소유권을 검증해 현재 보드의 본인 행만 지우고, 돌려받은 top 모양으로 표·참가 수·wave cut을 갱신한다.
           `board.submitting` 중에는 삭제 버튼·실행을 막고, 삭제 중 완주한 측정의 등록은 `submitQueue`에 결과·payload·닉네임·토큰을 함께 보관하고 `boardDrain()`으로 미뤄 `/submit`과 `DELETE /score`가 겹치지 않게 한다.
           방문자(#visits, 헤더 우상단): visitsLoad()가 KST 날짜(KST_DAY)와 store.visitDay를 비교해 다르면 visitDay를 먼저 저장하고 POST /visits(요청 중 새로고침·두 번째 탭이 다시 세지 않게; 실패하면 그날은 안 세어짐), 같으면 GET. live.visitsBusy로 한 번에 하나만. 문구 visits(today,total)
-          한마디(#postsCard): 최초 1회와 #postsRefresh 클릭 때 postsLoad(GET /posts), `live.postsLoading`으로 중복 클릭·쓰기 중 조회를 막고 버튼을 불러오는 중/비활성으로 표시한다.
+          한마디(#postsCard): 로비 진입 때 목록이 비로드 상태이거나 #postsRefresh를 누르면 postsLoad(GET /posts). 빈 목록도 로드 결과로 유지하며 중복 요청과 쓰기 중 조회를 막는다.
           자동 폴링은 없다(결정 24). #postForm(#postNickLabel 표시 + 본문 #postText 200자) → postSend(POST /posts; hasNick()이 아니면 게이트를 연다) → 응답 rows로 목록 갱신. GET이 워커 503 `{error:'quota'}`를 받으면 posts.quota(무료 서버 한도·후원 안내), 다른 실패는 posts.loadFail. 오류 코드 매핑 rate→posts.tooFast, text→posts.textBad, auth→lostNick().
           대댓글(2026-09-14, 결정 22): renderPosts가 원글마다 `.reply-open`(답글 수)을 그리고 #postList 클릭 위임으로 `live.replyTo` 한 곳에 `.reply-form`을 연다. replySend(id,text) → POST /reply; 실패 시 `replyText` 유지, 성공 시 폼 닫힘, post(원글 삭제됨)면 postsLoad. 서버 replies[]는 오래된 순으로 `.reply-list`에 전부 표시하며 재대댓글은 없다.
           좋아요/싫어요(2026-09-13, 결정 18): renderPosts가 글마다 `.post-votes`에 voteBtn(👍 up / 👎 down, aria-pressed = 내 표) 두 개를 그리고 #postList 클릭 위임 → postVote(id, v): hasNick() 아니면 게이트, 내 표와 같으면 v:0(취소)
@@ -290,7 +293,7 @@ OG 카드   buildOgCard(): og.png용 소개 모델(style:'wood', hero:null, tagl
           · /vote {ok,id,mine,rows} (400 id/v · 403 auth · 404 post · 429 rate)
 모드      MODES{free,wsc(전용 무제한),giwon(기원초 연습, 전용 무제한),wave10(10초),ewgf20(20회),combo10(10회),rush30(30초 더미 격파),bd10(10초 백대시 거리)} · setMode → renderMode · startTrial(3초 카운트다운, rush면 GO에 rushSpawn) · endTrial(기록 저장, rush면 dummy.type=null 복구) · trialTick(trial.dur 있으면 타이머, rush는 renderRushHud)
           · rush30: trial{score,kills,whiffs,dashPts}, RUSH_PTS{kill:10,wgf:5,dashMax:3}, HIT_TYPE{ewgf:high,wgf:high,tongbal:mid,hellsweep:low}, boardEntry tie=kills
-설정 UI   #setDlg(dialog.share.settings, aside 안에 둠) ← 스테이지 우상단 톱니 버튼 #setOpen(.hud-gear, pointer-events:auto) · #setClose · 톱니·옷장·보상 가로 도구 모음 왼쪽 #sideSel(.hud-side)의 1P/2P 버튼은 스테이지에서 바로 방향 전환(설정 창에서는 제거, 기존 측정 취소·입력 초기화·저장 유지).
+설정 UI   #setDlg(dialog.share.settings, 연습 영역 밖에 둠) ← 데스크톱 사이드바 하단·모바일 탐색 줄의 #setOpen(.sidebar-settings) · #setClose. #sideSel(.hud-side)의 1P/2P 버튼은 스테이지에서 바로 방향 전환(기존 측정 취소·입력 초기화·저장 유지).
           좁은 화면 타이머는 좌측, 도구 모음은 우측에 배치 · 열려 있으면 modalOpen()이 게임 입력을 멈춤(키 리맵 listening은 그보다 먼저 처리되어 동작)
           segSel(id,attr,cb): sideSel/fxSel/touchSel/soundSel/langSel · renderKeys(): 동작별 기본 키 + 보조 키 1개 리맵(`store.keys`/`store.altKeys`; 전체 중복·방향키 충돌 거부, Esc 취소, 보조 칸에서 Delete/Backspace로 제거) · 볼륨 기본값 100/100
 스테이지  canvas · world/anim/ghosts/pops/sparks/dust/bolts · fx{crouchDash,ewgf(n,fromDash),wgf,jab,stumble,dash(short),backdash,tongbal,hellsweep} · pop(text,color,size,opts) 폰트는 displayFont() · opts에 x(월드 px),y(바닥 위 px) 추가 가능(격파 팝은 더미 위)

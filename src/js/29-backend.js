@@ -5,9 +5,9 @@ function completeChallenge(c, target){ // a finished run is kept (until the next
   boardSubmit();
 }
 const board = { tab:'wave10', data:{}, msg:'', seq:0, rev:{}, loads:new Map(), deleting:false, submitting:false, loadAfterDelete:false, submitQueue:[] }; // queued writes own their result/payload/identity; changing the visible mode cannot replace them
-const live = { visits:null, posts:null, crowns:{}, postsMsg:'', postsLoading:false, posting:false, voting:false, replying:false, editing:false, postsSeq:0, replyTo:0, replyText:'', edit:null, visitsBusy:false, nickBusy:false, nickMsg:'', nickLater:false, nickLost:false }; // post mutations share one busy gate; postsSeq keeps an older list load from replacing a newer response
+const live = { visits:null, posts:null, crowns:{}, postsMsg:'', postsLoading:false, posting:false, voting:false, replying:false, editing:false, postsSeq:0, replyTo:0, replyText:'', edit:null, visitsBusy:false, nickBusy:false, nickMsg:'', nickLost:false }; // post mutations share one busy gate; postsSeq keeps an older list load from replacing a newer response
 // crowns: nick → [[board, rank]…] from /posts (결정 41(crown)) · edit: the post or reply being edited {kind, id, text} (결정 40(post-edit))
-// nickLater: the gate offers "practise without ranking" after the server itself failed · nickLost: a 403 arrived while the result card was up
+// nickLost: a 403 arrived while the result card was up
 const TIERS = [1, 10, 20, 50, 70]; // upper bounds of "top N%" for grades SS S A B C (tier 0..4); anything above is D (tier 5). Titles: tier.N.title, comments: tier.N.<mode>
 // Grade for the result banner. Tiny boards count as ten players so 1st of 1 lands on S (top 10%), not SS — and 1st of 1 is never "D" at top 100%.
 function tierOf(rank, total){ const p = pctTop(rank, Math.max(total, 10)); const i = TIERS.findIndex(t => p<=t); return i<0 ? 5 : i; }
@@ -46,9 +46,9 @@ const closeDlg = id => { const d = $(id); if(d.open && typeof d.close==='functio
 function renderNick(){
   const has = hasNick();
   $('nickInput').placeholder = T('board.nickPh'); $('nickMsg').textContent = msg(live.nickMsg); $('nickSubmit').disabled = live.nickBusy;
-  $('nickClose').hidden = !has; // the first-run gate has no way out but a nickname…
-  $('nickLater').hidden = has || !live.nickLater; // …unless the server itself could not answer: then practise without a ranking and claim later
-  const b = $('nickBtn'); b.hidden = !BOARD_URL; b.textContent = has ? T('nick.change', store.nick) : T('nick.set'); // always reachable: the gate can be dismissed (Escape, "later")
+  $('nickClose').hidden = !has;
+  $('nickLater').hidden = has;
+  const b = $('nickBtn'); b.hidden = !BOARD_URL; b.textContent = has ? T('nick.change', store.nick) : T('nick.set');
   $('postNickLabel').textContent = has ? store.nick : '';
 }
 function openNick(msgKey){
@@ -56,7 +56,7 @@ function openNick(msgKey){
   donateNudgeDefer();
   if(trial.running || trial.cdTimer) endTrial(true); // a modal pauses input but not the clock: cancel rather than let the trial end blind
   if(CHALLENGES[mode]) resetInput(); // cancels a running local challenge like any other modal
-  live.nickMsg = msgKey ? [msgKey] : ''; live.nickLater = false; $('nickInput').value = store.nick || ''; renderNick();
+  live.nickMsg = msgKey ? [msgKey] : ''; $('nickInput').value = store.nick || ''; renderNick();
   const d = $('nickDlg'); if(!d.open && typeof d.showModal==='function') d.showModal(); jackpotPause();
 }
 async function claimNick(n){
@@ -69,7 +69,6 @@ async function claimNick(n){
     boardLoad(); renderPosts(); boardSubmit(); // a trial result that ended without a (valid) token is submitted now
   }catch(err){
     live.nickMsg = [err.message==='taken' ? 'nick.taken' : err.message==='rate' ? 'nick.tooFast' : err.message==='nick' ? 'board.nickBad' : 'nick.fail'];
-    live.nickLater = !['taken','nick'].includes(err.message); // the name is fine but the server is not: do not lock the whole app behind it
   }
   live.nickBusy = false; renderNick();
 }
@@ -88,12 +87,13 @@ $('nickForm').addEventListener('submit', ev => {
 });
 $('nickClose').addEventListener('click', () => closeDlg('nickDlg'));
 $('nickLater').addEventListener('click', () => closeDlg('nickDlg'));
-$('nickDlg').addEventListener('cancel', ev => { if(!hasNick()) ev.preventDefault(); }); // Escape should not skip the gate (browsers still allow it without user activation)…
-$('nickDlg').addEventListener('close', () => { renderNick(); renderTrialRank(); setTimeout(renderRewards, 0); }); // …so whatever closed it, the header button and trial bar say how to get back
+$('nickDlg').addEventListener('close', () => { renderNick(); renderTrialRank(); setTimeout(renderRewards, 0); });
 $('nickBtn').addEventListener('click', () => openNick());
 function setBoardMsg(m){ board.msg = m; $('boardMsg').textContent = msg(m); }
 async function boardFetch(path, init){
   if(REPLAY) throw new Error('replay'); // the replay window never talks to the server (결정 39(replay))
+  if(PREVIEW_STATS && path==='/visits') return PREVIEW_STATS.visits;
+  if(PREVIEW_STATS && path==='/pageviews') return {pages:PREVIEW_STATS.pages};
   const headers = {...(init && init.body ? {'content-type':'application/json'} : {}), ...(init && init.headers || {})}; // GETs and bodiless POSTs stay preflight-free
   const signal = typeof AbortSignal!=='undefined' && AbortSignal.timeout ? AbortSignal.timeout(10000) : undefined; // a hung request must not pin busy flags (gate, submit, post) forever
   const res = await fetch(BOARD_URL + path, {signal, ...init, headers});
@@ -123,8 +123,11 @@ function renderBoard(){
     `<table><thead><tr><th>${escapeHTML(T('board.hRank'))}</th><th>${escapeHTML(T('board.hNick'))}</th><th>${escapeHTML(T('board.hScore'))}</th><th></th></tr></thead><tbody>` +
     rows.map(tr).join('') + below + '</tbody></table>';
 }
+let boardLoadPending = true; // first practice entry, or a refresh requested while the board is hidden
 async function boardLoad(){
   if(!BOARD_URL) return;
+  boardLoadPending = siteView!=='practice';
+  if(boardLoadPending) return;
   if(board.deleting){ board.loadAfterDelete = true; renderBoard(); return; }
   const t = board.tab, seq = ++board.seq, key = boardLoadKey();
   // Share only in-flight reads. Completed reads are never cached; identity/revision changes get a fresh request.
@@ -230,7 +233,11 @@ async function visitsLoad(){
   try{ live.visits = await boardFetch('/visits', hit ? {method:'POST'} : undefined); }catch(e){}
   live.visitsBusy = false; renderVisits();
 }
-function renderVisits(){ const v = live.visits; $('visits').textContent = v ? T('visits', v.today, v.total) : ''; }
+function renderVisits(){
+  const v = live.visits;
+  const locale = LOCALE[store.lang];
+  $('visits').textContent = v ? T('visits', v.today?.toLocaleString(locale), v.total?.toLocaleString(locale)) + (PREVIEW_STATS ? ' · '+T('nav.previewData') : '') : '';
+}
 // shoutbox: nickname + one line, newest first; the nickname field doubles as the ranking nickname editor
 function setPostsMsg(m){ live.postsMsg = m; $('postMsg').textContent = msg(m); }
 const postTime = t => new Date(t).toLocaleString(LOCALE[store.lang], {month:'numeric', day:'numeric', hour:'2-digit', minute:'2-digit'});
@@ -379,15 +386,24 @@ async function postSend(){
 }
 $('postForm').addEventListener('submit', ev => { ev.preventDefault(); postSend(); });
 $('postsRefresh').addEventListener('click', postsLoad);
+const nickCheckedViews = new Set();
+function checkSiteNick(){
+  if(siteView!=='lobby') nickCheckedViews.delete('lobby');
+  if(REPLAY || !BOARD_URL || siteView==='reader' || nickCheckedViews.has(siteView) || modalOpen()) return;
+  nickCheckedViews.add(siteView);
+  if(hasNick()) return;
+  openNick();
+  if(store.nick) claimNick(store.nick);
+}
+// History can reveal a screen while a shared dialog is still open.
+addEventListener('close', checkSiteNick, true);
 function backendInit(){
   if(REPLAY){ $('boardCard').hidden = $('postsCard').hidden = true; return; } // 결정 39(replay): the replay window has no community side
-  document.querySelectorAll('.section-links a[href="#boardCard"],.section-links a[href="#postsCard"]').forEach(a=>a.hidden=!BOARD_URL);
+  document.querySelectorAll('.section-links a[href="#boardCard"],.section-links a[href="#postsCard"],[data-community]').forEach(a=>a.hidden=!BOARD_URL);
   $('boardCard').hidden = $('postsCard').hidden = !BOARD_URL;
-  if(document.body) document.body.classList.toggle('has-community',!!BOARD_URL);
   if(!BOARD_URL) return;
   if(!boardTabs().includes(board.tab)) board.tab = boardTabs()[0] || board.tab; // a character without a wave opens on a board it can reach
-  boardLoad(); postsLoad(); visitsLoad(); renderNick();
-  if(!hasNick()){ openNick(); if(store.nick) claimNick(store.nick); } // first visit → gate; a nickname saved before tokens existed is claimed as-is
+  visitsLoad(); renderNick();
   setInterval(() => { if(document.hidden) return; bumpVisitDay(); if(live.visitPending) visitsLoad(); }, 60000); // no recurring D1 reads; only count a KST day crossed by an already-open tab
 }
 

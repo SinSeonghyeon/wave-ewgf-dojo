@@ -33,3 +33,8 @@ namespace_id = "1003"
 simple = { limit = 30, period = 60 }
 
 # Secrets (not in this file): ADMIN_TOKEN unlocks every admin route (delete posts/scores, shadow bans, whole-week score listing) → npx wrangler secret put ADMIN_TOKEN
+
+[[ratelimits]]
+name = "PAGE_VIEW_LIMIT"
+namespace_id = "1004"
+simple = { limit = 30, period = 60 }

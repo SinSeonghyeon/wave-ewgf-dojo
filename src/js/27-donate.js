@@ -5,7 +5,7 @@
 const DONATE = { kakao:{url:'https://qr.kakaopay.com/Ej8EBCpJu', qr:ASSET_ROOT+'donate-kakao.png'}, kofi:{url:'https://ko-fi.com/misimadojo'} };
 const donateOptions = lang => (lang==='ko' ? ['kakao','kofi'] : ['kofi','kakao']).filter(k => DONATE[k].url); // pure; unit-tested
 const DONATE_ACTIVE_MS = 10*60*1000, DONATE_IDLE_MS = 30*1000;
-let donateResultVisible = false, donateResultRec = null, donateNudgeTimer = null, practiceLastAt = 0, practiceTickAt = performance.now(), practiceSavedMs = store.donatePlayMs;
+let donateResultVisible = false, donateNudgeTimer = null, practiceLastAt = 0, practiceTickAt = performance.now(), practiceSavedMs = store.donatePlayMs;
 function takeResultDonate(personalBest, day=KST_DAY()){
   if(!personalBest || store.donateResultDay===day) return false;
   store.donateResultDay=day; save(); return true;
@@ -39,10 +39,13 @@ function donateNudgeMaybe(day=KST_DAY()){
 function practiceInput(){
   if(REPLAY) return; // a replay is not practice time
   const day=KST_DAY(); if(store.donatePlayDay!==day){ store.donatePlayDay=day; store.donatePlayMs=0; practiceSavedMs=0; saveSoon(); }
-  practiceLastAt=performance.now();
+  const now=performance.now();
+  if(!practiceLastAt) practiceTickAt=now;
+  practiceLastAt=now;
 }
 function practiceTick(now=performance.now()){
   const elapsed=Math.min(1000,Math.max(0,now-practiceTickAt)); practiceTickAt=now;
+  if(REPLAY || siteView!=='practice') return false;
   const day=KST_DAY(); if(store.donatePlayDay!==day){ store.donatePlayDay=day; store.donatePlayMs=0; practiceSavedMs=0; saveSoon(); }
   if(!document.hidden && !modalOpen() && practiceLastAt && now-practiceLastAt<=DONATE_IDLE_MS && store.donatePlayMs<DONATE_ACTIVE_MS){
     store.donatePlayMs=Math.min(DONATE_ACTIVE_MS,store.donatePlayMs+elapsed);

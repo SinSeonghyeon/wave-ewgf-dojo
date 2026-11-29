@@ -53,6 +53,7 @@ const btnMark = b => chordButtons(b).map(n => ['','LP','RP','LK','RK'][n]).join(
 const tauntCode = code => !!code && (code===store.keys.bt || code===store.altKeys.bt);
 const MODAL_IDS = ['nickDlg','shareDlg','setDlg','donateDlg','fitDlg','noticeDlg','charDlg','challengeDlg','replayDlg']; // every <dialog> in app.html (tests/modals.test.cjs checks the list)
 const modalOpen = () => MODAL_IDS.some(id => $(id).open); // any dialog pauses game input
+const practiceInputBlocked = () => $('practiceView').hidden || modalOpen();
 let listening = null; // key remap target: {slot, alt}
 let bindingDevice='kb', bindingMessage=['set.bindIdle'], padCapture=null, padNeedsRelease=false, bindingPadPrevious=null;
 let bindingCheck=false, bindingCheckPad=[], bindingCheckSignature='';
@@ -133,7 +134,7 @@ addEventListener('keydown', e => {
     store[field][listening.slot]=e.code; listening=null; resetInput(); save(); bindingFeedback('set.bindSaved'); renderKeys(); return;
   }
   if(e.target && /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
-  if(modalOpen()) return;
+  if(practiceInputBlocked()) return;
   if(!mappedCodes().has(e.code)) return;
   e.preventDefault(); unlockAudio();
   if(e.repeat || held.has(e.code)) return;
@@ -245,7 +246,7 @@ function pollPad(snapshotOnly=false){
   const samePad=bindingPadPrevious?.index===gp.index && bindingPadPrevious.id===gp.id;
   const newPadInput=!snapshotOnly && inputs.some(code=>samePad?!bindingPadPrevious.inputs.has(code):code[0]==='b');
   bindingPadPrevious={index:gp.index,id:gp.id,inputs:new Set(inputs)};
-  if(modalOpen()){
+  if(practiceInputBlocked()){
     padNeedsRelease=true;
     if($('setDlg').open){
       if(newPadInput && bindingDevice!=='pad') setBindingDevice('pad',true);

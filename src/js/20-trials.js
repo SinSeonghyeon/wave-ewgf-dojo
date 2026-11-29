@@ -1,5 +1,5 @@
 /* ---------- trials ---------- */
-// guide: the article under /<lang>/ that the ? button next to the mode name opens (src/pages/, built by tools/build-site.js)
+// guide: the article under /<lang>/ linked from the mode bar and drawer (src/pages/, built by tools/build-site.js)
 // needs (결정 34(char-select)): the capability flags and moves a character must have for the mode to appear; the mode tabs,
 // the board tabs and setChar all read modeAvailFor. A board that more than one character can reach shows whose record each row is.
 const MODES = {
@@ -62,7 +62,9 @@ function renderMode(){
   const M = MODES[mode];
   renderChallengeTab();
   $('dName').textContent=T('mode.'+mode+'.name');
-  const guide=$('dGuide'); guide.dataset.page=M.guide; guide.setAttribute('href', ASSET_ROOT+store.lang+'/'+M.guide);
+  const guide=$('dGuide');
+  guide.dataset.page=M.guide;
+  guide.setAttribute('href', ASSET_ROOT+store.lang+'/'+M.guide);
   const off=movesOff(); // 결정 32(move-toggle): 꺼 둔 기술을 모드 설명 끝에 적어 둔다 (모드가 강제로 켜는 기술은 빠진다)
   $('dDesc').textContent=T(charKey('mode.'+mode+'.desc'))+(off.length?T('moves.off',off.map(k=>T('move.'+k)).join(', ')):''); $('dStart').hidden=!M.start; $('dStartMode').textContent=M.start?T('mode.'+mode+'.name'):''; // charKey: a character may word a shared mode its own way (결정 34(char-select))
   $('hudHint').textContent = mode==='giwon' ? T('hint.giwon', GP_FREE, GP_TARGET) : T(charKey('hint.'+mode));
@@ -90,7 +92,8 @@ function renderCharUI(){
   if($('challengeDlg').open) renderChallengeList();
   if(document.body){ document.body.classList.toggle('no-ewgf', !charHas('ewgf')); document.body.classList.toggle('no-wave', !charCap('wave')); } // no-wave: the wave tiles, charts and the 무족초 guide hide too
   for(const id of ['stRate','stTry','stMean']){ const tile = $(id).parentElement; if(tile) tile.hidden = !charHas('ewgf'); } // EWGF tiles mean nothing without an EWGF
-  $('analysisLink').setAttribute('href', charCap('wave') ? '#histCard' : '#bestsCard'); // the analysis charts are wave/EWGF charts
+  const analysisTarget = charCap('wave') ? '#histCard' : '#bestsCard';
+  for(const id of ['analysisLink','navAnalysis']) $(id).setAttribute('href', analysisTarget);
   const taunt = $('tbtns').querySelector('[data-btn="t"]'); if(taunt) taunt.hidden = !charOf().tj; // the 1+3+4 touch button (결정 37(tju))
   $('tbtns').classList.toggle('has-bt', !!charOf().tj);
   $('movesRow').hidden = $('movesNote').hidden = !charOf().moves.length; // a character with no toggleable move has nothing to switch (2026-10-11 Q15)
@@ -102,15 +105,15 @@ function renderCharTiles(){
     return '<button type="button" class="char-tile" data-char="'+id+'" aria-pressed="'+on+'"><img src="'+(CHARS[id].portrait||'')+'" width="240" height="300" alt="" draggable="false"><b>'+escapeHTML(T('char.'+id+'.name'))+'</b><small>'+escapeHTML(T('char.'+id+'.moves'))+'</small>'+(on?'<em>'+escapeHTML(T('char.current'))+'</em>':'')+'</button>'; }).join('')
     + '<div class="char-tile soon" aria-hidden="true"><span class="char-soon">?</span><b>'+escapeHTML(T('char.soon'))+'</b><small>'+escapeHTML(T('char.soonSub'))+'</small></div>';
 }
-function setChar(c){
+function setChar(c, updateUrl = true){
   if(!CHAR_IDS.includes(c) || c===charId()) return;
   const wave = charCap('wave');
   store.char = c; save();
-  if(typeof location!=='undefined'){ // keep ?c= in step so a reload or a shared address opens the same character
+  if(updateUrl && typeof location!=='undefined'){ // keep ?c= in step so a reload or a shared address opens the same character
     const params = new URLSearchParams(location.search);
-    if(c===CHAR_DEFAULT) params.delete('c'); else params.set('c', c);
+    if(c===CHAR_DEFAULT){ params.delete('c'); params.set('view','practice'); } else params.set('c', c);
     const q = params.toString(); // not params.size: Safari before 17 has none, and the ?c= would silently drop
-    try{ window.history.replaceState(null, '', location.pathname + (q?'?'+q:'') + location.hash); }catch(e){}
+    try{ window.history.replaceState({...window.history.state, char:c}, '', location.pathname + (q?'?'+q:'') + location.hash); }catch(e){}
   }
   renderCharUI(); renderMoveSel(); refPreload();
   if(!wave || !charCap('wave')) coachForChar(); // to or from a character without a wave: its own idle coach box (Kazuya ↔ Hwoarang keep the last advice)
@@ -221,7 +224,11 @@ function endTrial(cancel){
   trial.result = {rec, attempts:at, cycles:session.cycles.filter(since), window:store.window, personalBest, char:charId(), replay:recFinish()}; $('dShare').hidden=false;
   if(REPLAY){ replayEnded(); return; } // the replay window shows the end on the stage; the parent compares it with the board row
   boardSubmit(); // always to the ranking (the server keeps only the best); no-op without a claimed nickname
-  trial.openTimer = setTimeout(() => openShare().then(() => { trial.openTimer = null; }), 900); // result card after the HUD flash; openTimer stays set until it is open
+  const timer = setTimeout(async () => {
+    try { await openShare(); }
+    finally { if(trial.openTimer===timer) trial.openTimer = null; }
+  }, 900);
+  trial.openTimer = timer;
 }
 function trialTick(now){
   mistTick(now); // resolve a staged pre-deadline slot before freezing its trial result

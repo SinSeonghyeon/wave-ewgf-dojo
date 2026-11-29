@@ -84,17 +84,18 @@ let dir, browser, server; const rmTmp = () => { if(dir) try{ fs.rmSync(dir,{recu
   const tap = async (code, hold=20) => { await key(code); await sleep(hold); await key(code,'keyup'); };
   const q = s => `document.querySelector('${s}')`;
   const waitForSelector = async (selector, ms=4000) => { const until=Date.now()+ms; while(Date.now()<until){ if(await evalJs(`!!${q(selector)}`)) return; await sleep(100); } throw new Error('Timed out waiting for '+selector+'; postMsg='+(await evalJs(`${q('#postMsg')}?.textContent`))); };
-  // nickname gate (first visit): modal open, game keys ignored while it is up, Escape does not close it, a taken name is refused, a free one starts the app
+  // Nickname setup on first visit: pause game input, allow Escape, reject a taken name and save an available one.
   out.gate = {open:await evalJs(`${q('#nickDlg')}.open`), closeHidden:await evalJs(`${q('#nickClose')}.hidden`), laterHidden:await evalJs(`${q('#nickLater')}.hidden`), btn:await evalJs(`({hidden:${q('#nickBtn')}.hidden, text:${q('#nickBtn')}.textContent})`)};
   await tap('KeyD',20); await sleep(150); out.gate.inputsWhileOpen = await evalJs(`document.querySelectorAll('#inputs .chip').length`);
   await send('Input.dispatchKeyEvent',{type:'keyDown', code:'Escape', key:'Escape', windowsVirtualKeyCode:27}); await send('Input.dispatchKeyEvent',{type:'keyUp', code:'Escape', key:'Escape', windowsVirtualKeyCode:27}); await sleep(150);
   out.gate.afterEscape = await evalJs(`${q('#nickDlg')}.open`);
+  await evalJs(`${q('#nickBtn')}.click()`);
   await evalJs(`${q('#nickInput')}.value='a'; ${q('#nickSubmit')}.click()`); await sleep(150); out.gate.short = await evalJs(`${q('#nickMsg')}.textContent`);
   await evalJs(`${q('#nickInput')}.value=' 점유됨 '; ${q('#nickSubmit')}.click()`); await sleep(800); out.gate.taken = await evalJs(`({msg:${q('#nickMsg')}.textContent, open:${q('#nickDlg')}.open})`);
   await evalJs(`${q('#nickInput')}.value='스모크 테스트'; ${q('#nickSubmit')}.click()`); await sleep(800);
   out.gate.after = await evalJs(`({open:${q('#nickDlg')}.open, btn:${q('#nickBtn')}.textContent, postNick:${q('#postNickLabel')}.textContent, stored:(s=>({nick:s.nick, token:s.nickToken}))(JSON.parse(localStorage.getItem('wave-ewgf-dojo-v1')))})`);
   for(let i=errors.length-1;i>=0;i--) if(/status of 409/.test(errors[i])) errors.splice(i,1); // Chrome may log the one intentional 'taken' response more than once
-  if(!out.gate.open || !out.gate.closeHidden || !out.gate.laterHidden || out.gate.btn.hidden || !out.gate.btn.text || /·/.test(out.gate.btn.text) || out.gate.inputsWhileOpen!==0 || !out.gate.afterEscape || !out.gate.short || !out.gate.taken.msg || out.gate.taken.msg===out.gate.short || !out.gate.taken.open
+  if(!out.gate.open || !out.gate.closeHidden || out.gate.laterHidden || out.gate.btn.hidden || !out.gate.btn.text || /·/.test(out.gate.btn.text) || out.gate.inputsWhileOpen!==0 || out.gate.afterEscape || !out.gate.short || !out.gate.taken.msg || out.gate.taken.msg===out.gate.short || !out.gate.taken.open
      || out.gate.after.open || !/스모크 테스트/.test(out.gate.after.btn) || out.gate.after.postNick!=='스모크 테스트' || out.gate.after.stored.nick!=='스모크 테스트' || !/^[0-9a-f]{48}$/.test(out.gate.after.stored.token)) errors.push('nickname gate check failed: '+JSON.stringify(out.gate));
   // announcements: unread badge → modal patch notes → browser-local read marker, with no automatic popup
   await waitFor(`!!document.querySelector('#noticeBadge') && !!document.querySelector('#noticeDlg')`);
@@ -301,6 +302,8 @@ let dir, browser, server; const rmTmp = () => { if(dir) try{ fs.rmSync(dir,{recu
   await evalJs(`${q('#boardTabs button[data-board="rush30"]')}.click()`); await sleep(800);
   out.board.ewgfTab = await evalJs(`({empty:${q('#boardList .empty')}?.textContent, me:${q('#boardMe')}.textContent, pressed:${q('#boardTabs button[data-board="rush30"]')}.getAttribute('aria-pressed')})`); // an empty board (the rush30 run was left)
   // shoutbox: empty → post one line under the claimed nickname → shows; change the nickname through the header button → label follows
+  await evalJs(`${q('#navLobby')}.click()`);
+  await waitForSelector('#postList .empty');
   out.posts = {empty:await evalJs(`${q('#postList .empty')}?.textContent`)};
   await evalJs(`${q('#postText')}.value='  스모크   테스트 글 '; ${q('#postSend')}.click()`); await waitForSelector('#postList .vote[data-v="1"]');
   out.posts.after = await evalJs(`({msg:${q('#postMsg')}.textContent, text:${q('#postText')}.value, items:[...document.querySelectorAll('#postList .post')].map(p=>[p.querySelector('b').textContent, p.querySelector('p').textContent])})`);
@@ -331,6 +334,7 @@ let dir, browser, server; const rmTmp = () => { if(dir) try{ fs.rmSync(dir,{recu
   await evalJs(`window.confirm=()=>true; ${q('#postList .reply > .own-tools .own-delete')}.click()`); await waitFor(`document.querySelectorAll('#postList .reply').length===1`);
   await evalJs(`${q('#postList .post > .own-tools .own-delete')}.click()`); await waitForSelector('#postList .post.deleted');
   out.posts.gone = await thread();
+  await evalJs(`${q('#navPractice')}.click()`);
   await evalJs(`${q('#nickBtn')}.click()`); await sleep(150);
   out.nick2 = {open:await evalJs(`${q('#nickDlg')}.open`), closeHidden:await evalJs(`${q('#nickClose')}.hidden`), prefilled:await evalJs(`${q('#nickInput')}.value`)};
   await evalJs(`${q('#nickInput')}.value='스모크2'; ${q('#nickSubmit')}.click()`); await sleep(800);

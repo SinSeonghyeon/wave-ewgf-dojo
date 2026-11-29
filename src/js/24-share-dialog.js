@@ -1,5 +1,6 @@
 /* ---------- share card: dialog + actions ---------- */
 let shareSrc = null, shareModel = null, shareSeq = 0;
+let shareOpenRequest = 0;
 function shareSource(){
   if(mode==='wsc') return null;
   if(MODES[mode].start){
@@ -25,16 +26,20 @@ function openShare(){
   if(mode==='wsc') return Promise.resolve();
   const next = shareSource(); if(!next) return Promise.resolve();
   donateNudgeDefer();
-  const sameResultOpening = next.kind==='trial' && donateResultVisible && donateResultRec===next.rec;
+  const personalBest = next.kind==='trial' && !!trial.result.personalBest;
   shareSrc = next;
-  if(!sameResultOpening){ donateResultVisible = takeResultDonate(next.kind==='trial' && !!trial.result.personalBest); donateResultRec = donateResultVisible ? next.rec : null; }
-  renderDonate();
   setShareMsg(''); renderShareRank();
-  return renderShare().then(() => { const d = $('shareDlg'); if(!d.open){ resetInput(); d.showModal(); jackpotPause(); } }); // like setOpen/openDonate: a finger still on the pad must not keep driving onDir behind the card
+  const request = ++shareOpenRequest;
+  return renderShare().then(() => {
+    if(request!==shareOpenRequest || siteView!=='practice' || modalOpen()) return;
+    donateResultVisible = takeResultDonate(personalBest);
+    renderDonate();
+    resetInput(); $('shareDlg').showModal(); jackpotPause();
+  });
 }
 $('dShare').addEventListener('click', openShare);
 $('shareClose').addEventListener('click', () => $('shareDlg').close());
-$('shareDlg').addEventListener('close', () => { donateResultVisible=false; donateResultRec=null; renderDonate(); if(live.nickLost){ live.nickLost = false; openNick('nick.expired'); } setTimeout(renderRewards, 0); }); // a token rejected mid-trial: ask once the card is out of the way
+$('shareDlg').addEventListener('close', () => { donateResultVisible=false; renderDonate(); if(live.nickLost){ live.nickLost = false; openNick('nick.expired'); } setTimeout(renderRewards, 0); }); // a token rejected mid-trial: ask once the card is out of the way
 $('shareCopy').addEventListener('click', () => {
   const c = $('shareCanvas'), fail = () => setShareMsg(['share.copyFail']);
   try{

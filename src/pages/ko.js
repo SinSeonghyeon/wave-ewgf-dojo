@@ -19,16 +19,27 @@ module.exports = {
   pages: [
     {
       slug: 'guide/',
-      updated: '2026-10-16',
-      title: '철권 미시마류 입력 가이드 — 초풍·웨이브·백대시·기원초',
+      updated: '2026-11-29',
+      title: '철권 입력 가이드',
       description: '철권8 미시마류의 초풍, 웨이브 대시, 한국식 백대시, 기원초 입력을 프레임 기준으로 설명하는 무료 가이드 모음입니다. 표기법과 연습 순서를 함께 정리했습니다.',
-      lead: '미시마 도장의 연습 모드를 만들면서 정리한 입력 해설입니다. 표기법부터 읽고, 연습하려는 기술의 글로 넘어가세요.',
+      lead: '연습할 기술을 고르면 커맨드와 타이밍을 확인할 수 있습니다.',
       body: `
-<h2>이 가이드에 대해</h2>
-<p>미시마 도장은 철권 미시마류 캐릭터의 핵심 입력을 브라우저에서 프레임 단위로 판정하는 무료 연습 도구입니다. 연습 화면은 결과만 짧게 보여 주기 때문에, 판정이 <strong>왜</strong> 그렇게 나오는지와 어떤 순서로 연습하면 좋은지를 이 가이드에 따로 정리했습니다. 모든 글은 사이트의 실제 판정 규칙과 같은 기준으로 씁니다.</p>
-<p>이 사이트는 비공식 팬 제작 도구입니다. 게임을 켜지 않고 키보드·게임패드·레버리스(히트박스)의 입력만으로 판정하며, 게임 자체에 연결되거나 매크로처럼 동작하지 않습니다.</p>
-
-<h2>표기법</h2>
+<div class="guide-index">
+<ul class="cards">
+<li><a href="@guide/ewgf/"><span class="card-name">초풍(EWGF) 입력 가이드<span aria-hidden="true">→</span></span><code>6 · N · 2 · 3+RP</code><p>↘와 RP를 같은 프레임에. 무족초 입력도 함께 확인하세요.</p><small class="card-video">영상</small></a></li>
+<li><a href="@guide/wave-dash/"><span class="card-name">웨이브 대시 가이드<span aria-hidden="true">→</span></span><code>6N23 · 6 · N</code><p>캔슬 6과 다음 웨이브의 시작 6을 구분하세요.</p><small class="card-video">영상</small></a></li>
+<li><a href="@guide/wsc/"><span class="card-name">웨캔기어 가이드<span aria-hidden="true">→</span></span><code>6N23 · 4 · RP</code><p>뒤를 누르는 프레임과 RP까지의 간격을 맞추세요.</p><small class="card-video">영상</small></a></li>
+<li><a href="@guide/backdash/"><span class="card-name">한국식 백대시 가이드<span aria-hidden="true">→</span></span><code>4 · 1 · 4 · N</code><p>캔슬 타이밍을 맞춰 빠르게 물러나는 법.</p><small class="card-video">영상</small></a></li>
+<li><a href="@guide/giwon-link/"><span class="card-name">기원초 가이드<span aria-hidden="true">→</span></span><code>3+RP → 49f</code><p>기원권 뒤 49f 안에 초풍을 넣는 링크.</p><small class="card-video">영상</small></a></li>
+<li><a href="@guide/jfsr/"><span class="card-name">초스카이 가이드<span aria-hidden="true">→</span></span><code>6 · N · 3+RK</code><p>화랑의 ↘와 RK를 같은 프레임에.</p></a></li>
+<li><a href="@guide/tju/"><span class="card-name">도발 제트어퍼 가이드<span aria-hidden="true">→</span></span><code>29f 6 · 30f N · 31f 4+RP</code><p>무릎이 맞은 다음 프레임부터 6 · N · 4+RP.</p><small class="card-video">영상</small></a></li>
+<li><a href="@guide/frames/"><span class="card-name">프레임과 입력 판정 이해하기<span aria-hidden="true">→</span></span><code>60 Hz</code><p>같은 프레임의 기준과 입력 장치에 따른 차이.</p><small class="card-video">영상</small></a></li>
+</ul>
+<div class="guide-video-links">
+<a href="https://www.youtube.com/shorts/obwjuT3O1UU" target="_blank" rel="noopener"><span aria-hidden="true">▶</span> 미시마 도장 사용법 영상 ↗</a>
+<a href="https://www.youtube.com/@master_shin" target="_blank" rel="noopener">master_shin 채널 ↗</a>
+</div>
+<details class="guide-basics"><summary>입력 표기 읽는 법</summary>
 <p>모든 글은 숫자 패드 표기를 씁니다. 캐릭터가 오른쪽을 보고 있다고 가정한 방향입니다.</p>
 <div class="table"><table>
 <tr><th>표기</th><th>방향</th><th>영문 표기</th></tr>
@@ -40,18 +51,11 @@ module.exports = {
 <tr><td><code>N</code></td><td>중립(레버를 놓은 상태)</td><td>n</td></tr>
 </table></div>
 <p>버튼은 왼손 펀치 1(LP), 오른손 펀치 2(RP), 왼발 3(LK), 오른발 4(RK)입니다. 문장 안의 “버튼 2”는 RP를 뜻합니다. <code>+</code>는 동시 입력, 공백은 차례 입력입니다. 1프레임(1f)은 60분의 1초, 약 16.67ms입니다.</p>
-
-<h2>가이드 목록</h2>
-<ul class="cards">
-<li><a href="@guide/ewgf/">초풍(EWGF) 입력 가이드</a><p>6N23+2의 저스트 프레임 원리, 풍신권이 나가는 이유, 중립 생략 623과 무족초 6N3까지.</p></li>
-<li><a href="@guide/wave-dash/">웨이브 대시 가이드</a><p>6N23 6 N 반복에서 캔슬 6과 시작 6을 나누는 법, 끊기는 원인 두 가지, 속도 올리는 순서.</p></li>
-<li><a href="@guide/wsc/">웨캔기어 가이드</a><p>웨이브 도중 뒤로 캔슬해 기상 RP를 내는 입력. 뒤 입력 8·9·10f와 RP 간격의 조합표.</p></li>
-<li><a href="@guide/backdash/">한국식 백대시 가이드</a><p>414 N 반복으로 빠르게 물러나는 원리, 캔슬 타이밍과 옆 캔슬 실수.</p></li>
-<li><a href="@guide/giwon-link/">기원초 가이드</a><p>↘+RP(기원권) 뒤 경직이 풀리는 48f에 중립, 49f에 초풍을 넣는 링크 연습.</p></li>
-<li><a href="@guide/jfsr/">초스카이 가이드</a><p>화랑 6N3+4: 3과 4를 같은 프레임에. 일반 스카이·3RK가 나가는 이유와 연습 방법.</p></li>
-<li><a href="@guide/tju/">도발 제트어퍼 가이드</a><p>브라이언 도발(1+3+4)의 28f 무릎 뒤 29f 6 · 30f N · 31f 4+RP. 캔슬 구간과 가드되는 이유.</p></li>
-<li><a href="@guide/frames/">프레임과 입력 판정 이해하기</a><p>60Hz 격자 판정, 브라우저와 게임의 차이, 입력 장치별 오차와 줄이는 법.</p></li>
-</ul>
+</details>
+<details class="guide-basics"><summary>처음이라면</summary>
+<h2>이 가이드에 대해</h2>
+<p>미시마 도장은 철권 미시마류 캐릭터의 핵심 입력을 브라우저에서 프레임 단위로 판정하는 무료 연습 도구입니다. 연습 화면은 결과만 짧게 보여 주기 때문에, 판정이 <strong>왜</strong> 그렇게 나오는지와 어떤 순서로 연습하면 좋은지를 이 가이드에 따로 정리했습니다. 모든 글은 사이트의 실제 판정 규칙과 같은 기준으로 씁니다.</p>
+<p>이 사이트는 비공식 팬 제작 도구입니다. 게임을 켜지 않고 키보드·게임패드·레버리스(히트박스)의 입력만으로 판정하며, 게임 자체에 연결되거나 매크로처럼 동작하지 않습니다.</p>
 
 <h2>추천 연습 순서</h2>
 <ol>
@@ -63,15 +67,18 @@ module.exports = {
 
 <h2>운영자와 문의</h2>
 <p>미시마 도장은 철권을 즐기는 개인 개발자가 운영합니다. 판정이 실제 게임과 다르게 느껴지거나 글에 틀린 부분이 있으면 아래 이메일로 알려 주세요. 수집하는 정보는 <a href="@privacy/">개인정보처리방침</a>에, 운영 방식과 문의 방법은 <a href="@about/">소개·문의</a>에 정리했습니다.</p>
+</details>
+</div>
 `,
     },
     {
       slug: 'guide/ewgf/',
-      updated: '2026-10-01',
+      updated: '2026-11-29',
       title: '초풍(EWGF) 입력 가이드 — 6N23+2 저스트 프레임',
       description: '철권 초풍신권(EWGF)의 6N23+2 입력을 프레임 단위로 설명합니다. 풍신권이 나가는 이유, 623 중립 생략, 무족초 6N3, 장치별 요령과 연습 순서를 정리했습니다.',
       lead: '초풍은 커맨드 자체보다 “3과 버튼 2를 같은 프레임에” 넣는 타이밍이 핵심입니다. 이 글은 그 한 프레임을 어떻게 잡는지 설명합니다.',
       body: `
+<p class="related-video"><strong>관련 쇼츠</strong> <a href="https://www.youtube.com/shorts/obwjuT3O1UU" target="_blank" rel="noopener">도장에서 초풍과 웨이브 연습하기 ↗</a></p>
 <h2>초풍이란</h2>
 <p>초풍(초풍신권, Electric Wind God Fist, EWGF)은 미시마류 캐릭터가 공유하는 대표 기술입니다. 커맨드는 <code>6 N 2 3+2</code>, 줄여서 <code>6N23+2</code>입니다. 같은 커맨드라도 버튼 2가 3(↘)과 <strong>같은 프레임</strong>에 들어가면 초풍, 한 프레임이라도 늦으면 일반 풍신권이 나갑니다. 초풍은 풍신권보다 빠르고 가드되어도 불리하지 않아서, 미시마류를 쓰면 반드시 연습하게 됩니다.</p>
 
@@ -126,11 +133,12 @@ module.exports = {
     },
     {
       slug: 'guide/wave-dash/',
-      updated: '2026-10-01',
+      updated: '2026-11-29',
       title: '웨이브 대시 가이드 — 6N23 6 N 반복과 캔슬 6',
       description: '철권 미시마류 웨이브 대시(풍신 스텝 연속) 6N23 6 N 입력을 설명합니다. 캔슬 6과 시작 6을 나누는 법, 끊기는 원인, 속도를 올리는 연습 순서를 정리했습니다.',
       lead: '웨이브 대시는 크라우치 대시를 끊지 않고 이어 앞으로 파고드는 이동입니다. 핵심은 3 뒤에 들어가는 “캔슬 6”입니다.',
       body: `
+<p class="related-video"><strong>관련 쇼츠</strong> <a href="https://www.youtube.com/shorts/obwjuT3O1UU" target="_blank" rel="noopener">도장에서 초풍과 웨이브 연습하기 ↗</a></p>
 <h2>웨이브 대시란</h2>
 <p>크라우치 대시(풍신 스텝)는 <code>6N23</code>으로 앉은 자세로 앞으로 미끄러지는 이동입니다. 한 번만 쓰면 끝에 짧은 후딜레이가 있지만, 3 직후에 6을 넣으면 그 후딜레이를 끊고 바로 다음 대시로 이어갈 수 있습니다. 이렇게 이어 붙인 것이 웨이브 대시이고, 표기는 다음과 같습니다.</p>
 <p><code>6N23 6 N 6N23 6 N 6N23 …</code></p>
@@ -177,12 +185,13 @@ module.exports = {
     },
     {
       slug: 'guide/wsc/',
-      updated: '2026-10-11',
+      updated: '2026-11-29',
       title: '웨캔기어 가이드 — 웨이브 캔슬 기상 RP 프레임',
       description: '철권 미시마류 웨캔기어(웨이브 캔슬 기상 어퍼) 입력을 프레임 단위로 설명합니다. 대각 기준 뒤 입력 8·9·10f, RP 간격 조합표, 자주 하는 실수와 10회 도전 연습법을 정리했습니다.',
       lead: '웨캔기어는 웨이브 도중 뒤로 캔슬하고 곧바로 RP를 눌러 기상 기술을 내는 입력입니다. 커맨드는 맞는데 안 나가는 이유는 대부분 타이밍에 있습니다.',
       video: {id: 'bu4R8n7Y4J4', title: '웨캔기어 사용법, 커맨드는 맞는데 왜 안 될까? | 철권'},
       body: `
+<p class="related-video"><strong>관련 쇼츠</strong> <a href="https://www.youtube.com/shorts/pV20HzBoJ1c" target="_blank" rel="noopener">웨캔기어에서 맞춰야 할 두 타이밍 ↗</a></p>
 <h2>웨캔기어란</h2>
 <p>웨캔기어는 “웨이브 캔슬 기상 어퍼”의 줄임말입니다. 웨이브 대시(<code>6N23</code>) 도중 뒤(4)를 넣어 앉은 자세를 끊고, 일어나는 순간 RP를 눌러 기상 기술을 냅니다. 개념적인 입력 순서는 다음과 같습니다.</p>
 <p><code>6 N 2 3 … 4 … RP</code></p>
@@ -234,11 +243,13 @@ module.exports = {
     },
     {
       slug: 'guide/backdash/',
-      updated: '2026-10-04',
+      updated: '2026-11-29',
       title: '한국식 백대시 가이드 — 414 N 반복과 캔슬 타이밍',
       description: '철권 한국식 백대시(414 N 반복)의 원리와 캔슬 타이밍을 설명합니다. 1 캔슬, 옆 캔슬 실수, 세트 속도 등급과 백대시 10초 연습법을 정리했습니다.',
       lead: '한국식 백대시는 뒤 대시의 경직을 아래뒤(1)로 끊고 바로 다음 백대시를 이어 빠르게 물러나는 기술입니다.',
+      video: {id: 'MFZ09Nwddjk', title: '백대시에 대한 분석, 어디까지 알고 있니? | 철권'},
       body: `
+<p class="related-video"><strong>관련 쇼츠</strong> <a href="https://www.youtube.com/shorts/9XXAxN3xXcA" target="_blank" rel="noopener">캐릭터별 백대시 티어 ↗</a></p>
 <h2>원리</h2>
 <p>철권의 뒤 대시(백대시)는 <code>4 N 4</code>로 나갑니다. 그대로 두면 한 번 물러난 뒤 경직이 있어 다음 백대시가 바로 나가지 않습니다. 이 경직을 아래뒤(1, ↙)로 끊고, 1에서 곧장 4로 굴려 다음 <code>4 N 4</code>를 시작하는 것이 한국식 백대시입니다.</p>
 <p><code>4 N 4 1 4 N 4 1 4 N …</code> 줄여서 <code>414 N 414 N …</code></p>
@@ -282,11 +293,13 @@ module.exports = {
     },
     {
       slug: 'guide/giwon-link/',
-      updated: '2026-10-01',
+      updated: '2026-11-29',
       title: '기원초 가이드 — ↘+RP 뒤 49프레임 초풍 링크',
       description: '철권 미시마류 기원초(↘+RP 기원권에서 초풍으로 잇는 링크)를 프레임 단위로 설명합니다. 40~46f 시작 6 선입력, 48f 중립, 49f 초풍 기준과 연습 방법을 정리했습니다.',
       lead: '기원초는 기술 이름이 아니라 연결입니다. ↘+RP(기원권)의 경직이 풀리자마자 초풍을 넣어 잇는 링크를 말합니다.',
+      video: {id: '8YhAKsEC68Q', title: '풍신류의 로망, 기원초는 왜 어려울까? | 철권'},
       body: `
+<p class="related-video"><strong>관련 쇼츠</strong> <a href="https://www.youtube.com/shorts/4KKKcisv0ck" target="_blank" rel="noopener">기원초 실전 예시 ↗</a></p>
 <h2>기원권과 기원초</h2>
 <p><strong>기원권</strong>은 아래앞(↘)을 누른 상태에서 오른손 펀치를 누르는 <code>3+2</code> 기술입니다. 초풍과 손 모양이 같아서, 초풍을 노렸는데 앞의 <code>6N2</code>가 빠지면 이 기술이 나갑니다. 미시마 도장도 이 경우 기원권으로 인정하면서 “초풍을 노렸다면 6N23이 빠졌다”고 함께 알려 줍니다.</p>
 <p><strong>기원초</strong>는 기원권을 맞힌 뒤 경직이 풀리는 순간에 초풍을 넣어 이어 가는 <strong>링크</strong>입니다. 캔슬이나 버퍼로 자동 연결되는 것이 아니라 정해진 프레임 안에 초풍 입력을 끝내야 합니다.</p>
@@ -367,11 +380,13 @@ module.exports = {
     },
     {
       slug: 'guide/tju/',
-      updated: '2026-10-16',
+      updated: '2026-11-29',
       title: '도발 제트어퍼 가이드 — 브라이언 도발 캔슬 29f 저스트 콤보',
       description: '철권 브라이언의 도발 제트어퍼를 프레임 단위로 설명합니다. 28f 가드 불가 무릎, 29f 6 · 30f N · 31f 4+RP 순서, 캔슬 구간과 가드되는 이유, 타임라인으로 연습하는 방법을 정리했습니다.',
       lead: '도발 제트어퍼는 브라이언의 도발(1+3+4) 무릎을 맞힌 뒤 도발을 캔슬하고 제트어퍼를 이어 넣는 콤보 시동입니다. 미시마 도장의 캐릭터 선택에서 브라이언을 고르면 연습할 수 있습니다.',
+      video: {id: 'qViA8K8IBmU', title: '브라이언 도발과 도발 제트어퍼 완벽 가이드 | 철권'},
       body: `
+<p class="related-video"><strong>관련 쇼츠</strong> <a href="https://www.youtube.com/shorts/X4jDEjYFt9Q" target="_blank" rel="noopener">도발 제트어퍼 타이밍 맞추기 ↗</a></p>
 <h2>도발 제트어퍼란</h2>
 <p>브라이언의 도발(<code>1+3+4</code>)은 동작 중간에 무릎으로 올려 치는 판정이 있습니다. 이 무릎은 <strong>28프레임</strong>에 맞고 <strong>가드할 수 없습니다</strong>. 무릎을 맞은 상대는 잠깐 굳는데, 그사이 도발을 캔슬하고 제트어퍼(<code>6 N 4+RP</code>, 발동 14프레임)를 넣으면 콤보가 됩니다. 이것이 도발 제트어퍼입니다.</p>
 <p>어려운 점은 여유가 전혀 없다는 것입니다. 무릎 히트 이득이 +16이라 무릎(28f) 뒤 <strong>44f까지</strong> 맞는 기술만 콤보가 됩니다. 발동 14f인 제트어퍼가 44f에 맞으려면 4+RP가 31f여야 하고, 그 앞의 6과 N은 1프레임씩이라 <strong>29f 6 · 30f N · 31f 4+RP</strong> 한 가지 순서밖에 없습니다.</p>
@@ -434,11 +449,13 @@ module.exports = {
     },
     {
       slug: 'guide/frames/',
-      updated: '2026-10-01',
+      updated: '2026-11-29',
       title: '프레임과 입력 판정 이해하기 — 60Hz 격자와 입력 지연',
       description: '격투게임의 프레임 개념과 미시마 도장의 60Hz 격자 판정 방식을 설명합니다. 브라우저와 게임의 차이, 키보드·패드·레버의 입력 오차와 줄이는 방법을 정리했습니다.',
       lead: '“1프레임 저스트”가 무슨 뜻인지, 그리고 브라우저 연습 도구가 그것을 어떻게 재는지 설명합니다.',
+      video: {id: '2Om0xSBKogE', title: '철권의 기묘한 판정에 대하여 - 히트박스편'},
       body: `
+<p class="related-video"><strong>관련 쇼츠</strong> <a href="https://www.youtube.com/shorts/ZqjmFsCPgxk" target="_blank" rel="noopener">게임 속 판정 방식과 특허 ↗</a></p>
 <h2>프레임이란</h2>
 <p>철권은 1초를 60개의 프레임으로 나눠 게임을 진행합니다. 1프레임은 약 16.67ms이고, 기술의 발동·경직·유리 불리는 모두 이 단위로 표시합니다. 초풍처럼 “저스트 입력”이 필요한 기술은 두 입력이 <strong>같은 프레임</strong>에 들어와야 성공합니다. 두 입력 사이 간격이 짧아도 프레임 경계를 넘으면 실패하고, 반대로 간격이 조금 길어도 같은 프레임 안이면 성공합니다.</p>
 
@@ -530,7 +547,7 @@ module.exports = {
     },
     {
       slug: 'privacy/',
-      updated: '2026-10-16',
+      updated: '2026-11-29',
       title: '개인정보처리방침',
       description: '미시마 도장이 수집하는 정보, 브라우저 저장소 사용, 광고(Google AdSense) 쿠키, 보관과 삭제 방법을 안내합니다.',
       lead: '미시마 도장(mishimaryu.com, 이하 “사이트”)은 회원 가입이 없고, 서비스에 필요한 최소한의 정보만 다룹니다.',
@@ -545,6 +562,7 @@ module.exports = {
 <li>연습 기록과 모드별 최고 기록, 누적 통계, 업적, 복장, 출석 보상</li>
 <li>공지 읽음 표시, 내가 누른 좋아요·싫어요 표시</li>
 <li>닉네임과 그 닉네임의 소유를 확인하는 무작위 토큰</li>
+<li><strong>페이지 조회 집계</strong>: 최근 7일의 인기 페이지를 보여 주기 위해 페이지별 하루 조회수를 저장합니다. 브라우저 저장소에는 중복 집계를 막기 위해 페이지마다 마지막으로 집계한 날짜를 남깁니다. 집계 데이터에는 닉네임이나 브라우저 식별자를 넣지 않습니다. 유입 경로는 이전 도장 페이지 또는 검색·YouTube·커뮤니티 등의 분류로 집계합니다. 외부 주소 전체나 검색어는 저장하지 않습니다.</li>
 </ul>
 <p>설정 창의 “기록·업적 초기화”는 연습 기록·통계·업적·복장을 초기화하며, 설정과 닉네임·토큰은 유지합니다. 브라우저의 사이트 데이터 삭제는 이 브라우저에 저장된 정보를 지우지만 서버 기록을 삭제하지는 않습니다. 닉네임 소유 확인 토큰도 사라지므로 이후 본인 기록 삭제 등 소유 확인이 필요한 기능을 사용할 수 없게 됩니다.</p>
 
@@ -597,3 +615,5 @@ module.exports = {
     },
   ],
 };
+
+require('./pageviews')(module.exports.pages);

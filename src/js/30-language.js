@@ -36,7 +36,7 @@ function setLang(l){
   if(!LANGS.includes(l)) return;
   if(PAGE_LANG && typeof location!=='undefined'){
     // Keep the current session, query and fragment; reload/bookmark now opens the selected language.
-    try{ window.history.replaceState(null, '', '../'+l+'/'+location.search+location.hash); }catch(e){}
+    try{ window.history.replaceState(window.history.state, '', '../'+l+'/'+location.search+location.hash); }catch(e){}
   }
-  store.lang=l; save(); renderAll();
+  store.lang=l; save(); renderAll(); renderSiteLanguage();
 }

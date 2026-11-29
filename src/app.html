@@ -37,13 +37,81 @@
 </head>
 
 
+<div class="app-shell" id="appShell">
+<aside class="sidebar" id="sidebar">
+  <nav class="sidebar-nav" data-i18n-aria="nav.title" aria-label="도장 탐색">
+    <div class="sidebar-rail">
+      <a id="navLobby" href="#lobby" data-lobby>
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m3 10 9-7 9 7v10h-6v-6H9v6H3z"/></svg>
+        <span data-i18n="nav.lobby">로비</span>
+      </a>
+      <button class="sidebar-toggle" id="navOpen" type="button" aria-expanded="false" aria-controls="navTree">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16M5.5 9h1M5.5 12h1M5.5 15h1"/></svg>
+        <span id="navToggleLabel" data-i18n="nav.expand">탐색 열기</span>
+      </button>
+      <a id="navPractice" href="#practiceView" data-practice aria-current="page">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m10 9 5 3-5 3z"/></svg>
+        <span data-i18n="nav.practice">연습</span>
+      </a>
+      <a id="navGuide" href="ko/guide/" data-page="guide/">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 6a11 11 0 0 0-8-1v13a11 11 0 0 1 8 1 11 11 0 0 1 8-1V5a11 11 0 0 0-8 1zm0 0v13"/></svg>
+        <span data-i18n="footer.guides">가이드</span>
+      </a>
+    </div>
+    <div class="sidebar-tree" id="navTree" hidden>
+      <a class="sidebar-posts" href="#postsCard" data-lobby data-community data-i18n="posts.title">한마디</a>
+      <a href="#lobbyResources" data-lobby data-i18n="nav.resources">분석 자료</a>
+      <details open>
+        <summary><span data-i18n="nav.practice">연습</span></summary>
+        <div class="sidebar-branch">
+          <a href="#practiceView" data-practice data-i18n="nav.practiceHome">연습 화면</a>
+          <a id="navAnalysis" href="#histCard" data-practice data-i18n="view.analysis">연습 분석</a>
+          <a href="#boardCard" data-practice data-community data-i18n="board.title">순위</a>
+        </div>
+      </details>
+      <details open>
+        <summary><span data-i18n="footer.guides">가이드</span></summary>
+        <div class="sidebar-branch">
+          <a href="ko/guide/" data-page="guide/" data-i18n="nav.allGuides">전체 가이드</a>
+          <details open>
+            <summary><span data-i18n="nav.movement">움직임</span></summary>
+            <div class="sidebar-branch">
+              <a href="ko/guide/wave-dash/" data-page="guide/wave-dash/" data-i18n="about.g.wave">웨이브 대시</a>
+              <a href="ko/guide/backdash/" data-page="guide/backdash/" data-i18n="about.g.backdash">백대시</a>
+            </div>
+          </details>
+          <details open>
+            <summary><span data-i18n="nav.techniques">기술</span></summary>
+            <div class="sidebar-branch">
+              <a href="ko/guide/ewgf/" data-page="guide/ewgf/" data-i18n="about.g.ewgf">초풍</a>
+              <a href="ko/guide/wsc/" data-page="guide/wsc/" data-i18n="about.g.wsc">웨캔기어</a>
+              <a href="ko/guide/giwon-link/" data-page="guide/giwon-link/" data-i18n="about.g.giwon">기원초</a>
+              <a href="ko/guide/jfsr/" data-page="guide/jfsr/" data-i18n="move.jfsr">초스카이</a>
+              <a href="ko/guide/tju/" data-page="guide/tju/" data-i18n="move.tju">도발 제트어퍼</a>
+            </div>
+          </details>
+          <a href="ko/guide/frames/" data-page="guide/frames/" data-i18n="about.g.frames">프레임과 판정</a>
+        </div>
+      </details>
+      <details>
+        <summary><span data-i18n="nav.site">사이트 정보</span></summary>
+        <div class="sidebar-branch">
+          <a href="ko/about/" data-page="about/" data-i18n="footer.about">소개·문의</a>
+          <a href="ko/privacy/" data-page="privacy/" data-i18n="footer.privacy">개인정보처리방침</a>
+        </div>
+      </details>
+    </div>
+    <div class="sidebar-tools">
+      <button class="sidebar-settings" id="setOpen" type="button" aria-haspopup="dialog" aria-controls="setDlg" data-i18n-title="set.title"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.7 7.7 0 0 0-1.7-1L15 3h-4l-.4 2.7a7.7 7.7 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.6 7.6 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7.7 7.7 0 0 0 1.7 1L11 21h4l.4-2.7a7.7 7.7 0 0 0 1.7-1l2.5 1 2-3.5L19.4 13zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z"/></svg><span data-i18n="nav.settings">설정</span></button>
+    </div>
+  </nav>
+</aside>
 <div class="wrap">
   <header class="top">
     <div class="brand">
-      <span class="kanji" aria-hidden="true">風</span>
       <div>
         <h1 data-i18n="app.title">미시마 도장</h1>
-        <p data-i18n="app.tagline">미시마류 입력 트레이너 · 6N23 6 N 6N23 … 웨이브와 6N23+2 초풍을 프레임 단위로 판정</p>
+        <p data-i18n="app.headerNote">철권 입력 연습</p>
       </div>
     </div>
     <div class="mode-bar">
@@ -63,7 +131,6 @@
     </div>
     <div class="top-right">
       <button class="notice-btn" id="noticeOpen" type="button" data-i18n-aria="notice.open" data-i18n-title="notice.open" aria-label="공지사항 열기"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg><span data-i18n="notice.button">공지</span><span class="notice-new" id="noticeBadge" data-i18n="notice.new">NEW</span></button>
-      <a class="notice-btn youtube-btn" id="youtubeLink" href="https://www.youtube.com/@master_shin" target="_blank" rel="noopener noreferrer" data-i18n-aria="youtube.open" data-i18n-title="youtube.open" aria-label="제작자 YouTube 채널 열기 (새 탭)"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M5 4h14a4 4 0 0 1 4 4v8a4 4 0 0 1-4 4H5a4 4 0 0 1-4-4V8a4 4 0 0 1 4-4Zm5 4v8l7-4-7-4Z"/></svg><span class="youtube-label" data-i18n="youtube.button">YouTube</span></a>
       <div class="bgm-player" role="group" data-i18n-aria="bgm.player">
       <button class="bgm-btn" id="bgmBtn" type="button" aria-pressed="true" data-i18n-aria="bgm.aria" data-i18n-title="bgm.aria" aria-label="배경음 켜기/끄기"><svg viewBox="0 0 24 24" width="27" height="27" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4 6 8H3v8h3l5 4z"/><g class="on"><path d="M15 8a6 6 0 0 1 0 8M18 5a10 10 0 0 1 0 14"/></g><g class="off"><path d="m16 9 6 6m0-6-6 6"/></g></svg></button>
         <button id="bgmPlay" type="button"><span aria-hidden="true">Ⅱ</span></button>
@@ -78,6 +145,144 @@
     </div>
   </header>
 
+  <main class="lobby" id="lobby" hidden>
+    <div class="lobby-main">
+      <section class="lobby-practice" data-i18n-aria="nav.practiceOptions" aria-label="연습 모드">
+        <a class="lobby-entry" id="lobbyEnter" href="#practiceView" data-practice>
+          <span class="lobby-entry-label"><strong data-i18n="nav.enterPractice">미시마 도장 입장</strong><span aria-hidden="true">→</span></span>
+          <span class="lobby-entry-scene"><img alt="" src="@@DATA_URI:assets/lobby-ewgf.webp@@" width="430" height="260"></span>
+        </a>
+      </section>
+      <section class="lobby-resources" id="lobbyResources" aria-labelledby="lobbyResourcesTitle">
+        <h2 id="lobbyResourcesTitle" data-i18n="nav.resources">분석 자료</h2>
+        <article class="lobby-resource">
+          <h3 data-i18n="nav.backdashStudy">캐릭터별 백대시 성능</h3>
+          <span class="lobby-resource-status" data-i18n="nav.resourcePending">준비 중</span>
+          <p data-i18n="nav.backdashStudyNote">이동 거리, 캔슬 타이밍, 속도 비교</p>
+        </article>
+      </section>
+      <section class="lobby-popular" aria-labelledby="popularTitle">
+        <h2 id="popularTitle" data-i18n="nav.popular">인기 페이지</h2>
+        <p class="lobby-period" data-i18n="nav.period">오늘 포함 최근 7일</p>
+        <details class="popular-method"><summary data-i18n="nav.popularMethod">집계 기준</summary><p data-i18n="nav.popularExplanation">한국 시간 기준으로 같은 브라우저의 페이지별 조회를 하루 한 번 셉니다. 오늘을 포함한 7일 합계를 7로 나눠 상위 5개를 보여 줍니다.</p></details>
+        <p id="popularStatus" role="status"></p>
+        <ol class="popular-list" id="popularList" role="list"></ol>
+        <template id="popularItem">
+          <li>
+            <a class="popular-card">
+              <span class="popular-rank"><span class="popular-rank-number"></span></span>
+              <strong class="popular-name"></strong>
+              <span class="popular-metrics"><span class="popular-average"></span><span class="popular-today"></span></span>
+              <span class="popular-arrow" aria-hidden="true">→</span>
+            </a>
+          </li>
+        </template>
+      </section>
+    </div>
+    <div class="card posts-card" id="postsCard" hidden>
+      <div class="posts-heading"><h2 data-i18n="posts.title">한마디</h2><button class="btn ghost" id="postsRefresh" type="button" data-i18n="posts.refresh">새로고침</button></div>
+      <p class="sub" data-i18n="posts.sub">건의·질문·잡담 무엇이든 · 최신 50개 · 버튼으로 새로고침</p>
+      <div class="posts" id="postList"></div>
+      <form class="posts-form" id="postForm">
+        <b class="post-nick" id="postNickLabel"></b>
+        <input class="text" id="postText" maxlength="200" autocomplete="off" data-i18n-aria="posts.ph" aria-label="하고 싶은 말 (200자)">
+        <button class="btn" id="postSend" type="submit" data-i18n="posts.send">남기기</button>
+      </form>
+      <div class="card-msg" id="postMsg"></div>
+    </div>
+  </main>
+  <main class="reader" id="reader" hidden>
+    <div class="reader-bar">
+      <a id="readerBack" href="#lobby" data-lobby><span aria-hidden="true">‹</span> <span id="readerBackLabel" data-i18n="nav.return">로비로 돌아가기</span></a>
+    </div>
+    <p id="readerStatus" role="status"></p>
+    <div id="readerArticle"></div>
+    <a class="reader-fallback" id="readerFallback" hidden data-i18n="nav.original">원문 페이지 열기</a>
+  </main>
+  <template id="readerStyles"><style>
+@@include pages/page.css
+  </style></template>
+  <dialog class="share settings" id="setDlg" aria-labelledby="setTitle">
+    <div class="set-head"><h2 id="setTitle" data-i18n="set.title">입력 · 판정 설정</h2><button class="btn ghost" id="setClose" type="button" data-i18n="share.close">닫기</button></div>
+    <div class="set" id="setMain">
+      <button class="ctl-entry" id="ctlOpen" type="button"><svg class="ctl-entry-ico" viewBox="0 0 48 32" aria-hidden="true"><path d="M14 4h20c6 0 10 4 11.5 10l2 9.5c.8 4-2 6.5-5.2 6.5-2.4 0-4-1.3-5.3-3.4L34.5 23h-21L11 26.6C9.7 28.7 8.1 30 5.7 30 2.5 30-.3 27.5.5 23.5l2-9.5C4 8 8 4 14 4z"/><path class="cut" d="M12 11v8M8 15h8"/><circle class="cut" cx="33" cy="12.5" r="1.8"/><circle class="cut" cx="38" cy="16.5" r="1.8"/><circle class="cut" cx="28" cy="16.5" r="1.8"/><circle class="cut" cx="33" cy="20.5" r="1.8"/></svg><span class="ctl-entry-txt"><b data-i18n="set.ctl">컨트롤러 설정</b><small data-i18n="set.ctlSub">키보드·게임패드 버튼, 핫키, 키 확인, 터치</small></span><span class="ctl-entry-go" aria-hidden="true">›</span></button>
+      <p class="note" data-i18n="ewgf.gridNote"></p>
+      <div class="row" id="movesRow"><label class="t" data-i18n="set.moves">기술 켜기·끄기</label>
+        <div class="segc moves" id="moveSel" role="group" data-i18n-aria="set.moves"></div></div>
+      <p class="note" id="movesNote"></p>
+      <div class="row"><label class="t" data-i18n="set.fx">연출 (흔들림·플래시)</label>
+        <div class="segc" id="fxSel"><button data-fx="1" aria-pressed="true" data-i18n="set.on">켜기</button><button data-fx="0" aria-pressed="false" data-i18n="set.off">끄기</button></div></div>
+      <div class="row"><label class="t" data-i18n="set.sound">소리</label>
+        <div class="segc" id="soundSel"><button data-sound="1" aria-pressed="true" data-i18n="set.on">켜기</button><button data-sound="0" aria-pressed="false" data-i18n="set.off">끄기</button></div></div>
+      <div class="row"><label class="t" data-i18n="set.bgm">배경음</label><div class="segc" id="bgmSel"><button data-bgm="1" aria-pressed="true" data-i18n="set.on">켜기</button><button data-bgm="0" aria-pressed="false" data-i18n="set.off">끄기</button></div></div>
+      <div class="row"><label class="t" for="bgmVol" data-i18n="set.bgmVol">배경음 볼륨</label>
+        <div class="range"><input type="range" id="bgmVol" min="0" max="100" step="5" value="100"><output id="bgmVolOut">100%</output></div></div>
+      <div class="row"><label class="t" for="sfxVol" data-i18n="set.sfxVol">효과음 볼륨</label>
+        <div class="range"><input type="range" id="sfxVol" min="0" max="100" step="5" value="100"><output id="sfxVolOut">100%</output></div></div>
+      <p class="note" data-i18n="set.soundNote">배경음은 첫 키 입력이나 클릭 뒤에 시작됩니다 (브라우저 자동재생 제한).</p>
+      <div class="row"><label class="t" data-i18n="set.reset">기록·업적 초기화</label><button class="btn ghost" id="dataReset" type="button" data-i18n="set.resetBtn">초기화…</button></div>
+      <p class="note" data-i18n="set.resetNote">모드별 최고 기록, 누적 통계, 업적, 복장을 지웁니다. 닉네임과 설정은 남습니다.</p>
+    </div>
+    <div class="set" id="setCtl" hidden>
+      <div class="ctl-nav"><button class="btn ghost" id="ctlBack" type="button" data-i18n="set.ctlBack">‹ 설정으로</button><h3 data-i18n="set.ctl">컨트롤러 설정</h3></div>
+      <section class="binding-editor">
+        <div class="binding-toolbar"><div class="segc" id="bindingTabs" role="group" data-i18n-aria="set.controls"><button type="button" data-device="kb" aria-pressed="true" data-i18n="set.keyboard"></button><button type="button" data-device="pad" aria-pressed="false" data-i18n="set.pad"></button></div><div class="binding-actions"><button class="btn ghost" id="bindingCheck" type="button" aria-pressed="false" data-i18n="set.bindCheck"></button><button class="btn ghost" id="bindingReset" type="button" data-i18n="set.bindReset"></button></div></div>
+        <p class="note"><span data-i18n="set.bindHelp"></span><br><span data-i18n="set.autoHelp"></span><br><span data-i18n="set.tauntHelp"></span></p>
+        <div id="keyboardBindings">
+        <label class="t" data-i18n="set.keys">키 설정 — 동작마다 기본·보조 키를 하나씩 지정 (방향키 ↑↓←→ 는 항상 사용 가능)</label>
+        <div class="keys" id="keys"></div>
+        <p class="note" data-i18n="set.keyRemove">보조 키를 지우려면 Delete 또는 Backspace</p>
+        </div>
+        <div id="padBindings" hidden>
+      <div class="row"><label class="t" data-i18n="set.pad">게임패드</label><span class="note" id="padStatus"></span></div>
+      <p class="note" data-i18n-html="set.padNote"></p>
+        <div class="keys" id="padKeys"></div>
+        <p class="note" id="padLive"></p>
+        </div>
+        <div class="binding-feedback"><p id="bindingMessage" role="status" aria-live="polite"></p><button class="btn ghost" id="bindingClear" type="button" hidden data-i18n="set.bindClear"></button><button class="btn ghost" id="bindingCancel" type="button" hidden data-i18n="set.bindCancel"></button></div>
+      </section>
+      <p class="note" data-i18n="set.hotNote"></p>
+      <h3 class="ctl-sub" data-i18n="set.touch">터치 컨트롤</h3>
+      <div class="row"><label class="t" data-i18n="set.touchShow">표시</label>
+        <div class="segc" id="touchSel"><button data-touch="auto" aria-pressed="true" data-i18n="set.touchAuto">자동 (터치 기기)</button><button data-touch="on" aria-pressed="false" data-i18n="set.on">켜기</button><button data-touch="off" aria-pressed="false" data-i18n="set.off">끄기</button></div></div>
+      <div class="row"><label class="t" for="touchSize" data-i18n="set.touchSize">방향 버튼 크기</label>
+        <div class="range"><input type="range" id="touchSize" min="70" max="300" step="5" value="100"><output id="touchSizeOut">100%</output></div></div>
+      <div class="row"><label class="t" for="touchX" data-i18n="set.touchX">방향 버튼 가로 위치</label>
+        <div class="range"><input type="range" id="touchX" min="0" max="100" step="5" value="0"><output id="touchXOut">0%</output></div></div>
+      <div class="row"><label class="t" for="touchY" data-i18n="set.touchY">방향 버튼 세로 위치</label>
+        <div class="range"><input type="range" id="touchY" min="0" max="100" step="5" value="0"><output id="touchYOut">0%</output></div></div>
+    </div>
+  </dialog>
+  <dialog class="share notices" id="noticeDlg" aria-labelledby="noticeTitle">
+    <div class="set-head"><h2 id="noticeTitle" data-i18n="notice.title">공지사항</h2><button class="btn ghost" id="noticeClose" type="button" data-i18n="share.close">닫기</button></div>
+    <p class="note" data-i18n="notice.sub">미시마 도장의 업데이트와 패치 노트입니다.</p>
+    <div class="notice-list" id="noticeList"></div>
+  </dialog>
+
+  <dialog class="share nick" id="nickDlg" aria-labelledby="nickTitle">
+    <h2 id="nickTitle" data-i18n="nick.title">닉네임 정하기</h2>
+    <p class="note" data-i18n="nick.note">순위와 한마디에 쓰이는 이름입니다. 다른 사람과 겹칠 수 없고 이 브라우저에 저장됩니다. 브라우저 데이터를 지우면 새 닉네임을 정해야 합니다.</p>
+    <form class="nick-form" id="nickForm"><input id="nickInput" maxlength="12" autocomplete="off" spellcheck="false" data-i18n-aria="board.nickPh" aria-label="닉네임 (2~12자)"><button class="btn" id="nickSubmit" type="submit" data-i18n="nick.submit">시작</button><button class="btn ghost" id="nickClose" type="button" hidden data-i18n="share.close">닫기</button><button class="btn ghost" id="nickLater" type="button" hidden data-i18n="nick.later">나중에 등록</button></form>
+    <div class="share-msg" id="nickMsg"></div>
+  </dialog>
+
+  <dialog class="share nick" id="donateDlg" aria-labelledby="donateTitle">
+    <div id="donateChoose">
+      <h2 id="donateTitle" data-i18n="donate.chooseTitle">후원 방법 선택</h2>
+      <p class="note donate-copy"><span data-i18n="donate.pitch">미시마 도장이 연습에 도움이 됐다면 1,000원부터 다음 업데이트를 응원해 주세요. 후원금은 도메인·서버 유지와 기능 개발에 사용됩니다.</span><small data-i18n="donate.joke">그리고 굶고 있는 철찌에게 밥 한 끼가 생깁니다.</small></p>
+      <div class="donate-options" id="donateOptions"></div>
+      <div class="nick-form"><button class="btn ghost" id="donateClose" type="button" data-i18n="share.close">닫기</button></div>
+    </div>
+    <div id="donateKakao" hidden>
+      <h2 data-i18n="donate.title">카카오페이로 후원</h2>
+      <p class="note" data-i18n="donate.qrNote">카카오페이 송금 링크는 휴대폰에서만 열립니다. PC에서는 카카오톡의 QR 스캔으로 아래 코드를 찍어 주세요. 휴대폰으로 보고 있다면 아래 버튼으로 바로 열립니다.</p>
+      <img class="donate-qr" id="donateQr" width="200" height="200" alt="" data-i18n-aria="donate.qrAlt" aria-label="카카오페이 송금 QR 코드">
+      <div class="nick-form"><a class="btn" id="donateOpen" target="_blank" rel="noopener" data-i18n="donate.open">휴대폰에서 카카오페이 열기</a><button class="btn ghost" id="donateBack" type="button" data-i18n="donate.back">뒤로</button></div>
+    </div>
+    <p class="donate-contact"><span data-i18n="footer.contact">문의</span>: <a href="mailto:tlstjdgus3@gmail.com">tlstjdgus3@gmail.com</a></p>
+  </dialog>
+
+  <div class="practice-view" id="practiceView">
   <main class="main">
     <section class="stage-wrap" data-i18n-aria="stage.aria" aria-label="연습 스테이지">
       <div class="stage" id="stageBox">
@@ -101,7 +306,6 @@
           <div class="stage-start"><button class="challenge-start" id="dStart" type="button" hidden><small id="dStartMode"></small><span data-i18n="trial.start">도전 시작</span></button></div>
           <div class="hud-hint" id="hudHint"></div>
           <div class="segc hud-side" id="sideSel" role="group" data-i18n-aria="set.side" aria-label="캐릭터 방향"><button type="button" data-side="1" aria-pressed="true" data-i18n="set.side1Short" data-i18n-aria="set.side1" aria-label="1P (→ 가 앞)">1P</button><button type="button" data-side="-1" aria-pressed="false" data-i18n="set.side2Short" data-i18n-aria="set.side2" aria-label="2P (← 가 앞)">2P</button></div>
-          <button class="hud-gear" id="setOpen" type="button" data-i18n-aria="set.title" aria-label="입력 · 판정 설정" title="⚙"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.7 7.7 0 0 0-1.7-1L15 3h-4l-.4 2.7a7.7 7.7 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.6 7.6 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7.7 7.7 0 0 0 1.7 1L11 21h4l.4-2.7a7.7 7.7 0 0 0 1.7-1l2.5 1 2-3.5L19.4 13zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z"/></svg></button>
           <button class="hud-gear hud-fit" id="fitOpen" type="button" data-i18n-aria="fit.hud" aria-label="옷장 · 업적" title="👕"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M15.5 3 20 5.6l1.6 5.2-3.2 1.1-1-2.3V21H6.6V9.6l-1 2.3-3.2-1.1L4 5.6 8.5 3c.6 1.6 1.9 2.5 3.5 2.5s2.9-.9 3.5-2.5z"/></svg></button>
           <button class="hud-gear hud-reward" id="rewardOpen" type="button" disabled data-count="0" data-ready="false"><svg viewBox="0 0 28 28" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 12V9a7 7 0 0 1 7-5h6a7 7 0 0 1 7 5v3M3 12h22v12H3zM8 5v7m12-7v7M3 17h9m4 0h9"/><path d="M12 14h4v6h-4z"/></svg><span class="reward-count" id="rewardCount" aria-hidden="true" hidden></span></button>
           <div class="reward-toast" id="rewardToast" role="status" aria-live="polite" aria-atomic="true" hidden></div>
@@ -120,8 +324,8 @@
       </div>
       <div class="trial">
         <div class="d-name" id="dName">자유 연습</div>
-        <a class="d-guide" id="dGuide" href="ko/guide/" data-page="guide/" target="_blank" rel="noopener" data-i18n-aria="mode.guideAria" data-i18n-title="mode.guideAria" aria-label="이 모드의 입력 가이드 보기 (새 탭)" title="이 모드의 입력 가이드 보기 (새 탭)">?</a>
         <div class="d-desc" id="dDesc"></div>
+        <a class="d-guide" id="dGuide" href="ko/guide/" data-page="guide/" data-i18n-aria="mode.guideAria" aria-label="이 모드의 입력 가이드 보기"><span data-i18n="nav.modeGuide">입력 가이드</span><span aria-hidden="true">›</span></a>
         <div class="d-prog" id="dProg"></div>
         <button class="btn ghost" id="dShare" hidden>세션 카드</button>
         <span class="d-rank" id="dRank"></span>
@@ -264,65 +468,7 @@
         <div class="stat"><b id="stTry">0</b><span data-i18n="stat.try">초풍 시도</span></div>
         <div class="stat"><b id="stMean">–</b><span data-i18n="stat.mean">평균 버튼 오프셋</span></div>
       </div>
-      <dialog class="share settings" id="setDlg" aria-labelledby="setTitle">
-        <div class="set-head"><h2 id="setTitle" data-i18n="set.title">입력 · 판정 설정</h2><button class="btn ghost" id="setClose" type="button" data-i18n="share.close">닫기</button></div>
-        <div class="set" id="setMain">
-          <button class="ctl-entry" id="ctlOpen" type="button"><svg class="ctl-entry-ico" viewBox="0 0 48 32" aria-hidden="true"><path d="M14 4h20c6 0 10 4 11.5 10l2 9.5c.8 4-2 6.5-5.2 6.5-2.4 0-4-1.3-5.3-3.4L34.5 23h-21L11 26.6C9.7 28.7 8.1 30 5.7 30 2.5 30-.3 27.5.5 23.5l2-9.5C4 8 8 4 14 4z"/><path class="cut" d="M12 11v8M8 15h8"/><circle class="cut" cx="33" cy="12.5" r="1.8"/><circle class="cut" cx="38" cy="16.5" r="1.8"/><circle class="cut" cx="28" cy="16.5" r="1.8"/><circle class="cut" cx="33" cy="20.5" r="1.8"/></svg><span class="ctl-entry-txt"><b data-i18n="set.ctl">컨트롤러 설정</b><small data-i18n="set.ctlSub">키보드·게임패드 버튼, 핫키, 키 확인, 터치</small></span><span class="ctl-entry-go" aria-hidden="true">›</span></button>
-          <p class="note" data-i18n="ewgf.gridNote"></p>
-          <div class="row" id="movesRow"><label class="t" data-i18n="set.moves">기술 켜기·끄기</label>
-            <div class="segc moves" id="moveSel" role="group" data-i18n-aria="set.moves"></div></div>
-          <p class="note" id="movesNote"></p>
-          <div class="row"><label class="t" data-i18n="set.fx">연출 (흔들림·플래시)</label>
-            <div class="segc" id="fxSel"><button data-fx="1" aria-pressed="true" data-i18n="set.on">켜기</button><button data-fx="0" aria-pressed="false" data-i18n="set.off">끄기</button></div></div>
-          <div class="row"><label class="t" data-i18n="set.sound">소리</label>
-            <div class="segc" id="soundSel"><button data-sound="1" aria-pressed="true" data-i18n="set.on">켜기</button><button data-sound="0" aria-pressed="false" data-i18n="set.off">끄기</button></div></div>
-          <div class="row"><label class="t" data-i18n="set.bgm">배경음</label><div class="segc" id="bgmSel"><button data-bgm="1" aria-pressed="true" data-i18n="set.on">켜기</button><button data-bgm="0" aria-pressed="false" data-i18n="set.off">끄기</button></div></div>
-          <div class="row"><label class="t" for="bgmVol" data-i18n="set.bgmVol">배경음 볼륨</label>
-            <div class="range"><input type="range" id="bgmVol" min="0" max="100" step="5" value="100"><output id="bgmVolOut">100%</output></div></div>
-          <div class="row"><label class="t" for="sfxVol" data-i18n="set.sfxVol">효과음 볼륨</label>
-            <div class="range"><input type="range" id="sfxVol" min="0" max="100" step="5" value="100"><output id="sfxVolOut">100%</output></div></div>
-          <p class="note" data-i18n="set.soundNote">배경음은 첫 키 입력이나 클릭 뒤에 시작됩니다 (브라우저 자동재생 제한).</p>
-          <div class="row"><label class="t" data-i18n="set.reset">기록·업적 초기화</label><button class="btn ghost" id="dataReset" type="button" data-i18n="set.resetBtn">초기화…</button></div>
-          <p class="note" data-i18n="set.resetNote">모드별 최고 기록, 누적 통계, 업적, 복장을 지웁니다. 닉네임과 설정은 남습니다.</p>
-        </div>
-        <div class="set" id="setCtl" hidden>
-          <div class="ctl-nav"><button class="btn ghost" id="ctlBack" type="button" data-i18n="set.ctlBack">‹ 설정으로</button><h3 data-i18n="set.ctl">컨트롤러 설정</h3></div>
-          <section class="binding-editor">
-            <div class="binding-toolbar"><div class="segc" id="bindingTabs" role="group" data-i18n-aria="set.controls"><button type="button" data-device="kb" aria-pressed="true" data-i18n="set.keyboard"></button><button type="button" data-device="pad" aria-pressed="false" data-i18n="set.pad"></button></div><div class="binding-actions"><button class="btn ghost" id="bindingCheck" type="button" aria-pressed="false" data-i18n="set.bindCheck"></button><button class="btn ghost" id="bindingReset" type="button" data-i18n="set.bindReset"></button></div></div>
-            <p class="note"><span data-i18n="set.bindHelp"></span><br><span data-i18n="set.autoHelp"></span><br><span data-i18n="set.tauntHelp"></span></p>
-            <div id="keyboardBindings">
-            <label class="t" data-i18n="set.keys">키 설정 — 동작마다 기본·보조 키를 하나씩 지정 (방향키 ↑↓←→ 는 항상 사용 가능)</label>
-            <div class="keys" id="keys"></div>
-            <p class="note" data-i18n="set.keyRemove">보조 키를 지우려면 Delete 또는 Backspace</p>
-            </div>
-            <div id="padBindings" hidden>
-          <div class="row"><label class="t" data-i18n="set.pad">게임패드</label><span class="note" id="padStatus"></span></div>
-          <p class="note" data-i18n-html="set.padNote"></p>
-            <div class="keys" id="padKeys"></div>
-            <p class="note" id="padLive"></p>
-            </div>
-            <div class="binding-feedback"><p id="bindingMessage" role="status" aria-live="polite"></p><button class="btn ghost" id="bindingClear" type="button" hidden data-i18n="set.bindClear"></button><button class="btn ghost" id="bindingCancel" type="button" hidden data-i18n="set.bindCancel"></button></div>
-          </section>
-          <p class="note" data-i18n="set.hotNote"></p>
-          <h3 class="ctl-sub" data-i18n="set.touch">터치 컨트롤</h3>
-          <div class="row"><label class="t" data-i18n="set.touchShow">표시</label>
-            <div class="segc" id="touchSel"><button data-touch="auto" aria-pressed="true" data-i18n="set.touchAuto">자동 (터치 기기)</button><button data-touch="on" aria-pressed="false" data-i18n="set.on">켜기</button><button data-touch="off" aria-pressed="false" data-i18n="set.off">끄기</button></div></div>
-          <div class="row"><label class="t" for="touchSize" data-i18n="set.touchSize">방향 버튼 크기</label>
-            <div class="range"><input type="range" id="touchSize" min="70" max="300" step="5" value="100"><output id="touchSizeOut">100%</output></div></div>
-          <div class="row"><label class="t" for="touchX" data-i18n="set.touchX">방향 버튼 가로 위치</label>
-            <div class="range"><input type="range" id="touchX" min="0" max="100" step="5" value="0"><output id="touchXOut">0%</output></div></div>
-          <div class="row"><label class="t" for="touchY" data-i18n="set.touchY">방향 버튼 세로 위치</label>
-            <div class="range"><input type="range" id="touchY" min="0" max="100" step="5" value="0"><output id="touchYOut">0%</output></div></div>
-        </div>
-      </dialog>
     </aside>
-    <div class="card posts-card" id="postsCard" hidden>
-      <div class="posts-heading"><h2 data-i18n="posts.title">한마디</h2><button class="btn ghost" id="postsRefresh" type="button" data-i18n="posts.refresh">새로고침</button></div>
-      <p class="sub" data-i18n="posts.sub">건의·질문·잡담 무엇이든 · 최신 50개 · 버튼으로 새로고침</p>
-      <div class="posts" id="postList"></div>
-      <form class="posts-form" id="postForm"><b class="post-nick" id="postNickLabel"></b><input class="text" id="postText" maxlength="200" autocomplete="off" data-i18n-aria="posts.ph" aria-label="하고 싶은 말 (200자)"><button class="btn" id="postSend" type="submit" data-i18n="posts.send">남기기</button></form>
-      <div class="card-msg" id="postMsg"></div>
-    </div>
   </main>
 
   <dialog class="share char-dlg" id="charDlg" aria-labelledby="charTitle">
@@ -345,12 +491,6 @@
     <p class="note" data-i18n="replay.note">기록된 입력을 같은 판정으로 다시 재생합니다. 내 기록·통계·업적에는 영향이 없습니다.</p>
   </dialog>
 
-  <dialog class="share notices" id="noticeDlg" aria-labelledby="noticeTitle">
-    <div class="set-head"><h2 id="noticeTitle" data-i18n="notice.title">공지사항</h2><button class="btn ghost" id="noticeClose" type="button" data-i18n="share.close">닫기</button></div>
-    <p class="note" data-i18n="notice.sub">미시마 도장의 업데이트와 패치 노트입니다.</p>
-    <div class="notice-list" id="noticeList"></div>
-  </dialog>
-
   <dialog class="share" id="shareDlg" aria-labelledby="shareTitle">
     <h2 id="shareTitle" data-i18n="share.title">결과 공유 카드</h2>
     <div class="share-rank" id="shareRank" hidden><div class="tier-title" id="shareTier"></div><div class="tier-line" id="shareRankLine"></div><p class="tier-msg" id="shareTierMsg"></p></div>
@@ -366,29 +506,6 @@
     <p class="note" data-i18n="share.discordNote">디스코드: "이미지 복사" 후 채팅창에 Ctrl+V로 붙여 넣으세요. 복사가 안 되면 PNG 저장 후 첨부하세요.</p>
   </dialog>
 
-  <dialog class="share nick" id="nickDlg" aria-labelledby="nickTitle">
-    <h2 id="nickTitle" data-i18n="nick.title">닉네임 정하기</h2>
-    <p class="note" data-i18n="nick.note">순위와 한마디에 쓰이는 이름입니다. 다른 사람과 겹칠 수 없고 이 브라우저에 저장됩니다. 브라우저 데이터를 지우면 새 닉네임을 정해야 합니다.</p>
-    <form class="nick-form" id="nickForm"><input id="nickInput" maxlength="12" autocomplete="off" spellcheck="false" data-i18n-aria="board.nickPh" aria-label="닉네임 (2~12자)"><button class="btn" id="nickSubmit" type="submit" data-i18n="nick.submit">시작</button><button class="btn ghost" id="nickClose" type="button" hidden data-i18n="share.close">닫기</button><button class="btn ghost" id="nickLater" type="button" hidden data-i18n="nick.later">나중에 · 순위 없이 연습</button></form>
-    <div class="share-msg" id="nickMsg"></div>
-  </dialog>
-
-  <dialog class="share nick" id="donateDlg" aria-labelledby="donateTitle">
-    <div id="donateChoose">
-      <h2 id="donateTitle" data-i18n="donate.chooseTitle">후원 방법 선택</h2>
-      <p class="note donate-copy"><span data-i18n="donate.pitch">미시마 도장이 연습에 도움이 됐다면 1,000원부터 다음 업데이트를 응원해 주세요. 후원금은 도메인·서버 유지와 기능 개발에 사용됩니다.</span><small data-i18n="donate.joke">그리고 굶고 있는 철찌에게 밥 한 끼가 생깁니다.</small></p>
-      <div class="donate-options" id="donateOptions"></div>
-      <div class="nick-form"><button class="btn ghost" id="donateClose" type="button" data-i18n="share.close">닫기</button></div>
-    </div>
-    <div id="donateKakao" hidden>
-      <h2 data-i18n="donate.title">카카오페이로 후원</h2>
-      <p class="note" data-i18n="donate.qrNote">카카오페이 송금 링크는 휴대폰에서만 열립니다. PC에서는 카카오톡의 QR 스캔으로 아래 코드를 찍어 주세요. 휴대폰으로 보고 있다면 아래 버튼으로 바로 열립니다.</p>
-      <img class="donate-qr" id="donateQr" width="200" height="200" alt="" data-i18n-aria="donate.qrAlt" aria-label="카카오페이 송금 QR 코드">
-      <div class="nick-form"><a class="btn" id="donateOpen" target="_blank" rel="noopener" data-i18n="donate.open">휴대폰에서 카카오페이 열기</a><button class="btn ghost" id="donateBack" type="button" data-i18n="donate.back">뒤로</button></div>
-    </div>
-    <p class="donate-contact"><span data-i18n="footer.contact">문의</span>: <a href="mailto:tlstjdgus3@gmail.com">tlstjdgus3@gmail.com</a></p>
-  </dialog>
-
   <dialog class="share fit" id="fitDlg" aria-labelledby="fitTitle">
     <div class="set-head"><h2 id="fitTitle" data-i18n="fit.title">옷장</h2>
       <div class="segc" id="fitTabs" role="group"><button type="button" data-view="fit" aria-pressed="true" data-i18n="fit.tabFit">옷장</button><button type="button" data-view="ach" aria-pressed="false" data-i18n="fit.tabAch">업적</button></div>
@@ -401,7 +518,7 @@
     <div class="fit-ach" id="fitAch" hidden></div>
   </dialog>
 
-  <nav class="section-links" data-i18n-aria="view.sections"><a href="#histCard" id="analysisLink" data-i18n="view.analysis">연습 분석</a><a href="#boardCard" data-i18n="board.title">순위</a><a href="#postsCard" data-i18n="posts.title">한마디</a></nav>
+  <nav class="section-links" data-i18n-aria="view.sections"><a href="#histCard" id="analysisLink" data-practice data-i18n="view.analysis">연습 분석</a><a href="#boardCard" data-practice data-i18n="board.title">순위</a><a href="#postsCard" data-lobby data-i18n="posts.title">한마디</a></nav>
   <section class="records" data-i18n-aria="records.aria" aria-label="기록">
     <div class="card chart" id="histCard">
       <h2 data-i18n="hist.title">초풍 버튼 타이밍 분포</h2>
@@ -467,6 +584,8 @@
     <p class="copy"><span data-i18n="footer.contact">문의</span>: <a href="mailto:tlstjdgus3@gmail.com">tlstjdgus3@gmail.com</a> · <a href="ko/guide/" data-page="guide/" data-i18n="footer.guides">가이드</a> · <a href="ko/about/" data-page="about/" data-i18n="footer.about">소개·문의</a> · <a href="ko/privacy/" data-page="privacy/" data-i18n="footer.privacy">개인정보처리방침</a></p>
     <p class="donate" id="donate" hidden><span class="donate-copy"><span data-i18n="donate.pitch">미시마 도장이 연습에 도움이 됐다면 1,000원부터 다음 업데이트를 응원해 주세요. 후원금은 도메인·서버 유지와 기능 개발에 사용됩니다.</span><small data-i18n="donate.joke">그리고 굶고 있는 철찌에게 밥 한 끼가 생깁니다.</small></span><button class="btn ghost donate-btn" id="donateBtn" type="button" data-i18n="donate.btn">🍚 후원하기 🍚</button></p>
   </footer>
+  </div>
+</div>
 </div>
 
 <script>
@@ -518,6 +637,8 @@
 @@include js/34-share-draw.js
 @@include js/35-dojo3d.js
 @@include js/35-replay.js
+@@include pages/pageviews-client.js
+@@include js/35-site-nav.js
 @@include js/36-boot.js
 })();
 </script>

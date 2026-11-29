@@ -5,6 +5,7 @@
 //                (one row per nick per board: a worse result leaves the stored best untouched, improved=false)
 //          DELETE /score {board,nick,token} → {ok,deleted} + the /top shape   (the token owner can delete only their own row on that board)
 //          GET  /visits → {day,today,total}   ·   POST /visits → counts one visit for today (KST) and returns the same
+//          GET  /pageviews → top 5 by daily average over 7 KST days   ·   POST /pageviews → increments one allowed page
 //          GET  /posts → {rows[≤50: {id,nick,text,created_at,edited_at,deleted,up,down,replies[]}], crowns:{nick:[[board,rank]…]}}   ·   POST /posts {nick,token,text} → {ok,id,rows,crowns}
 //          POST /reply {nick,token,id,text} → {ok,id,postId,rows} (many one-level replies per post)   ·   DELETE /posts/:id (Bearer ADMIN_TOKEN, also drops votes/replies)
 //          POST /vote {nick,token,id,v: 1|-1|0} → {ok,id,mine,rows}   (2026-09-13: sets the caller's like/dislike on post `id`, 0 clears it; one vote per nick per post;
@@ -235,6 +236,75 @@ async function visits(db, now, hit) {
   return {day, today: today || 0, total: total || 0};
 }
 
+const VIEW_PAGES = new Set([
+  'lobby', 'practice', 'guide/', 'guide/ewgf/', 'guide/wave-dash/', 'guide/wsc/',
+  'guide/backdash/', 'guide/giwon-link/', 'guide/jfsr/', 'guide/tju/', 'guide/frames/',
+  'about/', 'privacy/',
+]);
+const VIEW_SOURCES = new Set(['direct','internal','google','naver','youtube','discord','dcinside','social','external']);
+const popularPagesCache = new WeakMap();
+async function popularPages(db, now) {
+  const day = dayKey(now);
+  const cached = popularPagesCache.get(db);
+  if (cached && cached.day === day && now >= cached.at && now - cached.at < 120000) return cached.data;
+  const from = dayKey(now - 6 * 86400000);
+  const {results} = await db.prepare(`
+    SELECT page, SUM(n) AS views, SUM(CASE WHEN day = ? THEN n ELSE 0 END) AS today
+    FROM (
+      SELECT day,page,n FROM pageviews WHERE day BETWEEN ? AND ? AND page <> 'lobby'
+      UNION ALL
+      SELECT day,page,n FROM pageview_sources WHERE day BETWEEN ? AND ? AND page <> 'lobby'
+    )
+    GROUP BY page
+    ORDER BY views DESC, page ASC
+    LIMIT 5
+  `).bind(day, from, day, from, day).all();
+  const data = {day, pages: results.map(({page, views, today}) => ({page, views, average: views / 7, today}))};
+  popularPagesCache.set(db, {day, at: now, data});
+  return data;
+}
+
+async function countPageView(request, env, now) {
+  const {body, status, error} = await readJson(request);
+  if (error) return json({error}, status);
+  const page = body?.page;
+  if (!VIEW_PAGES.has(page)) return json({error: 'page'}, 400);
+  const source = body.source;
+  if (source !== undefined && !VIEW_SOURCES.has(source) &&
+      !(typeof source === 'string' && source.startsWith('internal:') && VIEW_PAGES.has(source.slice(9)))) {
+    return json({error: 'source'}, 400);
+  }
+  if (await limited(env, 'PAGE_VIEW_LIMIT', 'view:' + ip(request))) return json({error: 'rate'}, 429);
+  if (source === undefined) {
+    await env.DB.prepare('INSERT INTO pageviews (day,page,n) VALUES (?,?,1) ON CONFLICT(day,page) DO UPDATE SET n=n+1')
+      .bind(dayKey(now), page).run();
+  } else {
+    await env.DB.prepare('INSERT INTO pageview_sources (day,page,source,n) VALUES (?,?,?,1) ON CONFLICT(day,page,source) DO UPDATE SET n=n+1')
+      .bind(dayKey(now), page, source).run();
+  }
+  return new Response(null, {status: 204});
+}
+
+async function pageViewSources(db, url, now) {
+  const page = url.searchParams.get('page');
+  const days = Number(url.searchParams.get('days') ?? 7);
+  if (page !== null && !VIEW_PAGES.has(page)) return json({error: 'page'}, 400);
+  if (!Number.isInteger(days) || days < 1 || days > 30) return json({error: 'days'}, 400);
+  const from = dayKey(now - (days - 1) * 86400000), through = dayKey(now);
+  const {results} = await db.prepare(`
+    SELECT page, source, SUM(n) AS views
+    FROM (
+      SELECT page, 'legacy' AS source, n FROM pageviews WHERE day BETWEEN ? AND ? AND (? IS NULL OR page = ?)
+      UNION ALL
+      SELECT page, source, n FROM pageview_sources WHERE day BETWEEN ? AND ? AND (? IS NULL OR page = ?)
+    )
+    GROUP BY page, source ORDER BY page, views DESC, source
+  `).bind(from, through, page, page, from, through, page, page).all();
+  const response = json({from, through, rows: results});
+  response.headers.set('cache-control', 'no-store');
+  return response;
+}
+
 async function posts(db, now) { // up/down = like/dislike counts from `votes`; replies are one level deep and oldest first
   // Limit parents before joining votes: old posts and their reactions must not be scanned for every refresh.
   const {results} = await db.prepare(`WITH latest AS (
@@ -331,6 +401,8 @@ async function route(request, env, now) {
   }
 
   if (path === '/visits' && (method === 'GET' || method === 'POST')) return json(await visits(env.DB, now, method === 'POST'));
+  if (path === '/pageviews' && method === 'GET') return json(await popularPages(env.DB, now));
+  if (path === '/pageviews' && method === 'POST') return countPageView(request, env, now);
 
   if (path === '/posts' && method === 'GET') return json(await posts(env.DB, now));
   if (path === '/posts' && method === 'POST') {
@@ -412,9 +484,10 @@ async function route(request, env, now) {
 // Moderation routes, ADMIN_TOKEN only (see the header comment): undefined when `path` is none of them, 403 without the token.
 async function admin(request, env, url, path, method, now) {
   const del = method === 'DELETE' && path.match(/^\/(scores|posts)\/(\d{1,12})$/); // the table name comes from this whitelist, never from the client
-  if (path !== '/ban' && path !== '/scores' && !del) return undefined;
+  if (path !== '/ban' && path !== '/scores' && path !== '/admin/pageviews' && !del) return undefined;
   if (!isAdmin(request, env)) return json({error: 'auth'}, 403);
   const db = env.DB;
+  if (path === '/admin/pageviews' && method === 'GET') return pageViewSources(db, url, now);
   if (del) {
     const deleted = (await db.prepare(`DELETE FROM ${del[1]} WHERE id=?`).bind(+del[2]).run()).meta.changes || 0;
     if (del[1] === 'scores') { await db.prepare('DELETE FROM replays WHERE score_id=?').bind(+del[2]).run(); dropCrowns(); } // 결정 39(replay)·41(crown)

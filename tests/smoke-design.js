@@ -1,4 +1,4 @@
-﻿// Visual regression for the wide dojo: local assets, camera motion, fixed ledger and responsive bounds.
+// Visual regression for the wide dojo: local assets, camera motion, fixed ledger and responsive bounds.
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
 const {launch,fileUrl,sleep,stageAssets}=require('../tools/cdp');
 const {assemble}=require('../tools/assemble');
@@ -19,10 +19,12 @@ stageAssets(source,out);
   assert.equal(await b.evalJs('designTest.dojo3d && designTest.dojo3d.ready'),true,'native WebGL dojo initializes');
   assert.equal(await b.evalJs('designTest.roomAtlas.complete && designTest.roomAtlas.naturalWidth>0'),true,'embedded material atlas decodes');
   // Local fixture only: no publishing or backend calls. Exercise the visible community layout.
-  await b.evalJs(`(()=>{const a=designTest;document.body.classList.add('has-community');document.querySelector('#postsCard').hidden=false;a.live.posts=[{id:1,nick:'도장 수련생',text:'오늘 처음으로 웨이브가 이어졌어요. 꾸준히 연습해봅니다!',created_at:Date.now(),likes:3,dislikes:0,replies:[]},{id:2,nick:'새벽 연습',text:'뒤 입력 타이밍을 조금 늦추니 웨캔기어가 되네요.',created_at:Date.now(),likes:2,dislikes:0,replies:[]}];a.live.posts.push(...Array.from({length:6},(_,i)=>({id:i+3,nick:'수련생'+i,text:'오늘도 초풍 연습하고 갑니다!',created_at:Date.now(),up:0,down:0,replies:[]})));a.renderPosts();document.querySelector('#postNickLabel').textContent='도장 수련생';})()`);
+  await b.evalJs(`(()=>{const a=designTest;document.querySelector('#postsCard').hidden=false;a.live.posts=[{id:1,nick:'도장 수련생',text:'오늘 처음으로 웨이브가 이어졌어요. 꾸준히 연습해봅니다!',created_at:Date.now(),likes:3,dislikes:0,replies:[]},{id:2,nick:'새벽 연습',text:'뒤 입력 타이밍을 조금 늦추니 웨캔기어가 되네요.',created_at:Date.now(),likes:2,dislikes:0,replies:[]}];a.live.posts.push(...Array.from({length:6},(_,i)=>({id:i+3,nick:'수련생'+i,text:'오늘도 초풍 연습하고 갑니다!',created_at:Date.now(),up:0,down:0,replies:[]})));a.renderPosts();document.querySelector('#postNickLabel').textContent='도장 수련생';})()`);
   assert.equal(await b.evalJs(`document.querySelector('#dReset')`),null);
   assert.equal(await b.evalJs(`document.querySelectorAll('#postList .post').length`),8);
-  assert.ok(await b.evalJs(`(()=>{const r=document.querySelector('#postList').getBoundingClientRect();return [...document.querySelectorAll('#postList .post')].filter(e=>{const p=e.getBoundingClientRect();return p.top>=r.top-1&&p.bottom<=r.bottom+1;}).length>=5;})()`),'at least five short posts fit beside the taller scene');
+  await b.evalJs('navLobby.click()');
+  assert.ok(await b.evalJs(`(()=>{const r=document.querySelector('#postList').getBoundingClientRect();return r.height>0 && [...document.querySelectorAll('#postList .post')].filter(e=>{const p=e.getBoundingClientRect();return p.top>=r.top-1&&p.bottom<=r.bottom+1;}).length>=5;})()`),'at least five short posts fit in the lobby');
+  await b.evalJs('navPractice.click()');
   const bounds=()=>b.evalJs(`(()=>{const r=s=>document.querySelector(s).getBoundingClientRect().toJSON();return {width:innerWidth,scroll:document.documentElement.scrollWidth,stage:r('#stageBox'),ledger:r('.input-ledger'),result:r('#resultCard'),stats:r('.stats'),canvas:r('#stage')};})()`);
   const first=await bounds();assert.ok(first.stage.height>=465 && first.stage.height<=510,'taller desktop stage');assert.ok(await b.evalJs('designTest.scale<=1.15'),'smaller 2D fighter');assert.ok(first.stats.top>=first.stage.bottom,'statistics below stage');
   const before=await b.evalJs('({x:designTest.world.charX,cam:designTest.world.camX})');
@@ -40,6 +42,10 @@ stageAssets(source,out);
   for(const width of [1440,1024,768,390,320]){
    await b.send('Emulation.setDeviceMetricsOverride',{width,height:1000,deviceScaleFactor:1,mobile:width<500});
    await b.send('Emulation.setTouchEmulationEnabled',{enabled:width<500,maxTouchPoints:5});
+   await b.evalJs('navLobby.click()');
+   const lobby=await b.evalJs(`({main:document.querySelector('.lobby-main').getBoundingClientRect().toJSON(),posts:postsCard.getBoundingClientRect().toJSON()})`);
+   assert.ok(width>=900 ? lobby.posts.left>=lobby.main.right : lobby.posts.top>=lobby.main.bottom,'lobby columns at '+width+'px');
+   await b.evalJs('navPractice.click()');
    for(const lang of ['ko','en','ja']){
     await b.evalJs(`document.querySelector('[data-lang="${lang}"]').click()`);
     const trackLayout=await b.evalJs(`(()=>{const label=document.querySelector('#bgmTrack'),original=label.textContent,stage=document.querySelector('#stageBox');label.textContent='BGM';const short=stage.getBoundingClientRect().top;label.textContent='TEKKEN 7 鉄拳7 DUOMO DI SIRIO — long filename';const long=stage.getBoundingClientRect().top;label.textContent=original;return {short,long};})()`);
@@ -49,8 +55,7 @@ stageAssets(source,out);
      const grouped=await b.evalJs(`(()=>{const a=designTest,t=Math.ceil(performance.now()/(1000/60))*(1000/60);a.onDir('df',t);for(const n of [4,2,1,3])a.onButton(n,t);const row=document.querySelector('#inputs .chip'),g=row.querySelector('.g').getBoundingClientRect(),f=row.querySelector('.f').getBoundingClientRect();return {label:row.querySelector('.g').textContent,frames:row.querySelectorAll('.f').length,overlap:g.right>f.left,overflow:row.scrollWidth>row.clientWidth};})()`);
      assert.equal(grouped.label,'↘+1+2+3+4');assert.equal(grouped.frames,1);assert.equal(grouped.overlap,false);assert.equal(grouped.overflow,false);
      const layout=await b.evalJs(`(()=>{const r=id=>document.getElementById(id).getBoundingClientRect().toJSON();return {stage:r('stageBox'),posts:r('postsCard'),panel:r('wscPanel'),start:r('wscChallengeBtn')};})()`);
-     if(width>=1100)assert.ok(layout.posts.left>=layout.stage.right,'community beside stage');
-     else assert.ok(layout.posts.top>=layout.stage.bottom,'community below stage on smaller screens');
+     assert.equal(layout.posts.width,0,'practice hides the lobby shoutbox');
      if(mode==='wsc'){
        assert.ok(layout.panel.top>=layout.stage.bottom,'WSC evaluation below play');
        assert.equal(layout.start.width,0,'the WSC 10-try challenge is switched off (결정 38(challenge-mode)): no start button');

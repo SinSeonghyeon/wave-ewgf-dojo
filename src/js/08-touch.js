@@ -36,17 +36,17 @@ function touchKeys(keys, t){                              // keys: physical left
   if(touchHeld.size && lastSrc!=='touch') setSrc('touch');
   return curDir;
 }
-function touchPress(n, t){ if(modalOpen()) return; unlockAudio(); if(n!=='t') onButton(n,t); else if(charOf().tj) onButton(TJ_TAUNT[TJ_TAUNT.length-1],t); if(lastSrc!=='touch') setSrc('touch'); } // 't': the 1+3+4 taunt button, shown only for a character with a taunt (renderCharUI)
+function touchPress(n, t){ if(practiceInputBlocked()) return; unlockAudio(); if(n!=='t') onButton(n,t); else if(charOf().tj) onButton(TJ_TAUNT[TJ_TAUNT.length-1],t); if(lastSrc!=='touch') setSrc('touch'); } // 't': the 1+3+4 taunt button, shown only for a character with a taunt (renderCharUI)
 const tdirs = $('tdirs'), tbtns = $('tbtns');
 function touchRelease(){ touchPointers.clear(); touchBtnPointers.clear(); touchKeys([],performance.now()); tbtns.querySelectorAll('button').forEach(b => b.classList.remove('on')); }
 const evT = e => e.timeStamp || performance.now();      // same clock as keydown; a pointermove can be delivered a frame late, its own timestamp is when it happened
-tdirs.addEventListener('pointerdown', e => { const b=e.target.closest&&e.target.closest('[data-dir]'); if(!b || modalOpen()) return; e.preventDefault(); touchPointers.set(e.pointerId,b.dataset.dir); try{ b.setPointerCapture(e.pointerId); }catch(x){} unlockAudio(); touchKeys(touchPointers.values(),evT(e)); });
+tdirs.addEventListener('pointerdown', e => { const b=e.target.closest&&e.target.closest('[data-dir]'); if(!b || practiceInputBlocked()) return; e.preventDefault(); touchPointers.set(e.pointerId,b.dataset.dir); try{ b.setPointerCapture(e.pointerId); }catch(x){} unlockAudio(); touchKeys(touchPointers.values(),evT(e)); });
 const tdirEnd=e => { if(!touchPointers.has(e.pointerId)) return; touchPointers.delete(e.pointerId); touchKeys(touchPointers.values(),evT(e)); };
 tdirs.addEventListener('pointerup',tdirEnd); tdirs.addEventListener('pointercancel',tdirEnd);
 const tbtnOf = e => e.target && e.target.closest ? e.target.closest('[data-btn]') : null;
 tbtns.addEventListener('pointerdown', e => { const b = tbtnOf(e); if(!b) return; e.preventDefault(); try{ b.setPointerCapture(e.pointerId); }catch(x){} b.classList.add('on'); const n = b.dataset.btn==='t' ? 't' : +b.dataset.btn;
-  if(n==='t' && !modalOpen()) touchBtnPointers.set(e.pointerId, n); // the taunt button holds 1·3 before its press so onButton reads one 1+3+4 chord
-  touchPress(n, evT(e)); if(modalOpen()) touchBtnPointers.delete(e.pointerId); else touchBtnPointers.set(e.pointerId, n); }); // held only once pressed: not behind a modal, nor when the press itself opened one
+  if(n==='t' && !practiceInputBlocked()) touchBtnPointers.set(e.pointerId, n); // the taunt button holds 1·3 before its press so onButton reads one 1+3+4 chord
+  touchPress(n, evT(e)); if(practiceInputBlocked()) touchBtnPointers.delete(e.pointerId); else touchBtnPointers.set(e.pointerId, n); }); // held only once pressed: not behind a modal, nor when the press itself opened one
 ['pointerup','pointercancel'].forEach(ev => tbtns.addEventListener(ev, e => { touchBtnPointers.delete(e.pointerId); const b = tbtnOf(e); if(b) b.classList.remove('on'); }));
 $('touch').addEventListener('contextmenu', e => e.preventDefault()); // long-press menu would steal the finger
 

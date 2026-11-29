@@ -80,3 +80,20 @@ CREATE TABLE IF NOT EXISTS replays (
   created_at INTEGER NOT NULL               -- epoch ms
 );
 CREATE INDEX IF NOT EXISTS replays_board ON replays(board);
+
+-- Daily content totals (KST). A locale is not part of the page identity.
+CREATE TABLE IF NOT EXISTS pageviews (
+  day TEXT NOT NULL,
+  page TEXT NOT NULL,
+  n INTEGER NOT NULL DEFAULT 0,
+  PRIMARY KEY (day, page)
+) WITHOUT ROWID;
+
+-- Source buckets contain a fixed label or a known internal page, never full referrer URLs.
+CREATE TABLE IF NOT EXISTS pageview_sources (
+  day TEXT NOT NULL,
+  page TEXT NOT NULL,
+  source TEXT NOT NULL,
+  n INTEGER NOT NULL DEFAULT 0,
+  PRIMARY KEY (day, page, source)
+) WITHOUT ROWID;

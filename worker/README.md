@@ -10,6 +10,8 @@
 | `GET /replay?id=` | 순위 행 id의 다시보기 `{ok, 그 행(/top 행 모양), replay}`(2026-10-16, 결정 39). 없거나 10위 밖으로 밀려 지워졌으면 404 `replay`, 섀도 밴 닉의 행도 404 |
 | `DELETE /score` | 본인 기록 삭제 `{board,nick,token}`. 닉네임+토큰 소유권을 검증하고 현재 보드의 본인 행만 지운 뒤 갱신된 `/top` 모양을 돌려준다 |
 | `GET /visits` · `POST /visits` | 오늘(KST)·누적 방문 수. POST는 오늘에 1을 더한다(앱이 브라우저당 하루 1회만 보냄) |
+| `GET /pageviews` · `POST /pageviews` | 오늘을 포함한 KST 7일 평균 상위 5개와 페이지별 오늘 조회수(`today`). POST `{page}`는 허용된 페이지의 일 합계에 1을 더한다 |
+| `GET /admin/pageviews?days=7&page=guide/backdash/` | 관리자 전용 페이지별 유입 합계. `page`를 생략하면 모든 페이지, `days`는 오늘 포함 1~30일 |
 | `GET /posts` · `POST /posts` | 한마디 최신 50개(행마다 좋아요 `up`·싫어요 `down` 수, `edited_at`, 자리표시면 `deleted:1`(닉·본문 빈칸), 오래된 순 `replies[]`) + 그 페이지 닉네임의 왕관 `crowns`(`{닉: [[보드, 순위], …]}`, 결정 41) · 작성(`{nick,token,text}`, 200자) |
 | `POST /reply` | 원글에 1단계 대댓글 작성(`{nick,token,id,text}`, 200자, 여러 개 가능) → `{ok,id,postId,rows}`. 원글과 합쳐 IP당 1분 3개(`POST_LIMIT`) |
 | `POST /vote` | 글에 좋아요/싫어요(`{nick,token,id,v}`, v = 1 좋아요 · -1 싫어요 · 0 취소). 닉네임당 글 하나에 표 1개(`votes` PK), 같은 값을 다시 보내도 중복되지 않는 "설정" 방식. 응답 `{ok,id,mine,rows}`. 400 `id`/`v`, 403 `auth`, 404 `post`, 429 `rate`(IP당 1분 30개, `VOTE_LIMIT`) |
@@ -40,6 +42,26 @@
 반대로 하면 재배포 전까지 새 사이트의 요청이 400/404로 거부되고 순위 바·한마디에 실패 문구가 뜬다(데이터는 잃지 않는다). 설계 결정 본문(`.agents/docs/DECISIONS.md`)은 이 절을 가리키기만 하고 순서를 따로 적지 않는다. 아래 날짜별 절은 그때 실행한 명령 기록이다.
 
 ## 이후 코드 수정 시
+
+로비 인기 페이지와 유입 집계(결정 43)는 `pageviews(day,page,n)`와 `pageview_sources(day,page,source,n)` 테이블이 필요하다. 아래 명령을 `worker/`에서 실행한 뒤 사이트 변경을 푸시한다. 기존 페이지 조회 합계는 인기 순위에 포함되며, 그중 새 집계 전에 기록한 방문은 유입 조회에서 `legacy`로 보인다.
+
+```powershell
+npx wrangler d1 execute mishima-dojo-board --remote --file=schema.sql
+npx wrangler@latest deploy
+```
+
+배포 후 `GET /pageviews` 응답의 `day`와 `pages`를 확인한다. 일 합계만 보관하며, 읽기는 한 주의 행으로 한정하고 Worker 인스턴스에서 2분 동안 재사용한다. 반영 전후 D1 읽기·쓰기 변화는 관측 절의 `wrangler d1 insights`에서 확인한다.
+
+저장소 루트에서 백대시 가이드의 최근 7일 유입을 표로 볼 수 있다. `&page=guide%2Fbackdash%2F`를 빼면 전체 페이지가 나온다.
+
+```powershell
+$dojoAdminToken = (Get-Content -LiteralPath .sandbox/admin-token.txt -Raw).Trim()
+$dojoReport = Invoke-RestMethod -Uri 'https://mishima-dojo-board.mishima-dojo.workers.dev/admin/pageviews?days=7&page=guide%2Fbackdash%2F' -Headers @{ Authorization = "Bearer $dojoAdminToken" }
+$dojoReport | Select-Object from, through
+$dojoReport.rows | Format-Table page, source, views
+```
+
+`internal:lobby`처럼 앞서 본 내부 페이지가 있으면 알려진 페이지의 키를 쓰고, 그 외 내부 이동은 `internal`로 집계한다. 외부는 `google`, `naver`, `youtube`, `discord`, `dcinside`, `social`, `external`로 집계한다. 브라우저가 출처를 전달하지 않으면 `direct`다. 이 값에는 주소 직접 입력·북마크뿐 아니라 유입을 숨기는 앱·브라우저에서 열린 경우도 들어간다. 외부 주소 전체나 검색어는 보내지 않는다.
 
 ```powershell
 cd D:\dojo\worker

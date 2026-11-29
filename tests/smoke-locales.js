@@ -4,16 +4,38 @@ const {buildSite,dictionaries,contentSources}=require('../tools/build-site');
 const {launch,sleep}=require('../tools/cdp');
 let browser, server;
 (async()=>{
-  const {output}=buildSite(), seen=[], missing=[];
+  const {output}=buildSite(), seen=[], missing=[], nickClaims=[], pageViews=[];
+  let boardReads=0, postsReads=0;
   const source=fs.readFileSync(path.join(output,'index.html'),'utf8'), dict=dictionaries(source);
   server=http.createServer((req,res)=>{
     const url=new URL(req.url,'http://localhost'), pathname=decodeURIComponent(url.pathname);
+    if(pathname.startsWith('/_test_worker/')){
+      res.setHeader('Content-Type','application/json');
+      if(pathname.endsWith('/top')) boardReads++;
+      if(pathname.endsWith('/posts') && req.method==='GET') postsReads++;
+      if(pathname.endsWith('/pageviews') && req.method==='POST'){
+        let body='';
+        req.on('data',chunk=>{body+=chunk;});
+        req.on('end',()=>{pageViews.push(JSON.parse(body)); res.end('{}');});
+        return;
+      }
+      if(pathname.endsWith('/nick')){
+        let body='';
+        req.on('data',chunk=>{body+=chunk;});
+        req.on('end',()=>{
+          const {nick}=JSON.parse(body);
+          nickClaims.push(nick);
+          res.end(JSON.stringify({nick,token:'ab'.repeat(24)}));
+        });
+      } else res.end(JSON.stringify({rows:[],pages:[],total:0,today:0}));
+      return;
+    }
     const filename=path.resolve(output,'.'+pathname+(pathname.endsWith('/')?'index.html':''));
     if(!filename.startsWith(output+path.sep)||!fs.existsSync(filename)){missing.push(pathname);res.writeHead(404);res.end();return;}
     seen.push(pathname);
     const ext=path.extname(filename), types={'.html':'text/html; charset=utf-8','.json':'application/json','.png':'image/png','.mp3':'audio/mpeg'};
     let data=fs.readFileSync(filename);
-    if(ext==='.html')data=Buffer.from(data.toString().replace(/const BOARD_URL = '[^']*';/,"const BOARD_URL = '';"));
+    if(ext==='.html')data=Buffer.from(data.toString().replace(/const BOARD_URL = '[^']*';/,"const BOARD_URL = '/_test_worker';"));
     res.writeHead(200,{'Content-Type':types[ext]||'application/octet-stream'});res.end(data);
   });
   await new Promise(r=>server.listen(0,'127.0.0.1',r));
@@ -21,11 +43,34 @@ let browser, server;
   const probe=http.createServer();await new Promise(r=>probe.listen(0,'127.0.0.1',r));const port=probe.address().port;await new Promise(r=>probe.close(r));
   browser=await launch({port,profile:'dojo-locales-'+process.pid+'-'+Date.now()});
   const {send,evalJs,navigate}=browser;
+  async function waitFor(expression){
+    for(let i=0;i<40;i++){
+      if(await evalJs(expression)) return;
+      await sleep(100);
+    }
+    assert.fail('Timed out waiting for '+expression);
+  }
+  async function clickVisible(selector){
+    const point=await evalJs(`(()=>{const el=document.querySelector(${JSON.stringify(selector)});el.scrollIntoView({block:'center'});const {x,y,width,height}=el.getBoundingClientRect();return {x:x+width/2,y:y+height/2,width,height};})()`);
+    assert.ok(point.width>0 && point.height>0,selector+' is visible');
+    const {x,y}=point;
+    await send('Input.dispatchMouseEvent',{type:'mousePressed',x,y,button:'left',clickCount:1});
+    await send('Input.dispatchMouseEvent',{type:'mouseReleased',x,y,button:'left',clickCount:1});
+  }
+  const view=`document.querySelector('#appShell')?.dataset.view`;
+  const shown=id=>`document.querySelector('#${id}').matches(':modal') && document.querySelector('#${id}').getBoundingClientRect().width>0`;
+  const readerTitle=`document.querySelector('#readerArticle')?.shadowRoot?.querySelector('h1')?.textContent`;
   // External fonts/ads aren't part of URL routing; exercise local resources without third-party requests.
   await send('Network.enable');
   await send('Network.setBlockedURLs',{urls:['https://pagead2.googlesyndication.com/*','https://fonts.googleapis.com/*','https://fonts.gstatic.com/*','https://www.youtube-nocookie.com/*']});
   await send('Page.addScriptToEvaluateOnNewDocument',{source:`
     Object.defineProperty(navigator,'language',{value:'en-US'});
+    window.stageContexts=0;
+    const getContext=HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext=function(type,...options){
+      if(this.id==='stageBack' && type==='webgl') stageContexts++;
+      return getContext.call(this,type,...options);
+    };
     Object.defineProperty(navigator,'getGamepads',{value:()=>[]});
     for(const type of ['gamepadconnected','gamepaddisconnected'])addEventListener(type,e=>e.stopImmediatePropagation(),true);
   `});
@@ -51,6 +96,134 @@ let browser, server;
   await send('Emulation.setScriptExecutionDisabled',{value:false});
   await navigate(base+'/',400);
   assert.equal(await evalJs('document.documentElement.lang'),'en','root detects English');
+  assert.equal(await evalJs(view),'lobby');
+  await waitFor(shown('nickDlg'));
+  assert.equal(await evalJs('document.querySelector("#nickLater").textContent'),dict.en['nick.later']);
+  await clickVisible('#nickLater');
+  await waitFor('!document.querySelector("#nickDlg").open');
+  assert.equal(await evalJs(view),'lobby','closing nickname setup keeps the lobby readable');
+  await clickVisible('#noticeOpen');
+  await waitFor(shown('noticeDlg'));
+  await clickVisible('#noticeClose');
+  await waitFor('!document.querySelector("#noticeDlg").open');
+  await evalJs('document.querySelector("#navGuide").click()');
+  await waitFor(readerTitle);
+  await evalJs('document.querySelector("#navLobby").click()');
+  await waitFor(shown('nickDlg'));
+  await clickVisible('#nickLater');
+  await waitFor('!document.querySelector("#nickDlg").open');
+  assert.equal(await evalJs(view),'lobby','closing nickname setup keeps the lobby readable');
+  await evalJs('document.querySelector("#postText").value="Lobby draft"');
+  await clickVisible('#postSend');
+  await waitFor(shown('nickDlg'));
+  await evalJs('document.querySelector("#nickInput").value="lobby-user"');
+  await clickVisible('#nickSubmit');
+  await waitFor('!document.querySelector("#nickDlg").open');
+  assert.deepEqual(nickClaims,['lobby-user'],'shoutbox registration works from the lobby');
+  assert.equal(await evalJs('document.querySelector("#postNickLabel").textContent'),'lobby-user');
+  assert.equal(await evalJs('document.querySelector("#postText").value'),'Lobby draft');
+  assert.equal(boardReads,0,'lobby, reader and lobby nickname registration defer ranking reads');
+  await clickVisible('#lobbyEnter');
+  await waitFor('!document.querySelector("#boardRefresh").disabled');
+  assert.equal(boardReads,1,'first practice entry loads the board once');
+
+  // Seed distinct visits before each reload, after the old document has flushed local storage.
+  const latest=source.match(/const NOTICES = \[\s*\{id:'([^']+)'/)[1];
+  const seeds={
+    outdated:{v:4,noticeSeen:'old',nick:'return-user',nickToken:'ab'.repeat(24)},
+    lobby:null,
+    direct:null,
+    legacy:{v:4,noticeSeen:latest,nick:'legacy-user'},
+  };
+  await send('Page.addScriptToEvaluateOnNewDocument',{source:`
+    const seed=new URL(location.href).searchParams.get('testSeed');
+    const seeds=${JSON.stringify(seeds)};
+    if(Object.hasOwn(seeds,seed)){
+      const value=seeds[seed];
+      if(value) localStorage.setItem('wave-ewgf-dojo-v1',JSON.stringify(value));
+      else localStorage.removeItem('wave-ewgf-dojo-v1');
+    }
+  `});
+  await navigate(base+'/ko/?testSeed=outdated',800);
+  await waitFor(shown('noticeDlg'));
+  assert.equal(await evalJs(view),'lobby','automatic notice opens above the lobby');
+  await clickVisible('#noticeClose');
+  for(const entry of ['lobby','direct','legacy']){
+    await navigate(base+'/ko/?testSeed='+entry+(entry==='direct'?'&view=practice':''),200);
+    assert.equal(await evalJs(view),entry==='direct'?'practice':'lobby');
+    if(entry!=='legacy'){
+      await waitFor(shown('nickDlg'));
+      assert.equal(await evalJs('document.querySelector("#nickLater").textContent'),dict.ko['nick.later']);
+      if(entry==='direct'){
+        await clickVisible('#nickLater');
+        await waitFor('!document.querySelector("#nickDlg").open');
+        assert.equal(await evalJs(view),'practice','registration can be deferred before a failed request');
+        await clickVisible('#nickBtn');
+        await waitFor(shown('nickDlg'));
+      }
+      await evalJs(`document.querySelector('#nickInput').value='${entry}-test'`);
+      await clickVisible('#nickSubmit');
+    }
+    const expected=entry==='legacy'?'legacy-user':entry+'-test';
+    await waitFor(`JSON.parse(localStorage.getItem('wave-ewgf-dojo-v1')).nick===${JSON.stringify(expected)} && !!JSON.parse(localStorage.getItem('wave-ewgf-dojo-v1')).nickToken && !document.querySelector('#nickDlg').open`);
+    if(entry!=='direct'){
+      await clickVisible('#lobbyEnter');
+      assert.equal(await evalJs(view),'practice');
+      assert.equal(await evalJs('document.querySelector("#nickDlg").open'),false);
+    }
+  }
+  assert.deepEqual(nickClaims,['lobby-user','lobby-test','direct-test','legacy-user']);
+  const readsBeforeReader=postsReads;
+  await navigate(base+'/ko/?page=guide%2Fwsc%2F',250);
+  await waitFor(readerTitle);
+  assert.equal(await evalJs('stageContexts'),0);
+  await clickVisible('#navPractice');
+  assert.equal(await evalJs('stageContexts'),1);
+  assert.equal(postsReads,readsBeforeReader,'direct reader and practice leave the shoutbox unloaded');
+  await clickVisible('#navLobby');
+  await waitFor('!postsRefresh.disabled');
+  assert.equal(postsReads,readsBeforeReader+1,'first lobby entry loads posts');
+  await clickVisible('#navPractice');
+  await clickVisible('#navLobby');
+  assert.equal(postsReads,readsBeforeReader+1,'returning to loaded posts reuses them');
+  assert.equal(await evalJs('stageContexts'),1,'practice reuses its WebGL context');
+  await navigate(base+'/ko/guide/ewgf/',250);
+  await clickVisible('.cta');
+  await waitFor(view+"==='practice'");
+  assert.equal(await evalJs('location.search'),'?view=practice','standalone guide CTA opens practice directly');
+  await navigate(base+'/ko/?view=practice#boardCard',250);
+  assert.equal(await evalJs('document.activeElement.id'),'boardCard','a shared practice fragment restores its section');
+  await navigate(base+'/ko/?c=bryan',250);
+  await clickVisible('#navOpen');
+  assert.equal(await evalJs('navAnalysis.hash'), '#bestsCard');
+  await clickVisible('#navAnalysis');
+  await waitFor('document.activeElement===bestsCard');
+  await clickVisible('#charOpen');
+  await clickVisible('#charTiles [data-char="hwoarang"]');
+  assert.equal(await evalJs('navAnalysis.hash'), '#histCard');
+  await evalJs('history.back()');
+  await waitFor("location.search==='?c=bryan' && document.body.classList.contains('no-wave')");
+  await evalJs('history.forward()');
+  await waitFor("location.search.includes('c=hwoarang') && !document.body.classList.contains('no-wave')");
+
+  // Hold font completion across a round trip so merely checking the current screen would fail.
+  await evalJs(`window.cardFonts=new Promise(resolve=>{window.finishCardFonts=resolve});
+    document.fonts.load=()=>cardFonts; dShare.click(); navLobby.click(); navPractice.click(); finishCardFonts([])`);
+  assert.equal(await evalJs("shareDlg.open"),false,'an abandoned share never captures focus');
+
+  // The English request replaces an unfinished Korean request for the same article.
+  const trackedPage='guide/backdash/';
+  const viewsBefore=pageViews.length;
+  await evalJs(`localStorage.removeItem('dojo-pageview:guide/backdash/');
+    const realFetch=window.fetch;
+    window.fetch=(url,options)=>String(url).endsWith('/ko/guide/backdash/')
+      ? new Promise((_,reject)=>options.signal.addEventListener('abort',()=>reject(new Error('aborted'))))
+      : realFetch(url,options);
+    document.querySelector('#navTree [data-page="guide/backdash/"]').click();
+    document.querySelector('#langSel [data-lang="en"]').click();`);
+  await waitFor("readerArticle.shadowRoot?.querySelector('article')?.lang==='en'");
+  for(let i=0;i<40 && pageViews.length===viewsBefore;i++) await sleep(50);
+  assert.deepEqual(pageViews.slice(viewsBefore),[{page:trackedPage,source:'internal:practice'}]);
   // Seed after the outgoing root page has flushed its settings on pagehide, before the next app boots.
   await send('Page.addScriptToEvaluateOnNewDocument',{source:`if(!sessionStorage.localeSeeded){sessionStorage.localeSeeded='1';localStorage.setItem('wave-ewgf-dojo-v1',JSON.stringify({v:4,lang:'ja',nick:'locale-test',nickToken:'ab'.repeat(24),bgmVol:37,sound:0,noticeSeen:${JSON.stringify(source.match(/const NOTICES = \[\s*\{id:'([^']+)'/)[1])}}));}`});
   for(const lang of ['ko','en','ja']){
@@ -58,8 +231,31 @@ let browser, server;
     const state=await evalJs(`({lang:document.documentElement.lang,title:document.title,canonical:document.querySelector('link[rel="canonical"]').href,nick:JSON.parse(localStorage.getItem('wave-ewgf-dojo-v1')).nick,vol:JSON.parse(localStorage.getItem('wave-ewgf-dojo-v1')).bgmVol})`);
     assert.equal(state.lang,lang);assert.equal(state.title,dict[lang]['app.docTitle']);
     assert.equal(state.canonical,'https://mishimaryu.com/'+lang+'/');assert.equal(state.nick,'locale-test');assert.equal(state.vol,37);
+    assert.equal(await evalJs('document.querySelector("#appShell").dataset.view'),'lobby');
+    assert.equal(await evalJs('document.querySelector("#nickDlg").open'),false,'registered visitors see the lobby directly');
+    if(lang==='ko'){
+      await send('Emulation.setDeviceMetricsOverride',{width:1280,height:900,deviceScaleFactor:1,mobile:false});
+      for(const expanded of [false,true]){
+        if(expanded) await evalJs('document.querySelector("#navOpen").click()');
+        await evalJs('document.querySelector("#navGuide").click()');
+        await waitFor(readerTitle);
+        assert.equal(await evalJs('document.querySelector("#navOpen").getAttribute("aria-expanded")'),String(expanded),'guide preserves the desktop sidebar state');
+        await evalJs('document.querySelector("#navLobby").click()');
+      }
+      await evalJs('document.querySelector("#navOpen").click()');
+      await send('Emulation.clearDeviceMetricsOverride');
+    }
+    await evalJs('document.querySelector("#sidebar #setOpen").click()');
+    assert.equal(await evalJs('document.querySelector("#setDlg").matches(":modal") && document.querySelector("#setDlg").getBoundingClientRect().width > 0'),true);
+    await evalJs('document.querySelector("#setClose").click()');
+    assert.equal(await evalJs('document.querySelectorAll(".lobby-practice a").length'),1);
+    assert.equal(await evalJs('document.querySelector("#lobbyResources a")===null'),true);
+    assert.equal(await evalJs('document.querySelector(".lobby-resource-status").textContent'),dict[lang]['nav.resourcePending']);
+    assert.equal(await evalJs('document.querySelector("#lobbyEnter").click(); document.querySelector("#appShell").dataset.view'),'practice');
+    assert.equal(await evalJs('location.search'),'?view=practice');
     // Trigger actual input and local audio preloads; settings language switching must not reload or clear statistics.
     await send('Input.dispatchKeyEvent',{type:'keyDown',key:'d',code:'KeyD',windowsVirtualKeyCode:68});
+    assert.equal(await evalJs('document.activeElement.id==="practiceView" && getComputedStyle(document.activeElement).outlineStyle==="none"'),true);
     await send('Input.dispatchKeyEvent',{type:'keyUp',key:'d',code:'KeyD',windowsVirtualKeyCode:68});
     await send('Input.dispatchKeyEvent',{type:'keyDown',key:'s',code:'KeyS',windowsVirtualKeyCode:83});
     await send('Input.dispatchKeyEvent',{type:'keyDown',key:'d',code:'KeyD',windowsVirtualKeyCode:68});
@@ -70,6 +266,47 @@ let browser, server;
     await evalJs(`window.localeSessionMarker=1;document.querySelector('#langSel button[data-lang="ko"]').click()`);
     assert.equal(await evalJs('location.pathname'),'/ko/');assert.equal(await evalJs('window.localeSessionMarker'),1);
     assert.equal(await evalJs(`document.querySelector('#stDash').textContent`),before);
+    await evalJs('document.querySelector("#donateTop").click(); document.querySelector("#donateClose").click()');
+    await waitFor('Number(document.querySelector("#rewardOpen").dataset.count)>0 && !document.querySelector("#rewardOpen").disabled');
+    await evalJs('document.querySelector("#dGuide").click()');
+    for(let i=0;i<30;i++){
+      if(await evalJs('!!document.querySelector("#readerArticle").shadowRoot?.querySelector("h1")')) break;
+      await sleep(100);
+    }
+    assert.equal(await evalJs('document.querySelector("#appShell").dataset.view'),'reader');
+    assert.equal(await evalJs('document.querySelector("#readerArticle").shadowRoot.querySelector("article").lang'),'ko');
+    assert.equal(await evalJs('window.localeSessionMarker'),1,'opening the guide preserves the document');
+    const guideUrl=await evalJs('location.href'), title=await evalJs(readerTitle);
+    assert.equal(new URL(guideUrl).searchParams.get('page'),'guide/');
+    assert.equal(await evalJs('document.querySelector("#rewardOpen").disabled'),true);
+    await evalJs('history.back()');
+    await waitFor(view+"==='practice'");
+    assert.equal(await evalJs('document.querySelector("#rewardOpen").disabled'),false,'pending rewards are claimable after browser Back');
+    await evalJs('history.forward()');
+    await waitFor(readerTitle);
+    assert.equal(await evalJs('location.href'),guideUrl);
+    assert.equal(await evalJs(readerTitle),title);
+    assert.equal(await evalJs('window.localeSessionMarker'),1);
+    await evalJs('document.querySelector("#readerArticle").shadowRoot.querySelector(".cards a").click()');
+    await waitFor(readerTitle);
+    assert.equal(await evalJs('new URL(location.href).searchParams.get("page")'),'guide/ewgf/');
+    await evalJs('history.back()');
+    await waitFor(readerTitle+`===${JSON.stringify(title)}`);
+    await evalJs('document.querySelector("#setOpen").click()');
+    assert.equal(await evalJs('document.querySelector("#setDlg").matches(":modal")'),true);
+    await evalJs('document.querySelector("#setClose").click()');
+    await evalJs('document.querySelector("#readerBack").click()');
+    assert.equal(await evalJs('document.querySelector("#appShell").dataset.view'),'practice');
+    assert.equal(await evalJs('document.querySelector("#stDash").textContent'),before);
+    assert.equal(await evalJs('document.querySelector("#rewardOpen").disabled'),false);
+    await evalJs('history.back()');
+    await waitFor(readerTitle);
+    await send('Page.reload');await waitFor('!window.localeSessionMarker && '+readerTitle);
+    assert.equal(await evalJs('location.href'),guideUrl);
+    assert.equal(await evalJs(readerTitle),title,'refresh opens the same article');
+    await evalJs('document.querySelector("#readerArticle").shadowRoot.querySelector(".cta").click()');
+    await waitFor(view+"==='practice'");
+    assert.equal(await evalJs('location.search'),'?view=practice','embedded guide CTA uses in-document practice navigation');
     await send('Page.reload');await sleep(500);assert.equal(await evalJs('document.documentElement.lang'),'ko');
     await evalJs(`document.querySelector('.section-links a').click()`);
     assert.equal(await evalJs('location.pathname'),'/ko/','fragment navigation stays in language app');
@@ -86,6 +323,7 @@ let browser, server;
     if(lang!=='ja')assert.doesNotMatch(notice.text,/[\u3040-\u30ff]/,lang+' must not show Japanese notice text');
     for(const width of [320,390,1280]){
       await send('Emulation.setDeviceMetricsOverride',{width,height:900,deviceScaleFactor:1,mobile:width<500});
+      assert.equal(await evalJs(shown('noticeDlg')),true,`notice is rendered (${lang}, ${width}px)`);
       const overflow=await evalJs(`(()=>{const d=document.querySelector('#noticeDlg');if(d.scrollWidth<=d.clientWidth+1)return null;const wide=[...d.querySelectorAll('*')].filter(e=>e.getBoundingClientRect().right>d.getBoundingClientRect().right+1).slice(0,3).map(e=>e.tagName+'.'+e.className+' '+Math.round(e.getBoundingClientRect().width)+'px '+JSON.stringify(e.textContent.slice(0,30)));return {scroll:d.scrollWidth,client:d.clientWidth,wide};})()`);
       assert.equal(overflow,null,`notice dialog overflows horizontally (${lang}, ${width}px): ${JSON.stringify(overflow)}`);
       const capture=await send('Page.captureScreenshot',{format:'png'});

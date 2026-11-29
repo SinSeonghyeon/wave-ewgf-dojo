@@ -58,7 +58,7 @@ function petalsStart(){ const c = $('jpFall'), g = canDraw(c); if(!g || petalRaf
     if(petals.length || petalSpawn) petalRaf = requestAnimationFrame(tick); else { petalRaf = 0; g.clearRect(0,0,w,h); } };
   petalRaf = requestAnimationFrame(tick); }
 function petalsStop(){ petalSpawn = false; }
-function rewardBlocked(){ return challengeBusy() || jackpotBusy || jackpotHold || trial.running || !!trial.cdTimer || !!trial.openTimer || !!modalOpen(); }
+function rewardBlocked(){ return challengeBusy() || jackpotBusy || jackpotHold || trial.running || !!trial.cdTimer || !!trial.openTimer || !!practiceInputBlocked(); }
 function renderRewards(){
   const b = $('rewardOpen'), n = store.pendingRewards.length, blocked = rewardBlocked();
   b.disabled = !n || blocked; b.dataset.count = String(n); b.dataset.ready = String(n>0); b.dataset.motion = String(!reduced && !!store.fx);
@@ -106,7 +106,7 @@ function rewardNoticeAdd(kind){
 function playJackpot(j, extra){ // "?" box shakes harder and harder (egg hatching, 1.8s) → white-out + chime → the result card (character wearing the item, names) fades in with rays and falling petals, stays until 확인 → fade out
   jackpotBusy = true;
   const a = jackpotActive = {j, extra, timers:[], rumble:null, done:false};
-  const ready = () => { if(jackpotActive!==a) return false; if(trial.running || trial.cdTimer || modalOpen()){ jackpotPause(); return false; } return true; };
+  const ready = () => { if(jackpotActive!==a) return false; if(trial.running || trial.cdTimer || practiceInputBlocked()){ jackpotPause(); return false; } return true; };
   const later = (fn, ms) => a.timers.push(setTimeout(() => { if(ready()) fn(); }, ms));
   const el = $('jackpot'), slot = ITEM_SLOT[j.id], look = lookOf({...store.fit, [slot]:j.id}), fast = reduced || !store.fx;
   renderJackpot(); $('jpBox').textContent = '?';

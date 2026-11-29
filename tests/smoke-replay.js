@@ -45,11 +45,8 @@ let dir, browser, servers = [];
   });
   const siteUrl = await listen(site); servers.push(site);
   env.ALLOWED_ORIGINS = siteUrl;
-  // A registered nickname, so the runs submit without the first-run gate.
-  const reg = await (await worker.handle(new Request('http://x/nick', {method:'POST', body:JSON.stringify({nick:'다시보기'})}), {DB:db, ALLOWED_ORIGINS:'*'})).json();
-  if(!reg.token) throw new Error('nick seed failed');
   const day = new Date(Date.now()+9*3600e3).toISOString().slice(0,10);
-  const seed = {v:4, lang:'ko', sound:0, fx:1, noticeSeen:notice, visitDay:day, nick:'다시보기', nickToken:reg.token};
+  const seed = {v:4, lang:'ko', sound:0, fx:1, noticeSeen:notice, visitDay:day};
 
   const probe = http.createServer(); const port = +(await listen(probe)).split(':').pop(); await new Promise(r => probe.close(r));
   const b = browser = await launch({port, profile:'dojo-replay-'+process.pid+'-'+Date.now(), windowSize:'1366,1000', webgl:!process.env.CI});
@@ -66,7 +63,11 @@ let dir, browser, servers = [];
     while(Date.now() < until){ if(await evalJs(expr)) return; await sleep(100); }
     throw new Error('timed out: '+expr);
   };
+  await waitFor(`document.querySelector('#appShell').dataset.view==='lobby' && document.querySelector('#nickDlg').matches(':modal') && document.querySelector('#nickDlg').getBoundingClientRect().width>0`);
+  await evalJs(`document.querySelector('#nickInput').value='다시보기'; document.querySelector('#nickSubmit').click()`);
+  await waitFor(`!!JSON.parse(localStorage.getItem('wave-ewgf-dojo-v1')).nickToken`);
   await waitFor(`!document.querySelector('#nickDlg').open && document.querySelector('#boardCard') && !document.querySelector('#boardCard').hidden`);
+  await evalJs(`document.querySelector('#lobbyEnter').click()`);
   const fail = [];
 
   // Keyboard on the live page at real times (KeyD = 6, KeyS = 2, KeyI = RP, KeyU = LP). steps: [code, 'down'|'up', gap ms before it]

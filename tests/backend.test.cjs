@@ -61,10 +61,18 @@ test('trial end submits only with a claimed nickname (token); a failed submit sh
   // the banner comment is per trial mode (tier.N.<mode>): the same grade reads differently in wave10 and rush30, and every mode has all six in every language
   for(const l of ['ko','en','ja']){card.setLang(l);for(const mode of card.TRIAL_MODES)for(let i=0;i<6;i++)assert.notEqual(card.T('tier.'+i+'.'+mode),'tier.'+i+'.'+mode,l+' '+mode+' '+i);}
   card.setLang('ko');const banner=card.get('shareTierMsg');
-  await card.openShare().catch(()=>{}); // the banner is filled synchronously; the canvas draw rejects in this harness (no 2d context)
+  await assert.rejects(card.openShare()); // the default test canvas cannot draw a card
+  assert.equal(card.store.donateResultDay,'','a card that never opened leaves the daily prompt available');
+  const gradient=()=>({addColorStop(){}});
+  const canvas=new Proxy({createLinearGradient:gradient,createRadialGradient:gradient,measureText:()=>({width:10}),
+    getTransform:()=>({a:1,b:0,c:0,d:1,e:0,f:0})},
+    {get:(target,key)=>target[key] ?? (()=>{})});
+  card.get('shareCanvas').getContext=()=>canvas;
+  card.get('shareDlg').showModal=function(){this.open=true;};
+  await card.openShare();
   assert.equal(card.trial.result.personalBest,true);assert.equal(card.get('donateShare').hidden,false,'the first personal best gets today\'s result prompt');
   assert.equal(card.get('shareTier').textContent,'S');assert.equal(card.get('shareRank').className,'share-rank t1');assert.equal(banner.textContent,card.T('tier.1.wave10'));
-  card.trial.result.submit={state:'done',rank:40,total:42,improved:true};await card.openShare().catch(()=>{});
+  card.trial.result.submit={state:'done',rank:40,total:42,improved:true};await card.openShare();
   assert.equal(card.get('donateShare').hidden,false,'a duplicate opening keeps the prompt claimed for this result');
   assert.equal(card.get('shareTier').textContent,'D');assert.equal(banner.textContent,'사람이... 맞으시죠? 6N23 6 N, 다시 갑시다.');
   card.trial.result.submit={state:'busy'};assert.equal(card.buildCard(card.shareSource()).rankText,'');
@@ -145,10 +153,12 @@ test('backend races: a late submit after a rename or a tab switch does not overw
   a.visitsLoad(); await b.flush(); assert.equal(b.calls.filter(c=>c.url.includes('/visits')).length,1,'no second request while one is in flight');
   b.answer('/visits','POST',{day:'x',today:1,total:1}); await b.flush(); assert.equal(a.live.visits.today,1);
   a.visitsLoad(); await b.flush(); assert.equal(b.find('/visits','GET').method,'GET','same day again: read only');
-  // a nickname claim that fails on the server side (not a taken name) offers to practise without a ranking; a taken name does not
-  b=backend(); a=boot({v:4,lang:'ko',window:12},b.fetch); a.claimNick('fresh'); await b.flush(); b.answer('/nick','POST',{error:'server'},500); await b.flush();
-  assert.equal(a.live.nickLater,true); assert.equal(a.get('nickLater').hidden,false);
-  a.claimNick('fresh'); await b.flush(); b.answer('/nick','POST',{error:'taken'},409); await b.flush(); assert.equal(a.live.nickLater,false); assert.equal(a.get('nickLater').hidden,true);
+  b=backend(); a=boot({v:4,lang:'ko',window:12},b.fetch);
+  assert.equal(a.get('nickLater').hidden,false);
+  a.claimNick('fresh'); await b.flush(); b.answer('/nick','POST',{error:'server'},500); await b.flush();
+  assert.equal(a.get('nickMsg').textContent,a.T('nick.fail')); assert.equal(a.get('nickLater').hidden,false);
+  a.claimNick('fresh'); await b.flush(); b.answer('/nick','POST',{error:'taken'},409); await b.flush();
+  assert.equal(a.get('nickMsg').textContent,a.T('nick.taken')); assert.equal(a.get('nickLater').hidden,false);
 });
 test('leaderboard delete is shown only on my row, confirms, sends owner credentials and refreshes from the server response',async()=>{
   const tok='ab'.repeat(24), b=backend(); let allow=false;
@@ -254,6 +264,7 @@ test('post votes: cancel/switch through an idempotent set, validated local cache
   const tok='ab'.repeat(24), rows=(up,down)=>[{id:7,nick:'x',text:'hi',created_at:1,up,down}], mine=()=>JSON.parse(JSON.stringify(a.store.votes)); // votes come from the vm realm: compare as plain JSON
   let b=backend(); let a=boot({v:4,lang:'ko',window:12,nick:'me',nickToken:tok,votes:{'7':1,'x':1,'8':5,'9':-1,'12345678901234':1}},b.fetch);
   assert.deepEqual(mine(),{'7':1,'9':-1},'only numeric ids with 1/-1 survive the loader');
+  a.postsLoad();
   b.answer('/posts','GET',{rows:rows(1,0)}); await b.flush();
   assert.deepEqual(mine(),{'7':1},'votes on posts no longer listed are forgotten');
   let html=a.get('postList').innerHTML;
@@ -283,7 +294,8 @@ test('post votes: cancel/switch through an idempotent set, validated local cache
   b=backend(); a=boot({v:4,lang:'ko',window:12},b.fetch); const before=b.calls.length;
   a.get('nickDlg').showModal=function(){this.open=true;}; a.get('nickDlg').open=false; a.postVote(7,1); await b.flush(); assert.equal(b.calls.length,before); assert.equal(a.get('nickDlg').open,true);
   // bad arguments are ignored; a rename to another nickname drops the cache, a case change of the same name keeps it
-  b=backend(); a=boot({v:4,lang:'ko',window:12,nick:'me',nickToken:tok,votes:{'7':1}},b.fetch); b.answer('/posts','GET',{rows:rows(1,0)}); await b.flush();
+  b=backend(); a=boot({v:4,lang:'ko',window:12,nick:'me',nickToken:tok,votes:{'7':1}},b.fetch);
+  a.postsLoad(); b.answer('/posts','GET',{rows:rows(1,0)}); await b.flush();
   a.postVote('7',1); a.postVote(7,2); await b.flush(); assert.equal(b.find('/vote','POST'),undefined);
   a.claimNick('ME'); await b.flush(); b.answer('/nick','POST',{ok:true,nick:'ME',token:'cd'.repeat(24)}); await b.flush(); assert.deepEqual(mine(),{'7':1});
   a.claimNick('other'); await b.flush(); b.answer('/nick','POST',{ok:true,nick:'other',token:'ef'.repeat(24)}); await b.flush(); assert.deepEqual(mine(),{});
@@ -304,6 +316,7 @@ test('post votes: cancel/switch through an idempotent set, validated local cache
 test('post replies: render many, submit one level deep, keep text on failure, close on success, and gate by nickname',async()=>{
   const tok='ab'.repeat(24), rows=replies=>[{id:7,nick:'original',text:'question',created_at:1,up:0,down:0,replies}];
   let b=backend(), a=boot({v:4,lang:'ko',window:12,nick:'me',nickToken:tok},b.fetch);
+  a.postsLoad();
   b.answer('/posts','GET',{rows:rows([{id:1,post_id:7,nick:'one',text:'first',created_at:2},{id:2,post_id:7,nick:'two',text:'second',created_at:3}])}); await b.flush();
   let html=a.get('postList').innerHTML; assert.match(html,/답글 2/); assert.ok(html.indexOf('first')<html.indexOf('second'),'replies render oldest first');
   a.live.replyTo=7; a.live.replyText='draft'; a.renderPosts(); html=a.get('postList').innerHTML;
@@ -356,6 +369,8 @@ test('wave chart top band and coach tempo follow the wave10 top-10% cut (cut10),
 });
 test('backend does no recurring D1 reads; shoutbox refresh is explicit and the last wave cut stays cached',async()=>{
   const b=backend(),a=boot({v:4,lang:'ko'},b.fetch);
+  assert.equal(b.find('/posts'),undefined);
+  a.postsLoad();
   b.answer('/top?board=wave10','GET',{...topRes('x'),cut10:8.5});
   b.answer('/posts','GET',{rows:[]}); b.answer('/visits','POST',{day:'x',today:1,total:1}); await b.flush();
   const before=b.calls.length, periodic=[...a.timers.values()].find(fn=>String(fn).includes('bumpVisitDay()'));
@@ -375,6 +390,7 @@ test('backend does no recurring D1 reads; shoutbox refresh is explicit and the l
 });
 test('shoutbox explains only a real D1 quota failure in plain language',async()=>{
   const b=backend(),a=boot({v:4,lang:'ko'},b.fetch);
+  a.postsLoad();
   b.answer('/top?board=wave10','GET',{...topRes('x'),cut10:8.5});
   b.answer('/posts','GET',{error:'server',message:"Exceeded D1's free tier daily row read limit"},500); b.answer('/visits','POST',{day:'x',today:1,total:1}); await b.flush();
   assert.equal(a.get('postMsg').textContent,'오늘 무료 서버 사용량을 다 써서 한마디를 이용할 수 없습니다. 더 좋은 서버를 쓰려면 후원이 절실합니다 ㅜㅜ');

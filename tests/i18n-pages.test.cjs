@@ -4,6 +4,52 @@ const {test} = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const {html, BANNED, offNames, boot, dash, F, kstToday} = require('./helpers/app.cjs');
+test('sample visits and weekly views are limited to local previews pointing to the live Worker',()=>{
+  const vm = require('node:vm');
+  const config = fs.readFileSync(require('node:path').join(__dirname, '../src/js/26-backend-config.js'), 'utf8');
+  const sample = (location, source=config, REPLAY=false) => vm.runInNewContext(source+'\nPREVIEW_STATS;', {
+    URL, location, REPLAY,
+  });
+  for (const address of ['http://localhost:8080/', 'http://127.0.0.1:8080/ko/', 'http://[::1]:8080/ja/']) {
+    const stats = sample(new URL(address));
+    assert.equal(stats.visits.today,128);
+    assert.equal(stats.pages.length,5);
+    assert.equal(stats.pages[0].average,stats.pages[0].views/7);
+    assert.equal(stats.pages[0].today,96);
+  }
+  assert.equal(sample(new URL('https://mishimaryu.com/')),null);
+  assert.equal(sample(new URL('file:///dojo/index.html')),null);
+  assert.equal(sample(new URL('http://localhost:8080/'), config, true),null);
+  assert.equal(sample(new URL('http://localhost:8080/'), config.replace(/https:\/\/[^']+/, 'http://127.0.0.1:8787')),null);
+  assert.equal(sample(new URL('http://localhost:8080/'), config.replace(/https:\/\/[^']+/, '')),null);
+});
+test('page views send a source label and omit raw referrer URLs and query strings',()=>{
+  const vm = require('node:vm');
+  const tracker = require('../src/pages/pageviews-client');
+  for(const [referrer, previousPage, source] of [
+    ['https://www.google.com/search?q=private', '', 'google'],
+    ['https://m.youtube.com/watch?v=private', '', 'youtube'],
+    ['https://gall.dcinside.com/example?private=1', '', 'dcinside'],
+    ['https://elsewhere.test/private', '', 'external'],
+    ['https://mishimaryu.com/ja/guide/wsc/?private=1', '', 'internal:guide/wsc/'],
+    ['https://mishimaryu.com/en/guide/tekken-8/', '', 'internal:guide/tekken-8/'],
+    ['https://mishimaryu.com/en/guide/unknown/', '', 'internal'],
+    ['https://mishimaryu.com/ja/?page=guide%2Fwsc%2F&private=1', '', 'internal:guide/wsc/'],
+    ['https://mishimaryu.com/en/?view=practice', '', 'internal:practice'],
+    ['https://www.google.com/', 'lobby', 'internal:lobby'],
+    ['', '', 'direct'],
+  ]){
+    const writes=[], seen=new Map();
+    const ctx=vm.createContext({
+      URL, location:new URL('https://mishimaryu.com/ko/'), document:{referrer}, previousPage,
+      localStorage:{getItem:key=>seen.get(key),setItem:(key,value)=>seen.set(key,value)},
+      fetch:(_url,init)=>{writes.push(JSON.parse(init.body));return Promise.resolve({ok:true});},
+    });
+    const hit=`(${tracker})('https://board.test','guide/backdash/',previousPage,['guide/wsc/','guide/tekken-8/'])`;
+    vm.runInContext(hit,ctx);vm.runInContext(hit,ctx);
+    assert.deepEqual(writes,[{page:'guide/backdash/',source}]);
+  }
+});
 test('language falls back to English without navigator.language and honours saved lang',()=>{
   const a=boot();assert.equal(a.store.lang,'en');assert.equal(a.get('dName').textContent,'Free practice');
   const b=boot({v:4,lang:'ja'});assert.equal(b.store.lang,'ja');assert.equal(b.get('dName').textContent,'自由練習');
@@ -319,11 +365,15 @@ test('guide and privacy pages: same slugs in every language, crawlable text, app
     assert.ok(page.startsWith('<!doctype html>')&&page.includes(`<html lang="${lang}">`),where+' document');
     assert.equal((head.match(/rel="canonical"/g)||[]).length,1,where+' one canonical');
     assert.equal(head.includes('http://'),false,where+' head has no http://');
-    assert.deepEqual(page.match(/<script\b[^>]*>/g),['<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8394509799881324" crossorigin="anonymous">','<script type="application/ld+json">'],where+' only the AdSense loader and JSON-LD (decision 4(single-page))');
+    assert.deepEqual(page.match(/<script\b[^>]*>/g),['<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8394509799881324" crossorigin="anonymous">','<script type="application/ld+json">','<script data-pageviews>'],where+' only AdSense, JSON-LD and daily view counting');
     const ld=JSON.parse(page.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
     assert.equal(ld.url,a.SITE_URL+lang+'/'+slug);assert.equal(ld.inLanguage,lang);
     assert.doesNotMatch(offNames(page),BANNED,where+' uses no official character names but the selectable ones (decision 3(no-official-ip))');
     assert.doesNotMatch(page,/href="@/,where+' every @ link was resolved');
+    const practiceLinks=[...page.matchAll(/href="([^"]+\?view=practice)"/g)];
+    assert.ok(practiceLinks.length>=2,where+' practice links in the header and footer');
+    for(const [, href] of practiceLinks)
+      assert.equal(new URL(href,ld.url).href,a.SITE_URL+lang+'/?view=practice');
     // The only embed allowed is the operator's YouTube video in privacy-enhanced mode, lazy-loaded (decision 4(single-page)).
     for(const [frame] of page.matchAll(/<iframe\b[^>]*>/g))assert.match(frame,/^<iframe src="https:\/\/www\.youtube-nocookie\.com\/embed\/[\w-]{11}" title="[^"]+" loading="lazy"/,where+' iframe');
     assert.ok(page.includes('mailto:tlstjdgus3@gmail.com'),where+' shows the contact address');
@@ -332,8 +382,8 @@ test('guide and privacy pages: same slugs in every language, crawlable text, app
     const file=path.join(output,lang,slug,'index.html');
     assert.equal(fs.readFileSync(file,'utf8'),page,where+' is what the build wrote');
     for(const [, href] of page.matchAll(/\bhref="(?![a-z]+:|#)([^"]+)"/g)){
-      const target=path.resolve(path.dirname(file),href);
-      assert.ok(fs.existsSync(href.endsWith('/')?path.join(target,'index.html'):target),where+' link '+href);
+      const pathname=href.split(/[?#]/,1)[0], target=path.resolve(path.dirname(file),pathname);
+      assert.ok(fs.existsSync(pathname.endsWith('/')?path.join(target,'index.html'):target),where+' link '+href);
     }
   }
   const privacy=contentPage(html,'ko','privacy/',content);
@@ -344,17 +394,17 @@ test('guide and privacy pages: same slugs in every language, crawlable text, app
   const en=require('../tools/build-site').localizedPage(html,'en');
   assert.ok(en.includes('href="../en/privacy/" data-page="privacy/"')&&en.includes('href="../en/guide/ewgf/" data-page="guide/ewgf/"'));
 });
-test('each mode has a ? guide link to a real article, and the preview server opens folder URLs like GitHub Pages',async t=>{
+test('each mode links to a real guide, and the preview server opens folder URLs like GitHub Pages',async t=>{
   const path=require('node:path'), {contentSources,buildSite}=require('../tools/build-site'), slugs=contentSources().slugs;
   for(const lang of ['ko','en','ja']){
     const a=boot({v:4,lang});
     for(const m of Object.keys(a.MODES)){
       assert.ok(slugs.includes(a.MODES[m].guide),m+' guide '+a.MODES[m].guide+' is a built page');
       a.setMode(m);
-      assert.equal(a.get('dGuide').dataset.page,a.MODES[m].guide,m+' ? button follows the mode');
+      assert.equal(a.get('dGuide').dataset.page,a.MODES[m].guide,m+' guide follows the mode');
     }
   }
-  assert.ok(html.includes('id="dGuide" href="ko/guide/" data-page="guide/" target="_blank"'),'opens in a new tab so the practice session survives');
+  assert.doesNotMatch(html.match(/<a[^>]+id="dGuide"[^>]*>/)[0], /\btarget=/, 'the guide is read in the app');
   buildSite();
   const {resolve,createServer,ROOT}=require('../tools/serve');
   assert.equal(resolve('/ko/guide/').file,path.join(ROOT,'ko','guide','index.html'));
