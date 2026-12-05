@@ -57,10 +57,20 @@
         <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 6a11 11 0 0 0-8-1v13a11 11 0 0 1 8 1 11 11 0 0 1 8-1V5a11 11 0 0 0-8 1zm0 0v13"/></svg>
         <span data-i18n="footer.guides">가이드</span>
       </a>
+      <a id="navData" href="ko/data/" data-page="data/">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M3 20h18M6 16v-5m6 5V4m6 12V8"/></svg>
+        <span data-i18n="nav.data">데이터</span>
+      </a>
     </div>
     <div class="sidebar-tree" id="navTree" hidden>
       <a class="sidebar-posts" href="#postsCard" data-lobby data-community data-i18n="posts.title">한마디</a>
-      <a href="#lobbyResources" data-lobby data-i18n="nav.resources">분석 자료</a>
+      <details open>
+        <summary><span data-i18n="nav.data">데이터</span></summary>
+        <div class="sidebar-branch">
+          <a href="ko/data/" data-page="data/" data-i18n="nav.data">데이터</a>
+          <a href="ko/data/sidestep/" data-page="data/sidestep/" data-i18n="nav.sidestep">횡신 성능 데이터</a>
+        </div>
+      </details>
       <details open>
         <summary><span data-i18n="nav.practice">연습</span></summary>
         <div class="sidebar-branch">
@@ -154,7 +164,8 @@
         </a>
       </section>
       <section class="lobby-resources" id="lobbyResources" aria-labelledby="lobbyResourcesTitle">
-        <h2 id="lobbyResourcesTitle" data-i18n="nav.resources">분석 자료</h2>
+        <h2 id="lobbyResourcesTitle"><a href="ko/data/" data-page="data/" data-i18n="nav.data">데이터</a></h2>
+        <article class="lobby-resource"><h3><a href="ko/data/sidestep/" data-page="data/sidestep/" data-i18n="nav.sidestep">횡신 성능 데이터</a></h3></article>
         <article class="lobby-resource">
           <h3 data-i18n="nav.backdashStudy">캐릭터별 백대시 성능</h3>
           <span class="lobby-resource-status" data-i18n="nav.resourcePending">준비 중</span>

@@ -1,0 +1,2511 @@
+{
+ "title": {
+  "ko": "횡신 성능 측정 데이터",
+  "en": "Sidestep performance data"
+ },
+ "video": {
+  "ko": "철권의 기묘한 판정에 대하여 - 횡신의 성능편",
+  "channel": "https://www.youtube.com/@master_shin"
+ },
+ "made": "2026-12-05",
+ "game_version": "3.03.02",
+ "characters": 43,
+ "unit": "cm",
+ "cell_step_cm": 1,
+ "directions": {
+  "cw": {
+   "ko": "시계 횡",
+   "en": "clockwise (SSL)"
+  },
+  "ccw": {
+   "ko": "반시계 횡",
+   "en": "counter-clockwise (SSR)"
+  }
+ },
+ "heights": [
+  {
+   "key": "lowest",
+   "ko": "가장 낮은 높이",
+   "near": "발목",
+   "height_cm": 16.4,
+   "sidestep_frame": 18,
+   "ccw_wider": 36,
+   "same": 1,
+   "cw_wider": 6,
+   "score_median_cm": 6.0,
+   "score_min_cm": 0.5,
+   "score_max_cm": 19.0
+  },
+  {
+   "key": "low",
+   "ko": "낮은 높이",
+   "near": "무릎",
+   "height_cm": 49.3,
+   "sidestep_frame": 18,
+   "ccw_wider": 41,
+   "same": 0,
+   "cw_wider": 2,
+   "score_median_cm": 7.5,
+   "score_min_cm": 2.0,
+   "score_max_cm": 12.5
+  },
+  {
+   "key": "middle",
+   "ko": "중간 높이",
+   "near": "골반",
+   "height_cm": 82.1,
+   "sidestep_frame": 12,
+   "ccw_wider": 27,
+   "same": 14,
+   "cw_wider": 2,
+   "score_median_cm": 18.0,
+   "score_min_cm": 0.0,
+   "score_max_cm": 22.5
+  },
+  {
+   "key": "high",
+   "ko": "높은 높이",
+   "near": "어깨",
+   "height_cm": 114.9,
+   "sidestep_frame": 12,
+   "ccw_wider": 37,
+   "same": 3,
+   "cw_wider": 3,
+   "score_median_cm": 28.0,
+   "score_min_cm": 0.0,
+   "score_max_cm": 36.0
+  },
+  {
+   "key": "highest",
+   "ko": "가장 높은 높이",
+   "near": "머리",
+   "height_cm": 136.7,
+   "sidestep_frame": 12,
+   "ccw_wider": 43,
+   "same": 0,
+   "cw_wider": 0,
+   "score_median_cm": 31.0,
+   "score_min_cm": 4.0,
+   "score_max_cm": 52.5
+  }
+ ],
+ "first_hit_part_frame12": {
+  "middle": [
+   {
+    "part_ko": "왼골반",
+    "cells": 38
+   },
+   {
+    "part_ko": "오른골반",
+    "cells": 36
+   },
+   {
+    "part_ko": "오른무릎",
+    "cells": 6
+   },
+   {
+    "part_ko": "왼무릎",
+    "cells": 3
+   },
+   {
+    "part_ko": "가슴",
+    "cells": 2
+   },
+   {
+    "part_ko": "왼손",
+    "cells": 1
+   }
+  ],
+  "high": [
+   {
+    "part_ko": "왼어깨",
+    "cells": 30
+   },
+   {
+    "part_ko": "오른어깨",
+    "cells": 16
+   },
+   {
+    "part_ko": "오른골반",
+    "cells": 14
+   },
+   {
+    "part_ko": "오른손",
+    "cells": 12
+   },
+   {
+    "part_ko": "왼골반",
+    "cells": 9
+   },
+   {
+    "part_ko": "가슴",
+    "cells": 2
+   },
+   {
+    "part_ko": "왼손",
+    "cells": 1
+   },
+   {
+    "part_ko": "왼팔꿈치",
+    "cells": 1
+   }
+  ],
+  "highest": [
+   {
+    "part_ko": "오른어깨",
+    "cells": 38
+   },
+   {
+    "part_ko": "왼어깨",
+    "cells": 32
+   },
+   {
+    "part_ko": "머리",
+    "cells": 7
+   },
+   {
+    "part_ko": "오른손",
+    "cells": 4
+   },
+   {
+    "part_ko": "왼팔꿈치",
+    "cells": 2
+   },
+   {
+    "part_ko": "가슴",
+    "cells": 2
+   }
+  ]
+ },
+ "motion_summary": {
+  "side_cm_frame12_median": 77.0,
+  "side_cm_end_median": 81.5,
+  "angle_deg_end_min": 24,
+  "angle_deg_end_max": 34,
+  "sidestep_frames": 41
+ },
+ "chars": [
+  {
+   "id": "Lili",
+   "ko": "리리",
+   "en": "Lili",
+   "rank": 1,
+   "total_cm": 123.0,
+   "height_cm": [
+    9.5,
+    11.0,
+    21.0,
+    35.5,
+    46.0
+   ],
+   "height_rank": [
+    3,
+    4,
+    5,
+    2,
+    2
+   ],
+   "cw_cm": [
+    2,
+    2,
+    26,
+    42,
+    42
+   ],
+   "ccw_cm": [
+    17,
+    20,
+    16,
+    29,
+    50
+   ],
+   "cw_sum_cm": 114,
+   "ccw_sum_cm": 132,
+   "unique_sidestep": {
+    "cw": true,
+    "ccw": true
+   },
+   "bigger_hurtbox": false,
+   "motion": {
+    "cw": {
+     "side_cm_frame12": 77.6,
+     "side_cm_end": 88.2,
+     "angle_deg_end": 33.8
+    },
+    "ccw": {
+     "side_cm_frame12": 77.3,
+     "side_cm_end": 82.3,
+     "angle_deg_end": 32.2
+    }
+   }
+  },
+  {
+   "id": "Alisa",
+   "ko": "알리사",
+   "en": "Alisa",
+   "rank": 2,
+   "total_cm": 122.5,
+   "height_cm": [
+    18.0,
+    11.5,
+    4.5,
+    36.0,
+    52.5
+   ],
+   "height_rank": [
+    2,
+    2,
+    41,
+    1,
+    1
+   ],
+   "cw_cm": [
+    5,
+    5,
+    0,
+    36,
+    51
+   ],
+   "ccw_cm": [
+    31,
+    18,
+    9,
+    36,
+    54
+   ],
+   "cw_sum_cm": 97,
+   "ccw_sum_cm": 148,
+   "unique_sidestep": {
+    "cw": true,
+    "ccw": true
+   },
+   "bigger_hurtbox": false,
+   "motion": {
+    "cw": {
+     "side_cm_frame12": 63.3,
+     "side_cm_end": 85.0,
+     "angle_deg_end": 33.9
+    },
+    "ccw": {
+     "side_cm_frame12": 69.6,
+     "side_cm_end": 79.6,
+     "angle_deg_end": 32.2
+    }
+   }
+  },
+  {
+   "id": "Lidia",
+   "ko": "리디아",
+   "en": "Lidia",
+   "rank": 3,
+   "total_cm": 100.5,
+   "height_cm": [
+    6.0,
+    7.0,
+    18.5,
+    34.5,
+    34.5
+   ],
+   "height_rank": [
+    19,
+    23,
+    16,
+    3,
+    8
+   ],
+   "cw_cm": [
+    4,
+    4,
+    18,
+    31,
+    31
+   ],
+   "ccw_cm": [
+    8,
+    10,
+    19,
+    38,
+    38
+   ],
+   "cw_sum_cm": 88,
+   "ccw_sum_cm": 113,
+   "unique_sidestep": {
+    "cw": false,
+    "ccw": false
+   },
+   "bigger_hurtbox": false,
+   "motion": {
+    "cw": {
+     "side_cm_frame12": 77.6,
+     "side_cm_end": 81.7,
+     "angle_deg_end": 30.7
+    },
+    "ccw": {
+     "side_cm_frame12": 77.3,
+     "side_cm_end": 81.7,
+     "angle_deg_end": 31.2
+    }
+   }
+  },
+  {
+   "id": "Azucena",
+   "ko": "아수세나",
+   "en": "Azucena",
+   "rank": 4,
+   "total_cm": 99.5,
+   "height_cm": [
+    5.5,
+    6.5,
+    18.5,
+    34.5,
+    34.5
+   ],
+   "height_rank": [
+    23,
+    25,
+    16,
+    3,
+    8
+   ],
+   "cw_cm": [
+    4,
+    4,
+    18,
+    31,
+    31
+   ],
+   "ccw_cm": [
+    7,
+    9,
+    19,
+    38,
+    38
+   ],
+   "cw_sum_cm": 88,
+   "ccw_sum_cm": 111,
+   "unique_sidestep": {
+    "cw": false,
+    "ccw": false
+   },
+   "bigger_hurtbox": false,
+   "motion": {
+    "cw": {
+     "side_cm_frame12": 77.3,
+     "side_cm_end": 81.3,
+     "angle_deg_end": 30.9
+    },
+    "ccw": {
+     "side_cm_frame12": 76.8,
+     "side_cm_end": 81.1,
+     "angle_deg_end": 31.5
+    }
+   }
+  },
+  {
+   "id": "Feng",
+   "ko": "펭",
+   "en": "Feng",
+   "rank": 5,
+   "total_cm": 98.0,
+   "height_cm": [
+    8.5,
+    11.0,
+    22.5,
+    22.5,
+    33.5
+   ],
+   "height_rank": [
+    5,
+    4,
+    1,
+    34,
+    10
+   ],
+   "cw_cm": [
+    7,
+    7,
+    22,
+    22,
+    29
+   ],
+   "ccw_cm": [
+    10,
+    15,
+    23,
+    23,
+    38
+   ],
+   "cw_sum_cm": 87,
+   "ccw_sum_cm": 109,
+   "unique_sidestep": {
+    "cw": false,
+    "ccw": false
+   },
+   "bigger_hurtbox": false,
+   "motion": {
+    "cw": {
+     "side_cm_frame12": 81.3,
+     "side_cm_end": 85.8,
+     "angle_deg_end": 29.3
+    },
+    "ccw": {
+     "side_cm_frame12": 81.1,
+     "side_cm_end": 86.0,
+     "angle_deg_end": 29.8
+    }
+   }
+  },
+  {
+   "id": "Leo",
+   "ko": "레오",
+   "en": "Leo",
+   "rank": 6,
+   "total_cm": 97.5,
+   "height_cm": [
+    6.0,
+    8.0,
+    18.5,
+    32.5,
+    32.5
+   ],
+   "height_rank": [
+    19,
+    15,
+    16,
+    7,
+    15
+   ],
+   "cw_cm": [
+    4,
+    4,
+    18,
+    28,
+    28
+   ],
+   "ccw_cm": [
+    8,
+    12,
+    19,
+    37,
+    37
+   ],
+   "cw_sum_cm": 82,
+   "ccw_sum_cm": 113,
+   "unique_sidestep": {
+    "cw": false,
+    "ccw": false
+   },
+   "bigger_hurtbox": false,
+   "motion": {
+    "cw": {
+     "side_cm_frame12": 76.8,
+     "side_cm_end": 81.1,
+     "angle_deg_end": 28.8
+    },
+    "ccw": {
+     "side_cm_frame12": 76.6,
+     "side_cm_end": 81.2,
+     "angle_deg_end": 29.3
+    }
+   }
+  },
+  {
+   "id": "Armor King",
+   "ko": "아머킹",
+   "en": "Armor King",
+   "rank": 6,
+   "total_cm": 97.5,
+   "height_cm": [
+    8.5,
+    10.5,
+    22.5,
+    22.5,
+    33.5
+   ],
+   "height_rank": [
+    5,
+    6,
+    1,
+    34,
+    10
+   ],
+   "cw_cm": [
+    7,
+    7,
+    22,
+    22,
+    28
+   ],
+   "ccw_cm": [
+    10,
+    14,
+    23,
+    23,
+    39
+   ],
+   "cw_sum_cm": 86,
+   "ccw_sum_cm": 109,
+   "unique_sidestep": {
+    "cw": false,
+    "ccw": false
+   },
+   "bigger_hurtbox": false,
+   "motion": {
+    "cw": {
+     "side_cm_frame12": 81.3,
+     "side_cm_end": 85.8,
+     "angle_deg_end": 29.5
+    },
+    "ccw": {
+     "side_cm_frame12": 81.0,
+     "side_cm_end": 85.7,
+     "angle_deg_end": 30.0
+    }
+   }
+  },
+  {
+   "id": "Heihachi",
+   "ko": "헤이하치",
+   "en": "Heihachi",
+   "rank": 6,
+   "total_cm": 97.5,
+   "height_cm": [
+    7.5,
+    9.5,
+    21.0,
+    28.0,
+    31.5
+   ],
+   "height_rank": [
+    8,
+    8,
+    5,
+    19,
+    21
+   ],
+   "cw_cm": [
+    6,
+    6,
+    20,
+    20,
+    27
+   ],
+   "ccw_cm": [
+    9,
+    13,
+    22,
+    36,
+    36
+   ],
+   "cw_sum_cm": 79,
+   "ccw_sum_cm": 116,
+   "unique_sidestep": {
+    "cw": false,
+    "ccw": false
+   },
+   "bigger_hurtbox": false,
+   "motion": {
+    "cw": {
+     "side_cm_frame12": 79.7,
+     "side_cm_end": 84.0,
+     "angle_deg_end": 29.7
+    },
+    "ccw": {
+     "side_cm_frame12": 79.5,
+     "side_cm_end": 84.1,
+     "angle_deg_end": 30.3
+    }
+   }
+  },
+  {
+   "id": "Miary Zo",
+   "ko": "미아리 조",
+   "en": "Miary Zo",
+   "rank": 9,
+   "total_cm": 97.0,
+   "height_cm": [
+    4.0,
+    4.5,
+    16.0,
+    31.5,
+    41.0
+   ],
+   "height_rank": [
+    35,
+    36,
+    30,
+    10,
+    4
+   ],
+   "cw_cm": [
+    2,
+    2,
+    16,
+    28,
+    28
+   ],
+   "ccw_cm": [
+    6,
+    7,
+    16,
+    35,
+    54
+   ],
+   "cw_sum_cm": 76,
+   "ccw_sum_cm": 118,
+   "unique_sidestep": {
+    "cw": false,
+    "ccw": false
+   },
+   "bigger_hurtbox": false,
+   "motion": {
+    "cw": {
+     "side_cm_frame12": 73.8,
+     "side_cm_end": 77.9,
+     "angle_deg_end": 30.3
+    },
+    "ccw": {
+     "side_cm_frame12": 73.3,
+     "side_cm_end": 77.5,
+     "angle_deg_end": 30.8
+    }
+   }
+  },
+  {
+   "id": "Dragunov",
+   "ko": "드라그노프",
+   "en": "Dragunov",
+   "rank": 10,
+   "total_cm": 96.5,
+   "height_cm": [
+    9.5,
+    12.5,
+    12.5,
+    24.5,
+    37.5
+   ],
+   "height_rank": [
+    3,
+    1,
+    35,
+    32,
+    6
+   ],
+   "cw_cm": [
+    8,
+    8,
+    0,
+    24,
+    32
+   ],
+   "ccw_cm": [
+    11,
+    17,
+    25,
+    25,
+    43
+   ],
+   "cw_sum_cm": 72,
+   "ccw_sum_cm": 121,
+   "unique_sidestep": {
+    "cw": false,
+    "ccw": false
+   },
+   "bigger_hurtbox": false,
+   "motion": {
+    "cw": {
+     "side_cm_frame12": 83.9,
+     "side_cm_end": 88.5,
+     "angle_deg_end": 29.4
+    },
+    "ccw": {
+     "side_cm_frame12": 83.7,
+     "side_cm_end": 88.7,
+     "angle_deg_end": 30.0
+    }
+   }
+  },
+  {
+   "id": "Reina",
+   "ko": "레이나",
+   "en": "Reina",
+   "rank": 10,
+   "total_cm": 96.5,
+   "height_cm": [
+    5.5,
+    6.0,
+    18.0,
+    33.5,
+    33.5
+   ],
+   "height_rank": [
+    23,
+    30,
+    21,
+    5,
+    10
+   ],
+   "cw_cm": [
+    4,
+    4,
+    18,
+    30,
+    30
+   ],
+   "ccw_cm": [
+    7,
+    8,
+    18,
+    37,
+    37
+   ],
+   "cw_sum_cm": 86,
+   "ccw_sum_cm": 107,
+   "unique_sidestep": {
+    "cw": false,
+    "ccw": false
+   },
+   "bigger_hurtbox": false,
+   "motion": {
+    "cw": {
+     "side_cm_frame12": 76.8,
+     "side_cm_end": 80.7,
+     "angle_deg_end": 31.4
+    },
+    "ccw": {
+     "side_cm_frame12": 76.4,
+     "side_cm_end": 80.6,
+     "angle_deg_end": 32.0
+    }
+   }
+  },
+  {
+   "id": "Nina",
+   "ko": "니나",
+   "en": "Nina",
+   "rank": 12,
+   "total_cm": 96.0,
+   "height_cm": [
+    5.5,
+    6.5,
+    18.0,
+    33.0,
+    33.0
+   ],
+   "height_rank": [
+    23,
+    25,
+    21,
+    6,
+    14
+   ],
+   "cw_cm": [
+    4,
+    4,
+    18,
+    29,
+    29
+   ],
+   "ccw_cm": [
+    7,
+    9,
+    18,
+    37,
+    37
+   ],
+   "cw_sum_cm": 84,
+   "ccw_sum_cm": 108,
+   "unique_sidestep": {
+    "cw": false,
+    "ccw": false
+   },
+   "bigger_hurtbox": false,
+   "motion": {
+    "cw": {
+     "side_cm_frame12": 76.5,
+     "side_cm_end": 80.5,
+     "angle_deg_end": 30.8
+    },
+    "ccw": {
+     "side_cm_frame12": 76.1,
+     "side_cm_end": 80.5,
+     "angle_deg_end": 31.4
+    }
+   }
+  },
+  {
+   "id": "King",
+   "ko": "킹",
+   "en": "King",
+   "rank": 12,
+   "total_cm": 96.0,
+   "height_cm": [
+    8.5,
+    10.0,
+    22.5,
+    22.5,
+    32.5
+   ],
+   "height_rank": [
+    5,
+    7,
+    1,
+    34,
+    15
+   ],
+   "cw_cm": [
+    7,
+    7,
+    22,
+    22,
+    27
+   ],
+   "ccw_cm": [
+    10,
+    13,
+    23,
+    23,
+    38
+   ],
+   "cw_sum_cm": 85,
+   "ccw_sum_cm": 107,
+   "unique_sidestep": {
+    "cw": false,
+    "ccw": false
+   },
+   "bigger_hurtbox": false,
+   "motion": {
+    "cw": {
+     "side_cm_frame12": 81.2,
+     "side_cm_end": 85.5,
+     "angle_deg_end": 30.1
+    },
+    "ccw": {
+     "side_cm_frame12": 80.9,
+     "side_cm_end": 85.5,
+     "angle_deg_end": 30.6
+    }
+   }
+  },
+  {
+   "id": "Paul",
+   "ko": "폴",
+   "en": "Paul",
+   "rank": 14,
+   "total_cm": 95.0,
+   "height_cm": [
+    7.5,
+    9.0,
+    20.5,
+    27.5,
+    30.5
+   ],
+   "height_rank": [
+    8,
+    9,
+    8,
+    24,
+    25
+   ],
+   "cw_cm": [
+    6,
+    6,
+    20,
+    20,
+    26
+   ],
+   "ccw_cm": [
+    9,
+    12,
+    21,
+    35,
+    35
+   ],
+   "cw_sum_cm": 78,
+   "ccw_sum_cm": 112,
+   "unique_sidestep": {
+    "cw": false,
+    "ccw": false
+   },
+   "bigger_hurtbox": false,
+   "motion": {
+    "cw": {
+     "side_cm_frame12": 79.6,
+     "side_cm_end": 83.8,
+     "angle_deg_end": 30.4
+    },
+    "ccw": {
+     "side_cm_frame12": 79.3,
+     "side_cm_end": 83.9,
+     "angle_deg_end": 30.9
+    }
+   }
+  },
+  {
+   "id": "Shaheen",
+   "ko": "샤힌",
+   "en": "Shaheen",
+   "rank": 15,
+   "total_cm": 93.5,
+   "height_cm": [
+    6.5,
+    8.0,
+    20.5,
+    27.5,
+    31.0
+   ],
+   "height_rank": [
+    14,
+    15,
+    8,
+    24,
+    22
+   ],
+   "cw_cm": [
+    5,
+    5,
+    20,
+    20,
+    27
+   ],
+   "ccw_cm": [
+    8,
+    11,
+    21,
+    35,
+    35
+   ],
+   "cw_sum_cm": 77,
+   "ccw_sum_cm": 110,
+   "unique_sidestep": {
+    "cw": false,
+    "ccw": false
+   },
+   "bigger_hurtbox": false,
+   "motion": {
+    "cw": {
+     "side_cm_frame12": 79.1,
+     "side_cm_end": 83.3,
+     "angle_deg_end": 30.7
+    },
+    "ccw": {
+     "side_cm_frame12": 78.8,
+     "side_cm_end": 83.3,
+     "angle_deg_end": 31.3
+    }
+   }
+  },
+  {
+   "id": "Bryan",
+   "ko": "브라이언",
+   "en": "Bryan",
+   "rank": 16,
+   "total_cm": 93.0,
+   "height_cm": [
+    6.5,
+    7.5,
+    20.5,
+    27.5,
+    31.0
+   ],
+   "height_rank": [
+    14,
+    18,
+    8,
+    24,
+    22
+   ],
+   "cw_cm": [
+    5,
+    5,
+    20,
+    20,
+    27
+   ],
+   "ccw_cm": [
+    8,
+    10,
+    21,
+    35,
+    35
+   ],
+   "cw_sum_cm": 77,
+   "ccw_sum_cm": 109,
+   "unique_sidestep": {
+    "cw": false,
+    "ccw": false
+   },
+   "bigger_hurtbox": false,
+   "motion": {
+    "cw": {
+     "side_cm_frame12": 79.4,
+     "side_cm_end": 83.5,
+     "angle_deg_end": 31.3
+    },
+    "ccw": {
+     "side_cm_frame12": 79.1,
+     "side_cm_end": 83.5,
+     "angle_deg_end": 31.9
+    }
+   }
+  },
+  {
+   "id": "Jin",
+   "ko": "진",
+   "en": "Jin",
+   "rank": 16,
+   "total_cm": 93.0,
+   "height_cm": [
+    6.5,
+    8.0,
+    19.5,
+    29.0,
+    30.0
+   ],
+   "height_rank": [
+    14,
+    15,
+    14,
+    15,
+    28
+   ],
+   "cw_cm": [
+    5,
+    5,
+    19,
+    24,
+    26
+   ],
+   "ccw_cm": [
+    8,
+    11,
+    20,
+    34,
+    34
+   ],
+   "cw_sum_cm": 79,
+   "ccw_sum_cm": 107,
+   "unique_sidestep": {
+    "cw": false,
+    "ccw": false
+   },
+   "bigger_hurtbox": false,
+   "motion": {
+    "cw": {
+     "side_cm_frame12": 78.5,
+     "side_cm_end": 82.7,
+     "angle_deg_end": 30.1
+    },
+    "ccw": {
+     "side_cm_frame12": 78.2,
+     "side_cm_end": 82.8,
+     "angle_deg_end": 30.6
+    }
+   }
+  },
+  {
+   "id": "Anna",
+   "ko": "안나",
+   "en": "Anna",
+   "rank": 18,
+   "total_cm": 92.0,
+   "height_cm": [
+    5.0,
+    6.0,
+    17.0,
+    32.0,
+    32.0
+   ],
+   "height_rank": [
+    28,
+    30,
+    26,
+    8,
+    18
+   ],
+   "cw_cm": [
+    3,
+    3,
+    17,
+    28,
+    28
+   ],
+   "ccw_cm": [
+    7,
+    9,
+    17,
+    36,
+    36
+   ],
+   "cw_sum_cm": 79,
+   "ccw_sum_cm": 105,
+   "unique_sidestep": {
+    "cw": false,
+    "ccw": false
+   },
+   "bigger_hurtbox": false,
+   "motion": {
+    "cw": {
+     "side_cm_frame12": 75.1,
+     "side_cm_end": 79.2,
+     "angle_deg_end": 30.0
+    },
+    "ccw": {
+     "side_cm_frame12": 74.7,
+     "side_cm_end": 79.1,
+     "angle_deg_end": 30.6
+    }
+   }
+  },
+  {
+   "id": "Clive",
+   "ko": "클라이브",
+   "en": "Clive",
+   "rank": 18,
+   "total_cm": 92.0,
+   "height_cm": [
+    5.0,
+    8.5,
+    20.0,
+    27.5,
+    31.0
+   ],
+   "height_rank": [
+    28,
+    12,
+    13,
+    24,
+    22
+   ],
+   "cw_cm": [
+    8,
+    8,
+    20,
+    20,
+    27
+   ],
+   "ccw_cm": [
+    2,
+    9,
+    20,
+    35,
+    35
+   ],
+   "cw_sum_cm": 83,
+   "ccw_sum_cm": 101,
+   "unique_sidestep": {
+    "cw": true,
+    "ccw": true
+   },
+   "bigger_hurtbox": false,
+   "motion": {
+    "cw": {
+     "side_cm_frame12": 79.0,
+     "side_cm_end": 82.9,
+     "angle_deg_end": 31.3
+    },
+    "ccw": {
+     "side_cm_frame12": 78.9,
+     "side_cm_end": 83.2,
+     "angle_deg_end": 32.2
+    }
+   }
+  },
+  {
+   "id": "Eddy",
+   "ko": "에디",
+   "en": "Eddy",
+   "rank": 20,
+   "total_cm": 91.5,
+   "height_cm": [
+    7.5,
+    9.0,
+    21.5,
+    21.5,
+    32.0
+   ],
+   "height_rank": [
+    8,
+    9,
+    4,
+    37,
+    18
+   ],
+   "cw_cm": [
+    6,
+    6,
+    21,
+    21,
+    27
+   ],
+   "ccw_cm": [
+    9,
+    12,
+    22,
+    22,
+    37
+   ],
+   "cw_sum_cm": 81,
+   "ccw_sum_cm": 102,
+   "unique_sidestep": {
+    "cw": false,
+    "ccw": false
+   },
+   "bigger_hurtbox": false,
+   "motion": {
+    "cw": {
+     "side_cm_frame12": 80.2,
+     "side_cm_end": 84.3,
+     "angle_deg_end": 30.7
+    },
+    "ccw": {
+     "side_cm_frame12": 80.1,
+     "side_cm_end": 84.7,
+     "angle_deg_end": 31.3
+    }
+   }
+  },
+  {
+   "id": "Kunimitsu",
+   "ko": "쿠니미츠",
+   "en": "Kunimitsu",
+   "rank": 20,
+   "total_cm": 91.5,
+   "height_cm": [
+    3.5,
+    3.5,
+    14.5,
+    30.0,
+    40.0
+   ],
+   "height_rank": [
+    37,
+    37,
+    33,
+    13,
+    5
+   ],
+   "cw_cm": [
+    1,
+    1,
+    14,
+    26,
+    26
+   ],
+   "ccw_cm": [
+    6,
+    6,
+    15,
+    34,
+    54
+   ],
+   "cw_sum_cm": 68,
+   "ccw_sum_cm": 115,
+   "unique_sidestep": {
+    "cw": false,
+    "ccw": false
+   },
+   "bigger_hurtbox": false,
+   "motion": {
+    "cw": {
+     "side_cm_frame12": 72.1,
+     "side_cm_end": 76.0,
+     "angle_deg_end": 29.9
+    },
+    "ccw": {
+     "side_cm_frame12": 71.7,
+     "side_cm_end": 75.9,
+     "angle_deg_end": 30.4
+    }
+   }
+  },
+  {
+   "id": "Devil Jin",
+   "ko": "데빌 진",
+   "en": "Devil Jin",
+   "rank": 22,
+   "total_cm": 91.0,
+   "height_cm": [
+    6.5,
+    7.5,
+    19.5,
+    28.5,
+    29.0
+   ],
+   "height_rank": [
+    14,
+    18,
+    14,
+    16,
+    33
+   ],
+   "cw_cm": [
+    5,
+    5,
+    19,
+    24,
+    25
+   ],
+   "ccw_cm": [
+    8,
+    10,
+    20,
+    33,
+    33
+   ],
+   "cw_sum_cm": 78,
+   "ccw_sum_cm": 104,
+   "unique_sidestep": {
+    "cw": false,
+    "ccw": false
+   },
+   "bigger_hurtbox": false,
+   "motion": {
+    "cw": {
+     "side_cm_frame12": 78.3,
+     "side_cm_end": 82.4,
+     "angle_deg_end": 31.1
+    },
+    "ccw": {
+     "side_cm_frame12": 78.0,
+     "side_cm_end": 82.4,
+     "angle_deg_end": 31.7
+    }
+   }
+  },
+  {
+   "id": "Asuka",
+   "ko": "아스카",
+   "en": "Asuka",
+   "rank": 22,
+   "total_cm": 91.0,
+   "height_cm": [
+    5.0,
+    5.0,
+    17.0,
+    32.0,
+    32.0
+   ],
+   "height_rank": [
+    28,
+    33,
+    26,
+    8,
+    18
+   ],
+   "cw_cm": [
+    3,
+    3,
+    17,
+    28,
+    28
+   ],
+   "ccw_cm": [
+    7,
+    7,
+    17,
+    36,
+    36
+   ],
+   "cw_sum_cm": 79,
+   "ccw_sum_cm": 103,
+   "unique_sidestep": {
+    "cw": false,
+    "ccw": false
+   },
+   "bigger_hurtbox": false,
+   "motion": {
+    "cw": {
+     "side_cm_frame12": 75.6,
+     "side_cm_end": 79.6,
+     "angle_deg_end": 31.3
+    },
+    "ccw": {
+     "side_cm_frame12": 75.2,
+     "side_cm_end": 79.4,
+     "angle_deg_end": 31.9
+    }
+   }
+  },
+  {
+   "id": "Steve",
+   "ko": "스티브",
+   "en": "Steve",
+   "rank": 24,
+   "total_cm": 90.5,
+   "height_cm": [
+    7.5,
+    8.5,
+    21.0,
+    21.0,
+    32.5
+   ],
+   "height_rank": [
+    8,
+    12,
+    5,
+    39,
+    15
+   ],
+   "cw_cm": [
+    6,
+    6,
+    21,
+    21,
+    28
+   ],
+   "ccw_cm": [
+    9,
+    11,
+    21,
+    21,
+    37
+   ],
+   "cw_sum_cm": 82,
+   "ccw_sum_cm": 99,
+   "unique_sidestep": {
+    "cw": false,
+    "ccw": false
+   },
+   "bigger_hurtbox": false,
+   "motion": {
+    "cw": {
+     "side_cm_frame12": 80.2,
+     "side_cm_end": 84.3,
+     "angle_deg_end": 31.2
+    },
+    "ccw": {
+     "side_cm_frame12": 79.9,
+     "side_cm_end": 84.4,
+     "angle_deg_end": 31.8
+    }
+   }
+  },
+  {
+   "id": "Kazuya",
+   "ko": "카즈야",
+   "en": "Kazuya",
+   "rank": 25,
+   "total_cm": 89.5,
+   "height_cm": [
+    6.0,
+    7.5,
+    18.5,
+    28.0,
+    29.5
+   ],
+   "height_rank": [
+    19,
+    18,
+    16,
+    19,
+    29
+   ],
+   "cw_cm": [
+    4,
+    4,
+    18,
+    22,
+    25
+   ],
+   "ccw_cm": [
+    8,
+    11,
+    19,
+    34,
+    34
+   ],
+   "cw_sum_cm": 73,
+   "ccw_sum_cm": 106,
+   "unique_sidestep": {
+    "cw": false,
+    "ccw": false
+   },
+   "bigger_hurtbox": false,
+   "motion": {
+    "cw": {
+     "side_cm_frame12": 76.8,
+     "side_cm_end": 81.0,
+     "angle_deg_end": 29.1
+    },
+    "ccw": {
+     "side_cm_frame12": 76.5,
+     "side_cm_end": 81.1,
+     "angle_deg_end": 29.6
+    }
+   }
+  },
+  {
+   "id": "Claudio",
+   "ko": "클라우디오",
+   "en": "Claudio",
+   "rank": 26,
+   "total_cm": 89.0,
+   "height_cm": [
+    6.0,
+    7.0,
+    18.5,
+    28.0,
+    29.5
+   ],
+   "height_rank": [
+    19,
+    23,
+    16,
+    19,
+    29
+   ],
+   "cw_cm": [
+    4,
+    4,
+    18,
+    22,
+    25
+   ],
+   "ccw_cm": [
+    8,
+    10,
+    19,
+    34,
+    34
+   ],
+   "cw_sum_cm": 73,
+   "ccw_sum_cm": 105,
+   "unique_sidestep": {
+    "cw": false,
+    "ccw": false
+   },
+   "bigger_hurtbox": false,
+   "motion": {
+    "cw": {
+     "side_cm_frame12": 76.7,
+     "side_cm_end": 80.9,
+     "angle_deg_end": 29.7
+    },
+    "ccw": {
+     "side_cm_frame12": 76.3,
+     "side_cm_end": 80.8,
+     "angle_deg_end": 30.3
+    }
+   }
+  },
+  {
+   "id": "Raven",
+   "ko": "레이븐",
+   "en": "Raven",
+   "rank": 27,
+   "total_cm": 88.5,
+   "height_cm": [
+    6.5,
+    7.5,
+    20.5,
+    26.0,
+    28.0
+   ],
+   "height_rank": [
+    14,
+    18,
+    8,
+    30,
+    35
+   ],
+   "cw_cm": [
+    5,
+    5,
+    20,
+    20,
+    24
+   ],
+   "ccw_cm": [
+    8,
+    10,
+    21,
+    32,
+    32
+   ],
+   "cw_sum_cm": 74,
+   "ccw_sum_cm": 103,
+   "unique_sidestep": {
+    "cw": false,
+    "ccw": false
+   },
+   "bigger_hurtbox": true,
+   "motion": {
+    "cw": {
+     "side_cm_frame12": 79.4,
+     "side_cm_end": 83.5,
+     "angle_deg_end": 31.3
+    },
+    "ccw": {
+     "side_cm_frame12": 79.1,
+     "side_cm_end": 83.5,
+     "angle_deg_end": 31.9
+    }
+   }
+  },
+  {
+   "id": "Jun",
+   "ko": "준",
+   "en": "Jun",
+   "rank": 27,
+   "total_cm": 88.5,
+   "height_cm": [
+    5.0,
+    5.5,
+    17.0,
+    30.5,
+    30.5
+   ],
+   "height_rank": [
+    28,
+    32,
+    26,
+    11,
+    25
+   ],
+   "cw_cm": [
+    3,
+    3,
+    17,
+    27,
+    27
+   ],
+   "ccw_cm": [
+    7,
+    8,
+    17,
+    34,
+    34
+   ],
+   "cw_sum_cm": 77,
+   "ccw_sum_cm": 100,
+   "unique_sidestep": {
+    "cw": false,
+    "ccw": false
+   },
+   "bigger_hurtbox": false,
+   "motion": {
+    "cw": {
+     "side_cm_frame12": 75.4,
+     "side_cm_end": 79.4,
+     "angle_deg_end": 30.6
+    },
+    "ccw": {
+     "side_cm_frame12": 75.0,
+     "side_cm_end": 79.3,
+     "angle_deg_end": 31.1
+    }
+   }
+  },
+  {
+   "id": "Law",
+   "ko": "로우",
+   "en": "Law",
+   "rank": 29,
+   "total_cm": 88.0,
+   "height_cm": [
+    5.5,
+    6.5,
+    18.0,
+    28.5,
+    29.5
+   ],
+   "height_rank": [
+    23,
+    25,
+    21,
+    16,
+    29
+   ],
+   "cw_cm": [
+    4,
+    4,
+    18,
+    24,
+    26
+   ],
+   "ccw_cm": [
+    7,
+    9,
+    18,
+    33,
+    33
+   ],
+   "cw_sum_cm": 76,
+   "ccw_sum_cm": 100,
+   "unique_sidestep": {
+    "cw": false,
+    "ccw": false
+   },
+   "bigger_hurtbox": false,
+   "motion": {
+    "cw": {
+     "side_cm_frame12": 76.5,
+     "side_cm_end": 80.6,
+     "angle_deg_end": 30.5
+    },
+    "ccw": {
+     "side_cm_frame12": 76.2,
+     "side_cm_end": 80.6,
+     "angle_deg_end": 31.1
+    }
+   }
+  },
+  {
+   "id": "Hwoarang",
+   "ko": "화랑",
+   "en": "Hwoarang",
+   "rank": 30,
+   "total_cm": 85.5,
+   "height_cm": [
+    5.5,
+    6.5,
+    18.0,
+    27.5,
+    28.0
+   ],
+   "height_rank": [
+    23,
+    25,
+    21,
+    24,
+    35
+   ],
+   "cw_cm": [
+    4,
+    4,
+    18,
+    23,
+    24
+   ],
+   "ccw_cm": [
+    7,
+    9,
+    18,
+    32,
+    32
+   ],
+   "cw_sum_cm": 73,
+   "ccw_sum_cm": 98,
+   "unique_sidestep": {
+    "cw": false,
+    "ccw": false
+   },
+   "bigger_hurtbox": false,
+   "motion": {
+    "cw": {
+     "side_cm_frame12": 76.5,
+     "side_cm_end": 80.6,
+     "angle_deg_end": 30.5
+    },
+    "ccw": {
+     "side_cm_frame12": 76.2,
+     "side_cm_end": 80.6,
+     "angle_deg_end": 31.1
+    }
+   }
+  },
+  {
+   "id": "Lee",
+   "ko": "리",
+   "en": "Lee",
+   "rank": 31,
+   "total_cm": 85.0,
+   "height_cm": [
+    5.0,
+    6.5,
+    17.5,
+    28.0,
+    28.0
+   ],
+   "height_rank": [
+    28,
+    25,
+    25,
+    19,
+    35
+   ],
+   "cw_cm": [
+    3,
+    3,
+    17,
+    24,
+    24
+   ],
+   "ccw_cm": [
+    7,
+    10,
+    18,
+    32,
+    32
+   ],
+   "cw_sum_cm": 71,
+   "ccw_sum_cm": 99,
+   "unique_sidestep": {
+    "cw": false,
+    "ccw": false
+   },
+   "bigger_hurtbox": false,
+   "motion": {
+    "cw": {
+     "side_cm_frame12": 75.3,
+     "side_cm_end": 79.6,
+     "angle_deg_end": 29.0
+    },
+    "ccw": {
+     "side_cm_frame12": 74.9,
+     "side_cm_end": 79.4,
+     "angle_deg_end": 29.5
+    }
+   }
+  },
+  {
+   "id": "Victor",
+   "ko": "빅터",
+   "en": "Victor",
+   "rank": 31,
+   "total_cm": 85.0,
+   "height_cm": [
+    19.0,
+    7.5,
+    0.0,
+    25.0,
+    33.5
+   ],
+   "height_rank": [
+    1,
+    18,
+    42,
+    31,
+    10
+   ],
+   "cw_cm": [
+    35,
+    9,
+    0,
+    27,
+    31
+   ],
+   "ccw_cm": [
+    3,
+    6,
+    0,
+    23,
+    36
+   ],
+   "cw_sum_cm": 102,
+   "ccw_sum_cm": 68,
+   "unique_sidestep": {
+    "cw": true,
+    "ccw": true
+   },
+   "bigger_hurtbox": false,
+   "motion": {
+    "cw": {
+     "side_cm_frame12": 83.5,
+     "side_cm_end": 87.5,
+     "angle_deg_end": 33.2
+    },
+    "ccw": {
+     "side_cm_frame12": 83.2,
+     "side_cm_end": 87.5,
+     "angle_deg_end": 33.9
+    }
+   }
+  },
+  {
+   "id": "Bob",
+   "ko": "밥",
+   "en": "Bob",
+   "rank": 33,
+   "total_cm": 84.5,
+   "height_cm": [
+    7.5,
+    8.5,
+    20.5,
+    20.5,
+    27.5
+   ],
+   "height_rank": [
+    8,
+    12,
+    8,
+    40,
+    39
+   ],
+   "cw_cm": [
+    6,
+    6,
+    20,
+    20,
+    24
+   ],
+   "ccw_cm": [
+    9,
+    11,
+    21,
+    21,
+    31
+   ],
+   "cw_sum_cm": 76,
+   "ccw_sum_cm": 93,
+   "unique_sidestep": {
+    "cw": false,
+    "ccw": false
+   },
+   "bigger_hurtbox": false,
+   "motion": {
+    "cw": {
+     "side_cm_frame12": 79.8,
+     "side_cm_end": 84.0,
+     "angle_deg_end": 31.1
+    },
+    "ccw": {
+     "side_cm_frame12": 79.5,
+     "side_cm_end": 84.0,
+     "angle_deg_end": 31.6
+    }
+   }
+  },
+  {
+   "id": "Zafina",
+   "ko": "자피나",
+   "en": "Zafina",
+   "rank": 33,
+   "total_cm": 84.5,
+   "height_cm": [
+    2.0,
+    2.0,
+    10.0,
+    27.5,
+    43.0
+   ],
+   "height_rank": [
+    39,
+    43,
+    37,
+    24,
+    3
+   ],
+   "cw_cm": [
+    0,
+    0,
+    4,
+    25,
+    37
+   ],
+   "ccw_cm": [
+    4,
+    4,
+    16,
+    30,
+    49
+   ],
+   "cw_sum_cm": 66,
+   "ccw_sum_cm": 103,
+   "unique_sidestep": {
+    "cw": true,
+    "ccw": true
+   },
+   "bigger_hurtbox": false,
+   "motion": {
+    "cw": {
+     "side_cm_frame12": 76.8,
+     "side_cm_end": 81.0,
+     "angle_deg_end": 31.2
+    },
+    "ccw": {
+     "side_cm_frame12": 75.5,
+     "side_cm_end": 79.1,
+     "angle_deg_end": 31.2
+    }
+   }
+  },
+  {
+   "id": "Roger Jr.",
+   "ko": "로저 주니어",
+   "en": "Roger Jr.",
+   "rank": 35,
+   "total_cm": 82.0,
+   "height_cm": [
+    2.0,
+    3.5,
+    15.5,
+    30.5,
+    30.5
+   ],
+   "height_rank": [
+    39,
+    37,
+    31,
+    11,
+    25
+   ],
+   "cw_cm": [
+    2,
+    2,
+    15,
+    26,
+    26
+   ],
+   "ccw_cm": [
+    2,
+    5,
+    16,
+    35,
+    35
+   ],
+   "cw_sum_cm": 71,
+   "ccw_sum_cm": 93,
+   "unique_sidestep": {
+    "cw": false,
+    "ccw": false
+   },
+   "bigger_hurtbox": false,
+   "motion": {
+    "cw": {
+     "side_cm_frame12": 73.0,
+     "side_cm_end": 77.1,
+     "angle_deg_end": 28.7
+    },
+    "ccw": {
+     "side_cm_frame12": 73.0,
+     "side_cm_end": 77.4,
+     "angle_deg_end": 29.3
+    }
+   }
+  },
+  {
+   "id": "Leroy",
+   "ko": "리로이",
+   "en": "Leroy",
+   "rank": 35,
+   "total_cm": 82.0,
+   "height_cm": [
+    4.5,
+    5.0,
+    16.5,
+    28.0,
+    28.0
+   ],
+   "height_rank": [
+    33,
+    33,
+    29,
+    19,
+    35
+   ],
+   "cw_cm": [
+    3,
+    3,
+    16,
+    24,
+    24
+   ],
+   "ccw_cm": [
+    6,
+    7,
+    17,
+    32,
+    32
+   ],
+   "cw_sum_cm": 70,
+   "ccw_sum_cm": 94,
+   "unique_sidestep": {
+    "cw": false,
+    "ccw": false
+   },
+   "bigger_hurtbox": false,
+   "motion": {
+    "cw": {
+     "side_cm_frame12": 74.9,
+     "side_cm_end": 78.7,
+     "angle_deg_end": 31.3
+    },
+    "ccw": {
+     "side_cm_frame12": 74.5,
+     "side_cm_end": 78.6,
+     "angle_deg_end": 31.9
+    }
+   }
+  },
+  {
+   "id": "Xiaoyu",
+   "ko": "샤오유",
+   "en": "Xiaoyu",
+   "rank": 37,
+   "total_cm": 81.5,
+   "height_cm": [
+    4.0,
+    5.0,
+    15.5,
+    28.5,
+    28.5
+   ],
+   "height_rank": [
+    35,
+    33,
+    31,
+    16,
+    34
+   ],
+   "cw_cm": [
+    2,
+    2,
+    15,
+    25,
+    25
+   ],
+   "ccw_cm": [
+    6,
+    8,
+    16,
+    32,
+    32
+   ],
+   "cw_sum_cm": 69,
+   "ccw_sum_cm": 94,
+   "unique_sidestep": {
+    "cw": false,
+    "ccw": false
+   },
+   "bigger_hurtbox": false,
+   "motion": {
+    "cw": {
+     "side_cm_frame12": 72.9,
+     "side_cm_end": 77.0,
+     "angle_deg_end": 29.2
+    },
+    "ccw": {
+     "side_cm_frame12": 72.6,
+     "side_cm_end": 77.0,
+     "angle_deg_end": 29.7
+    }
+   }
+  },
+  {
+   "id": "Lars",
+   "ko": "라스",
+   "en": "Lars",
+   "rank": 38,
+   "total_cm": 79.0,
+   "height_cm": [
+    3.0,
+    3.0,
+    14.5,
+    21.5,
+    37.0
+   ],
+   "height_rank": [
+    38,
+    41,
+    33,
+    37,
+    7
+   ],
+   "cw_cm": [
+    6,
+    6,
+    14,
+    27,
+    27
+   ],
+   "ccw_cm": [
+    0,
+    0,
+    15,
+    16,
+    47
+   ],
+   "cw_sum_cm": 80,
+   "ccw_sum_cm": 78,
+   "unique_sidestep": {
+    "cw": true,
+    "ccw": true
+   },
+   "bigger_hurtbox": true,
+   "motion": {
+    "cw": {
+     "side_cm_frame12": 79.4,
+     "side_cm_end": 83.6,
+     "angle_deg_end": 31.7
+    },
+    "ccw": {
+     "side_cm_frame12": 78.1,
+     "side_cm_end": 81.8,
+     "angle_deg_end": 31.7
+    }
+   }
+  },
+  {
+   "id": "Yoshimitsu",
+   "ko": "요시미츠",
+   "en": "Yoshimitsu",
+   "rank": 39,
+   "total_cm": 71.5,
+   "height_cm": [
+    0.5,
+    3.0,
+    9.0,
+    29.5,
+    29.5
+   ],
+   "height_rank": [
+    43,
+    41,
+    40,
+    14,
+    29
+   ],
+   "cw_cm": [
+    1,
+    1,
+    0,
+    26,
+    26
+   ],
+   "ccw_cm": [
+    0,
+    5,
+    18,
+    33,
+    33
+   ],
+   "cw_sum_cm": 54,
+   "ccw_sum_cm": 89,
+   "unique_sidestep": {
+    "cw": true,
+    "ccw": true
+   },
+   "bigger_hurtbox": false,
+   "motion": {
+    "cw": {
+     "side_cm_frame12": 73.9,
+     "side_cm_end": 79.0,
+     "angle_deg_end": 28.6
+    },
+    "ccw": {
+     "side_cm_frame12": 74.8,
+     "side_cm_end": 79.4,
+     "angle_deg_end": 29.4
+    }
+   }
+  },
+  {
+   "id": "Fahkumram",
+   "ko": "파쿰람",
+   "en": "Fahkumram",
+   "rank": 40,
+   "total_cm": 68.0,
+   "height_cm": [
+    7.0,
+    11.5,
+    0.0,
+    24.0,
+    25.5
+   ],
+   "height_rank": [
+    13,
+    2,
+    42,
+    33,
+    40
+   ],
+   "cw_cm": [
+    9,
+    9,
+    0,
+    21,
+    21
+   ],
+   "ccw_cm": [
+    5,
+    14,
+    0,
+    27,
+    30
+   ],
+   "cw_sum_cm": 60,
+   "ccw_sum_cm": 76,
+   "unique_sidestep": {
+    "cw": false,
+    "ccw": false
+   },
+   "bigger_hurtbox": true,
+   "motion": {
+    "cw": {
+     "side_cm_frame12": 87.0,
+     "side_cm_end": 91.1,
+     "angle_deg_end": 33.0
+    },
+    "ccw": {
+     "side_cm_frame12": 86.7,
+     "side_cm_end": 91.3,
+     "angle_deg_end": 33.6
+    }
+   }
+  },
+  {
+   "id": "Jack-8",
+   "ko": "잭-8",
+   "en": "Jack-8",
+   "rank": 41,
+   "total_cm": 28.0,
+   "height_cm": [
+    4.5,
+    9.0,
+    10.5,
+    0.0,
+    4.0
+   ],
+   "height_rank": [
+    33,
+    9,
+    36,
+    43,
+    43
+   ],
+   "cw_cm": [
+    6,
+    6,
+    21,
+    0,
+    0
+   ],
+   "ccw_cm": [
+    3,
+    12,
+    0,
+    0,
+    8
+   ],
+   "cw_sum_cm": 33,
+   "ccw_sum_cm": 23,
+   "unique_sidestep": {
+    "cw": false,
+    "ccw": false
+   },
+   "bigger_hurtbox": true,
+   "motion": {
+    "cw": {
+     "side_cm_frame12": 80.2,
+     "side_cm_end": 84.4,
+     "angle_deg_end": 31.0
+    },
+    "ccw": {
+     "side_cm_frame12": 79.9,
+     "side_cm_end": 84.4,
+     "angle_deg_end": 31.6
+    }
+   }
+  },
+  {
+   "id": "Kuma",
+   "ko": "쿠마",
+   "en": "Kuma",
+   "rank": 42,
+   "total_cm": 27.5,
+   "height_cm": [
+    2.0,
+    3.5,
+    10.0,
+    6.0,
+    6.0
+   ],
+   "height_rank": [
+    39,
+    37,
+    37,
+    41,
+    41
+   ],
+   "cw_cm": [
+    0,
+    0,
+    10,
+    2,
+    2
+   ],
+   "ccw_cm": [
+    4,
+    7,
+    10,
+    10,
+    10
+   ],
+   "cw_sum_cm": 14,
+   "ccw_sum_cm": 41,
+   "unique_sidestep": {
+    "cw": false,
+    "ccw": false
+   },
+   "bigger_hurtbox": true,
+   "motion": {
+    "cw": {
+     "side_cm_frame12": 66.1,
+     "side_cm_end": 70.4,
+     "angle_deg_end": 23.6
+    },
+    "ccw": {
+     "side_cm_frame12": 65.9,
+     "side_cm_end": 70.5,
+     "angle_deg_end": 23.9
+    }
+   }
+  },
+  {
+   "id": "Panda",
+   "ko": "팬더",
+   "en": "Panda",
+   "rank": 42,
+   "total_cm": 27.5,
+   "height_cm": [
+    2.0,
+    3.5,
+    10.0,
+    6.0,
+    6.0
+   ],
+   "height_rank": [
+    39,
+    37,
+    37,
+    41,
+    41
+   ],
+   "cw_cm": [
+    0,
+    0,
+    10,
+    2,
+    2
+   ],
+   "ccw_cm": [
+    4,
+    7,
+    10,
+    10,
+    10
+   ],
+   "cw_sum_cm": 14,
+   "ccw_sum_cm": 41,
+   "unique_sidestep": {
+    "cw": false,
+    "ccw": false
+   },
+   "bigger_hurtbox": true,
+   "motion": {
+    "cw": {
+     "side_cm_frame12": 66.1,
+     "side_cm_end": 70.4,
+     "angle_deg_end": 23.6
+    },
+    "ccw": {
+     "side_cm_frame12": 65.9,
+     "side_cm_end": 70.5,
+     "angle_deg_end": 23.9
+    }
+   }
+  }
+ ]
+}

@@ -14,7 +14,7 @@
     --brand:'Nanum Brush Script','Black Han Sans',serif;
     --body:'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif;
     --mono:'JetBrains Mono','Cascadia Mono',Consolas,monospace;
-    --app-gutter:clamp(14px,2.8vw,48px);
+    --publication-width:1560px; --app-gutter:clamp(14px,2.8vw,48px);
     --scene-height:clamp(465px,52vh,510px);
     color-scheme:dark;
   }
@@ -899,7 +899,7 @@
   }
   .lobby .posts-card{grid-column:auto;grid-row:auto;height:clamp(360px,65vh,620px);border:1px solid var(--line);border-radius:10px;padding:16px}
   .reader{border-top:1px solid var(--line);min-width:0;padding-top:14px}
-  .reader-bar,#readerArticle,#readerStatus,.reader-fallback{max-width:760px;margin-inline:auto}
+  .reader-bar,#readerArticle,#readerStatus,.reader-fallback{max-width:var(--publication-width);margin-inline:auto}
   .reader-bar a,.reader-fallback{display:inline-block;padding:7px 0;color:var(--gold);text-decoration:none}
   .reader-fallback[hidden]{display:none}
   .reader-bar a:hover,.reader-fallback:hover{text-decoration:underline}
@@ -914,7 +914,7 @@
     .app-shell,.app-shell[data-expanded="true"]{display:block}
     .sidebar{position:sticky;top:0;z-index:12;height:auto;margin-bottom:12px}
     .sidebar-nav{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,1fr)}
-    .sidebar-rail,.app-shell[data-expanded="true"] .sidebar-rail{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+    .sidebar-rail,.app-shell[data-expanded="true"] .sidebar-rail{display:grid;grid-auto-flow:column;grid-template-columns:none;grid-auto-columns:minmax(0,1fr)}
     .sidebar-rail>a,.sidebar-toggle{min-height:44px}
     .app-shell[data-expanded="true"] .sidebar-toggle{grid-column:auto;flex-direction:column;justify-content:center;padding:5px 2px;font-size:10px}
     .sidebar-tree{grid-column:1/-1;grid-row:2;max-height:calc(65dvh - 56px)}

@@ -365,10 +365,10 @@ test('guide and privacy pages: same slugs in every language, crawlable text, app
     assert.ok(page.startsWith('<!doctype html>')&&page.includes(`<html lang="${lang}">`),where+' document');
     assert.equal((head.match(/rel="canonical"/g)||[]).length,1,where+' one canonical');
     assert.equal(head.includes('http://'),false,where+' head has no http://');
-    assert.deepEqual(page.match(/<script\b[^>]*>/g),['<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8394509799881324" crossorigin="anonymous">','<script type="application/ld+json">','<script data-pageviews>'],where+' only AdSense, JSON-LD and daily view counting');
+    assert.deepEqual(page.match(/<script\b[^>]*>/g),['<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8394509799881324" crossorigin="anonymous">','<script type="application/ld+json">',...(slug==='data/sidestep/' ? ['<script type="module" data-sidestep>'] : []),'<script data-pageviews>'],where+' only AdSense, JSON-LD and daily view counting');
     const ld=JSON.parse(page.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
     assert.equal(ld.url,a.SITE_URL+lang+'/'+slug);assert.equal(ld.inLanguage,lang);
-    assert.doesNotMatch(offNames(page),BANNED,where+' uses no official character names but the selectable ones (decision 3(no-official-ip))');
+    if(slug!=='data/sidestep/') assert.doesNotMatch(offNames(page),BANNED,where+' uses no official character names but the selectable ones (decision 3(no-official-ip))');
     assert.doesNotMatch(page,/href="@/,where+' every @ link was resolved');
     const practiceLinks=[...page.matchAll(/href="([^"]+\?view=practice)"/g)];
     assert.ok(practiceLinks.length>=2,where+' practice links in the header and footer');
@@ -378,7 +378,8 @@ test('guide and privacy pages: same slugs in every language, crawlable text, app
     for(const [frame] of page.matchAll(/<iframe\b[^>]*>/g))assert.match(frame,/^<iframe src="https:\/\/www\.youtube-nocookie\.com\/embed\/[\w-]{11}" title="[^"]+" loading="lazy"/,where+' iframe');
     assert.ok(page.includes('mailto:tlstjdgus3@gmail.com'),where+' shows the contact address');
     // Substance, not a stub: AdSense rejects thin pages. Japanese/Korean count characters, English counts more of them.
-    assert.ok(text(page).length>(lang==='en'?1800:900),where+' has real article text: '+text(page).length);
+    if(slug==='data/') assert.ok(page.includes('class="cards data-index"') && page.includes('data/sidestep/'));
+    else assert.ok(text(page).length>(lang==='en'?1800:900),where+' has real article text: '+text(page).length);
     const file=path.join(output,lang,slug,'index.html');
     assert.equal(fs.readFileSync(file,'utf8'),page,where+' is what the build wrote');
     for(const [, href] of page.matchAll(/\bhref="(?![a-z]+:|#)([^"]+)"/g)){

@@ -5,6 +5,9 @@ module.exports = {
   ui: {
     siteName: '미시마 도장',
     practice: '연습하기',
+    data: '데이터',
+    dataLead: '미시마 도장에서 직접 측정한 철권 데이터를 주제별로 살펴보세요.',
+    contents: '이 글의 목차',
     guides: '가이드',
     privacy: '개인정보처리방침',
     about: '소개·문의',
@@ -616,4 +619,5 @@ module.exports = {
   ],
 };
 
+module.exports.pages.push(...require('./data')('ko',module.exports.ui));
 require('./pageviews')(module.exports.pages);
