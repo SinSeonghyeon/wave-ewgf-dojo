@@ -248,3 +248,45 @@ test('replay dialog: ▶ only on rows that kept one, fetches /replay on click, m
   a.replayOpen(row, 'wave10'); be.answer('/replay?id=7', 'GET', {error:'replay'}, 404); await be.flush();
   assert.equal(a.get('replayMsg').textContent, a.T('replay.gone'));
 });
+
+test('Reina rush30 replay: the kick writes its hit bit and plays back to the same points (결정 13(rush30))', async ()=>{
+  const w=await worker(), a=boot({char:'reina'});
+  const result=liveRun(a,'rush30',(a,go)=>{
+    const list=[]; let t=go+50;
+    for(let k=0;k<9;k++){
+      const at=t;
+      list.push(ev(at,()=>{ // the kick at every dummy: a hit on a mid one in reach, a whiff otherwise; every third one a frame late
+        if(k%4!==3) a.world.dummyX=a.world.charX+60*a.store.side;
+        dash(a,at); a.onButton(3,at+60+(k%3===2?F:0));
+      }));
+      t+=900;
+    }
+    return list;
+  },{dummy:true});
+  const rec=result.rec;
+  assert.equal(result.replay.hits.length,rec.kills+rec.whiffs); assert.equal(rec.kills+rec.whiffs,9,'every kick is a recorded hit bit');
+  const clean=w.cleanReplay(plain(result.replay),'rush30');
+  const {b,end}=playBack(JSON.parse(clean),{step:1000/144,phase:2,dummy:true,saved:{char:'kazuya'}});
+  const got=b.trial.result.rec;
+  assert.equal(b.charId(),'reina');
+  assert.deepEqual([got.score,got.kills,got.whiffs,got.dashPts],[rec.score,rec.kills,rec.whiffs,rec.dashPts]);
+  assert.equal(end.score,rec.score);
+});
+
+test('Reina replay preserves the independent kick switch through the worker', async ()=>{
+  const w=await worker();
+  for(const enabled of [0,1]){
+    const a=boot({char:'reina',moves:{reina:{ewgf:0,ewgk:enabled}}});
+    const result=liveRun(a,'wave10',(a,go)=>{
+      const t=go+100;
+      return [ev(t,()=>a.onDir('f',t)), ev(t+20,()=>a.onDir('n',t+20)),
+        ev(t+40,()=>a.onButton(3,t+40)), ev(t+40,()=>a.onDir('df',t+40)),
+        ev(t+80,()=>a.onDir('n',t+80)), ev(t+800,()=>dash(a,t+800))];
+    });
+    const clean=w.cleanReplay(plain(result.replay),'wave10');
+    const {b,end}=playBack(JSON.parse(clean),{step:1000/144,saved:{char:'kazuya'}});
+    assert.equal(b.charId(),'reina'); assert.equal(b.moveOn('ewgk'),!!enabled);
+    for(const run of [a,b]) assert.equal(run.session.log.some(row=>row.res[0]==='move.ewgk'),!!enabled);
+    assert.equal(end.score,result.rec.score);
+  }
+});

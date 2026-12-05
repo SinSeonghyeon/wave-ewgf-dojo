@@ -32,7 +32,7 @@ test('modes and boards follow the character capabilities',()=>{
   assert.equal(k.modeAvail('jfsr'),false);
   assert.deepEqual(Object.keys(k.MODES).filter(h.modeAvail),['free','wave','jfsr','backdash','wave10','wave5','bd10']);
   assert.equal(k.boardMixed('wave10'),true);assert.equal(k.boardMixed('wave5'),true);assert.equal(k.boardMixed('bd10'),true);
-  assert.equal(k.boardMixed('ewgf20'),false);assert.equal(k.boardMixed('jfsr'),false);
+  assert.equal(k.boardMixed('ewgf20'),true);assert.equal(k.boardMixed('jfsr'),false);
   assert.ok(k.BOARDS.includes('jfsr'),'the jfsr challenge has a board');
 });
 test('switching character leaves a mode it cannot play and ends any trial',()=>{
@@ -109,7 +109,7 @@ test('a mixed board tags each row with its character; old rows read as kazuya',(
   assert.match(html,new RegExp('aa<small class="char-tag">'+a.T('char.hwoarang.name')));
   assert.match(html,new RegExp('bb<small class="char-tag">'+a.T('char.kazuya.name')));
   a.board.tab='ewgf20';a.boardSet('ewgf20',{season:'all',board:'ewgf20',total:1,rows:[{id:3,rank:1,nick:'cc',score:50,tie:0,detail:{hits:10,target:20,mean:0}}],me:null});
-  a.renderBoard();assert.doesNotMatch(a.get('boardList').innerHTML,/char-tag/,'a one-character board has no tags');
+  a.renderBoard();assert.match(a.get('boardList').innerHTML,/char-tag/,'Reina and Kazuya share the EWGF board');
 });
 test('초스카이 retry: a 6 after an abandoned 6N2 or 62 starts a fresh 6N3',()=>{
   let a=hw();a.onDir('f',1000);a.onDir('n',1000+F);a.onDir('d',1000+3*F);         // 6 N 2, given up
@@ -151,4 +151,98 @@ test('every reference sheet (CHARS[id].refs) is a file in sprites/ whose size ma
     assert.ok(sp.hgt>0&&sp.gap>0&&sp.n>0);
   }
   assert.ok(a.CHARS.bryan.refs.taunt&&a.CHARS.kazuya.refs.giwon,'the taunt and the 기원권 have their recordings');
+});
+
+test('Reina judges LK on the EWGF grid for both routes, independently of RP',()=>{
+  for(const route of ['standard','mist']) for(const offset of [-F,-1,0,F]){
+    const a=boot({char:'reina',moves:{reina:{ewgf:0}}});
+    a.onDir('f',1000); a.onDir('n',1000+F);
+    if(route==='standard') a.onDir('d',1000+2*F);
+    const df=1000+4*F;
+    if(offset<0) a.onButton(3,df+offset);
+    a.onDir('df',df);
+    if(offset>=0) a.onButton(3,df+offset);
+    const expected=offset===-F?'ewgk.miss':offset===F?'ewgk.normal':'move.ewgk';
+    assert.equal(a.get('rTitle').textContent,a.T(expected),route+' '+offset);
+    assert.equal(a.session.tries,0);
+  }
+  const a=boot({char:'reina',moves:{reina:{ewgk:0}}});
+  dash(a); a.onButton(3,1060); a.onButton(2,1060);
+  assert.equal(a.session.hits,1);
+  dash(a,2000); a.onButton(4,2060); assert.equal(a.store.life.hellsweep,1);
+  a.onDir('f',3000); a.onDir('n',3020); a.onDir('f',3040); a.onButton(2,3041); a.tick(3070);
+  assert.equal(a.store.life.tongbal,1);
+});
+
+test('rolled 623 respects move ownership and toggles with either RP event order',()=>{
+  for(const saved of [{char:'reina'}, {char:'kazuya',moves:{kazuya:{giwon:0}}}, {char:'kazuya'}]){
+    for(const buttonFirst of [true,false]){
+      const a=boot(saved);
+      a.onDir('f',1000); a.onDir('d',1050);
+      if(buttonFirst) a.onButton(2,1051);
+      a.onDir('df',1052);
+      if(!buttonFirst) a.onButton(2,1053);
+      a.tick(1300);
+      assert.equal(a.store.life.giwon,a.moveOn('giwon')?1:0);
+      assert.equal(a.session.tries,a.moveOn('giwon')?0:1);
+      assert.equal(a.session.dashes,0);
+    }
+  }
+});
+
+test('a spent crouch dash in rush keeps its chain but cannot power a second finisher',()=>{
+  for(const buttons of [[3,2],[2,3]]){
+    const a=boot({char:'reina'});
+    a.setMode('rush'); dash(a);
+    a.buttonIn(buttons[0],1060); a.buttonIn(buttons[1],1061);
+    const moves=a.session.log.map(row=>row.res[0]);
+    assert.equal(moves.includes('res.ewgf'),buttons[0]===2);
+    assert.equal(moves.includes('move.ewgk'),buttons[0]===3);
+    assert.equal(a.cd.chain,1);
+  }
+});
+
+test('a rolled 623 fails at once for a character without 기원권, and a spent rush dash is spent for Kazuya too',()=>{
+  let a=hw(); a.onDir('f',1000); a.onDir('d',1050); a.onDir('df',1052);
+  assert.equal(a.session.log[0].res[0],'log.rFail','no staged wait'); assert.equal(a.session.tries,0); assert.equal(a.store.life.giwon,0);
+  a=boot(); a.setMode('rush'); dash(a); a.buttonIn(4,1060); a.buttonIn(2,1061);
+  const moves=a.session.log.map(row=>row.res[0]);
+  assert.ok(moves.includes('res.hellsweep')); assert.equal(moves.includes('res.ewgf'),false); assert.equal(a.session.tries,0);
+});
+
+test('Reina: the kick breaks the mid rush dummy only (결정 13(rush30))',()=>{
+  for(const [type,offset,hit] of [['mid',0,true],['mid',F,true],['high',0,false],['low',0,false]]){
+    const a=boot({char:'reina'}); a.setMode('rush');
+    a.world.dummy.type=type; a.world.dummy.alive=true; a.world.dummy.hit=0; a.world.dummyX=a.world.charX+60*a.store.side;
+    assert.equal(a.tryHit(offset?'wgk':'ewgk'),hit,type+' '+offset);
+  }
+  assert.equal(a_hint(),true);
+  function a_hint(){ const a=boot({char:'reina'}); a.setMode('rush'); return a.get('hudHint').textContent===a.T('hint.rush.reina') && a.T('hint.rush.reina')!==a.T('hint.rush'); }
+});
+
+test('the shared kick animation preserves the move that hit the dummy',()=>{
+  for(const [offset,move] of [[0,'ewgk'],[F,'wgk']]){
+    const a=boot({char:'reina'});
+    a.world.dummyX=a.world.charX+60;
+    dash(a); a.onButton(3,1060+offset);
+    assert.equal(a.world.dummy.move,move);
+    assert.equal(a.world.dummy.electric,offset===0);
+  }
+});
+
+test('an LK that never meets a ↘ reads "no command", not a failed kick, and is no EWGF try',()=>{
+  for(const withDown of [false,true]){
+    const a=boot({char:'reina'});
+    a.onDir('f',1000); a.onDir('n',1020); if(withDown) a.onDir('d',1040);
+    a.onButton(3,1060); if(withDown) a.onDir('n',1100); a.tick(1500);
+    assert.equal(a.get('rTitle').textContent,a.T('res.no_cd')); assert.equal(a.session.tries,0);
+  }
+});
+
+test('a short 6N3 prefix reports the missing frame even when LK is on time',()=>{
+  const a=boot({char:'reina'});
+  a.onDir('f',1000); a.onDir('n',1001); a.onDir('df',1050); a.onButton(3,1050);
+  assert.equal(a.ui.result.cls,'miss');
+  assert.equal(a.ui.coach[0],'ewgk.prefix');
+  assert.equal(a.get('rOff').textContent,a.T('ewgk.timing',0));
 });

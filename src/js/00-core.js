@@ -6,7 +6,7 @@ const fmtMs = ms => (ms>=0?'+':'−') + Math.abs(Math.round(ms)) + 'ms';
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const WALK_F = 90, WALK_B = 70, TAP_MS = 250; // walk speed px/s (forward/back), f,N,f double-tap dash window. Visual only; judging never reads these.
 const FF_MS = 250;      // judging: f,f+2 (통발) accepts the 2 up to this long after the second f (state 1/2 with cd.dashT===cd.tF)
-const RUSH_PTS = {kill:10, wgf:5, dashMax:3}; // 더미 격파: correct hit 10, non-just WGF on the high dummy 5, each crouch dash min(chain,3)
+const RUSH_PTS = {kill:10, wgf:5, dashMax:3}; // 더미 격파: correct hit 10, a non-just WGF (high) or 무신각 (mid) 5, each crouch dash min(chain,3)
 // 백대시 모델 (2026-10-02 실측 반영, 결정 17(backdash)). 커뮤니티 실측(철권 8 시트 + 영상 원자료 교차 확인) 기반이고 근거·공식은 .agents/docs/BACKDASH.md.
 // 거리는 실게임 연습 모드의 "상대와의 거리"와 같은 단위(m). 숫자만 고치면 판정·거리·등급·문구·연출·테스트가 함께 따라온다.
 const BD = {

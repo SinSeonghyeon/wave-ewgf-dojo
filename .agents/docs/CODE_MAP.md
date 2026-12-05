@@ -23,7 +23,7 @@
 | `src/i18n/ko.js` · `en.js` · `ja.js` | `I18N_KO/EN/JA` 사전. 세 파일은 같은 키(테스트가 검사). 공지 문구 `notice.*`도 여기 |
 | `src/js/00-core.js` | `FRAME`, `$`, `clamp`, 판정·연출 공용 상수, 백대시 실측 모델 `BD`·`bdDist`·`bdPeriod`·`bdBestH`·`BD_NEXT_F`·`BD_MOVE_MS`, 프레임 원점 함수 `bdFrameNo`(몇 f째)·`bdF`(몇 f 동안), 가정값 `GIWON`·`GIWON_ZOOM`, 도발 제트어퍼 실측 모델 `TJ`·`TJ_LAST`(44)·`TJ_GO`(31)·`TJ_SIX`(29, 목표 캔슬 = 무릎 다음 프레임)·`TJ_TAUNT` |
 | `src/js/01-wardrobe-items.js` | 옷장 슬롯·아이템(그리기 훅), 업적 정의, `TRIAL_MODES` |
-| `src/js/02-chars.js` | 캐릭터 데이터 `CHARS`(능력 플래그 `caps`·기술 `moves`·`legacy`·저스트 레시피 `jf`), `charId`·`charOf`·`charCap`·`charHas` (결정 34) |
+| `src/js/02-chars.js` | 캐릭터 데이터 `CHARS`(능력 플래그 `caps`·기술 `moves`·`mishima`·저스트 레시피 `jf`·미시마 캐릭터의 고유 ↘ 동시 입력 기술 `alt`), `charId`·`charOf`·`charCap`·`charHas`·`altMove` (결정 34) |
 | `src/js/02-notices.js` | `NOTICES`(최신순 공지 데이터) |
 | `src/js/03-store.js` | `STORE`, `store` 로드·검증·저장, `PAGE_LANG`·`ASSET_ROOT`, 다시보기 창 표시 `REPLAY`(`?replay=1` iframe이면 `save()`가 아무것도 쓰지 않음) |
 | `src/js/04-i18n.js` | `LOCALE`, `I18N` 결합, `T()`·`msg()`·`displayFont()` |
@@ -69,7 +69,7 @@
 | `src/js/36-boot.js` | 부트 순서 |
 | `src/assets/lobby-ewgf.webp` | 앱에서 EWGF! 성공 표시와 초풍 연출을 캡처한 입장 카드 그림. 조립 시 인라인 |
 | `src/assets/room-atlas.webp` | 목재/회벽 재질 아틀라스(자체 생성) |
-| `src/assets/portrait-kazuya.webp` · `src/assets/portrait-hwoarang.webp` · `src/assets/portrait-bryan.webp` | 캐릭터 선택 초상(tekken.com 공식 fighter-select 이미지를 240×300 WebP로 자름, 2026-10-11 사용자 결정 — 결정 3 예외. 브라이언은 2026-10-15 같은 예외 적용, 2026-10-16 사용자 확인). `CHARS[id].portrait`에 data URI로 인라인 |
+| `src/assets/portrait-kazuya.webp` · `src/assets/portrait-hwoarang.webp` · `src/assets/portrait-bryan.webp` · `src/assets/portrait-reina.webp` | 캐릭터 선택 초상(tekken.com 공식 캐릭터 선택 이미지를 240×300 WebP로 자름 — 결정 3: 2026-12-05부터 선택 가능한 캐릭터의 기본 규칙). `CHARS[id].portrait`에 data URI로 인라인 |
 | `src/pages/ko.js` · `en.js` · `ja.js` | 가이드·소개·문의(`/<언어>/about/`)·개인정보처리방침 원고(CommonJS, 앱에 포함되지 않음). 세 파일은 같은 slug 순서와 `ui` 키. 본문 링크 `href="@<slug>"`는 같은 언어 페이지, `@`만 쓰면 연습 화면 |
 | `src/pages/pageviews-client.js` · `src/pages/pageviews.js` | 로비·연습·가이드 조회 전송 공용 함수, 정적 글의 집계 스크립트 생성 |
 | `src/pages/page.css` | 가이드·소개·개인정보 페이지 스타일. 색 토큰은 빌드가 `src/style.css`의 `:root`를 복사해 붙인다 |
@@ -95,11 +95,12 @@
 | 기능 | 코드 | 테스트 | 배경 문서 |
 |---|---|---|---|
 | 웨이브·초풍 판정 | `06-state` `11-crouch-dash` `13-button` `16-strikes` `19-tick` | `judging` | 결정 1·2 |
+| 최속무신각(발초풍) | `11-crouch-dash`(6N3의 LK 보류) · `13-button`(6N23의 LK) · `16-strikes`(warGodKick, 결과·로그) | `chars` | 결정 34 |
 | 무족초 | `11-crouch-dash`(`mistDir`/`mistButton`) `16-strikes` | `judging` | `MIST_EWGF.md` |
 | 통발·나락 | `13-button` `16-strikes` | `strikes-rush` | 결정 12 |
 | 기술 온오프 | `02-chars`(`CHARS[id].moves` = 그 캐릭터의 스위치 목록, `movesDefault`) `03-store`(`store.moves[캐릭터][기술]`, 옛 평평한 형식 → 카즈야) `13-button`(`moveOn`·`MOVE_FORCED`) `23-settings-ui`(`renderMoveSel`이 지금 캐릭터의 버튼·안내를 그림) `20-trials`(`renderMode` 표시) | `moves` | 결정 32 |
-| 캐릭터 선택 | `02-chars` `03-store`(`store.char`·`?c=`) `13-button`(`moveOn`·`legacy` 분기) `20-trials`(`MODES.needs`·`modeAvailFor`·`renderCharUI`·`renderCharTiles`·`setChar`) `23-settings-ui`(`#charOpen`→`#charDlg` 타일 창) `29-backend`(`detail.char`·행 태그) `10-wsc`·`12-backdash`(능력 가드) | `chars` | 결정 34 |
-| 초스카이 | `16-jfsr` `11-crouch-dash`(`mistBtn`·`mistArmJf`) `31-stage`(`fx.sky`) `33-fighter`(`sky` 포즈·`kick`) `35-dojo3d`(발끝 번개) | `chars` `smoke-jfsr` | 결정 33, `JFSR.md` |
+| 캐릭터 선택 | `02-chars` `03-store`(`store.char`·`?c=`) `13-button`(`moveOn`·`mishima` 분기) `20-trials`(`MODES.needs`·`modeAvailFor`·`renderCharUI`·`renderCharTiles`·`setChar`) `23-settings-ui`(`#charOpen`→`#charDlg` 타일 창) `29-backend`(`detail.char`·행 태그) `10-wsc`·`12-backdash`(능력 가드) | `chars` | 결정 34 |
+| 초스카이 | `16-jfsr` `11-crouch-dash`(`mistEnabled`·`mistArmJf`) `31-stage`(`fx.risingKick`) `33-fighter`(`sky` 포즈·`kick`) `35-dojo3d`(발끝 번개) | `chars` `smoke-jfsr` | 결정 33, `JFSR.md` |
 | 도발 제트어퍼·브라이언 | `00-core`(`TJ`·`TJ_SIX`) `16-tju`(판정) `17-tju-practice`(연습 모드) `07-input`(`tauntCode`·`bt` 키) `08-touch`(`t` 버튼) `03-store`(`bt` 기본값·옛 저장값) `11-crouch-dash`(`tjDir`, `wave` 없으면 `commandDir` 생략) `13-button`(`tjButton`) `19-tick`(`tjTick`·`tjChallengeTick`·`renderTjLive`) `17-coach`(`renderSeg` tj) `20-trials`(`renderCharUI`의 `no-wave`) `31-stage`(`fx.taunt`·`knee`·`tjMove`·`dummyGuard`) `33-fighter`(`TJ_POSE`·`tjTauntPose`, `taunt`·`tjCut`·`ju`·`bknee` 포즈, `knee` 관절) `35-dojo3d`(빛·불꽃·김) · 최속 제트어퍼 연습 `17-ju-practice`(`16-tju`의 `tjJu`·`tjFree`가 `juAttempt`·`juMiss`를 부름) `20-trials`(`MODES.ju`) `13-button`(`MOVE_FORCED.ju`) `31-stage`(`parkPx`) | `tju` `smoke-tju` | 결정 37, `TJU.md` |
 | 기원권·기원초 | `00-core`(`GIWON`) `14-giwon` `15-giwon-practice` `16-strikes`(모든 기원권에서 `refPlay('giwon')`) `31-stage` `02-chars`(`refs.giwon`) `35-dojo3d`(`drawRefSprite`) | `giwon` `giwon-practice` `chars`(시트 크기) `smoke-giwon` | `GIWONCHO.md` |
 | 웨캔기어 | `10-wsc` `20-trials`(`CHALLENGES`) | `wsc` `smoke-wsc` | `WSC_PRACTICE.md` |
@@ -139,7 +140,7 @@
 | 2½ | 1½에서 잠금(도발 33~77f)이었으면 소비 — 걷기·백대시 없음 | 잠금이면 끝 |
 | 3 | 보류된 기원권 RP(`giwonRP`)가 있으면: 같은 칸 `↘`는 기원권 `strike`, 아니면 보류한 실패를 기록 | 기원권이면 끝 |
 | 4 | 기원권 경직 중(`giwonStiff`)이면 시작 6(`f`) 말고는 버린다 | 끝 |
-| 5 | 무족초 같은 칸 보류(`mistDir`). 보류 버튼은 `mistBtn()`(카즈야 RP, 초스카이 캐릭터는 레시피 버튼), 시작 자리는 카즈야 `mistStart()`(새 시작 6만), 초스카이 캐릭터는 `commandDir` 뒤의 `mistArmJf`(모든 6) | 끝 |
+| 5 | 무족초 같은 칸 보류(`mistDir`). 보류 버튼은 `mistEnabled()`(카즈야 RP, 레이나 RP·LK, 초스카이 캐릭터는 레시피 버튼), 시작 자리는 카즈야 `mistStart()`(새 시작 6만), 초스카이 캐릭터는 `commandDir` 뒤의 `mistArmJf`(모든 6) | 끝 |
 | 6 | `commandDir`: 보류한 `f_before_d` 실패 → `wscDir` → 더블 탭(대시·백대시 연출, `bd` 머신은 `backdashMotion`) → `cd` 상태 머신 `switch`(`wave`가 없는 캐릭터는 `switch` 전에 끝) | — |
 
 기술 온오프(결정 32): 끈 기술은 아래 표에서 **그 줄만 건너뛴다**(`moveOn(k)`). 초풍은 `attempt()` 첫 줄에서 막으므로 초풍 계열 결과가 전부 사라지고, 기원권은 `giwonReady`·`giwonStage`·6→↘ 보류(`cd.gFault`), 무족초는 `mistDir`의 시작, 통발·나락은 `commandButton`의 해당 분기에서 막는다.
@@ -154,7 +155,8 @@
 | 3 | 도전 카운트다운 중 | 끝 |
 | 4 | 무족초 후보(`mistButton`). 초스카이 캐릭터는 `mistFinish` → `jfStaged` | 끝 |
 | 5 | 웨캔기어 뒤 입력이 열려 있으면(`wsc.active.back`) `wscButton` | 끝 |
-| 5½ | `legacy`가 아닌 캐릭터(결정 34): 도발 레시피(`tj`)가 있으면 `tjButton`(모든 버튼을 칸 리더로), 아니면 `jfButton` — 대시 중 4 = 일반 스카이, 상태 3이면 `cd.pending`(`jfPending`), ↘ 유지 + 4 = 3+4. 아래 6~10은 카즈야 전용 | 끝 |
+| 5½ | `mishima`가 아닌 캐릭터(결정 34): 도발 레시피(`tj`)가 있으면 `tjButton`(모든 버튼을 칸 리더로), 아니면 `jfButton` — 대시 중 4 = 일반 스카이, 상태 3이면 `cd.pending`(`jfPending`), ↘ 유지 + 4 = 3+4. 아래 6~10은 카즈야·레이나의 보유 기술에 적용 | 끝 |
+| 5¾ | 캐릭터의 `alt` 버튼(레이나 LK, `altMove`)이고 그 기술이 켜져 있으면: 크라우치 대시 중·같은 칸이면 `warGodKick`(같은 칸 = 최속, 늦으면 일반 무신각), 상태 3이면 `cd.pending`(`resolvePending` → `warGodKick`), 그 외 무시. 초풍 통계에 들어가지 않는다 | 끝 |
 | 6 | `4`: 크라우치 대시 중이면 나락, 상태 3이면 `cd.pending`, 그 외 무시 | 끝 |
 | 7 | `2` 외 버튼: 초풍 측정 모드면 잘못된 버튼 코치 | 끝 |
 | 8 | `2`: 대시 중·캔슬 창·같은 칸 대각 → 초풍 판정 `classify` | 끝 |
@@ -352,7 +354,7 @@ OG 카드   buildOgCard(): og.png용 소개 모델(style:'wood', hero:null, tagl
 ## 기원권·기원초 (2026-09-23, 결정 30)
 
 - `heldDir`/`prevDir`/`heldDirT`: `onDir`이 보는 방향 상태(= `curDir`의 판정 경로 사본). `recomputeDir`만 쓰는 `curDir`과 달리 상태 머신과 테스트가 함께 읽는다. `resetInput`이 셋 다 되돌린다.
-- 인식: `commandButton`의 `n===2`에서 크라우치 대시 분기(상태 4/7/5·같은 슬롯 lastDF)가 모두 빠진 뒤 `giwonReady(t)` = `heldDir==='df' && !mist && !cd.pending && !(wsc.active.back!=null)`이면 `strike('giwon', t)`. 6N23+RP가 초풍으로 남는 이유는 완성된 크라우치 대시가 같은 ↘를 쥔 채 상태 4에 있기 때문이다.
+- 인식: `commandButton`의 `n===2`에서 크라우치 대시 분기(상태 4/7/5·같은 슬롯의 미소비 tDF)가 모두 빠진 뒤 `giwonReady(t)` = `heldDir==='df' && !mist && !cd.pending && !(wsc.active.back!=null)`이면 `strike('giwon', t)`. 6N23+RP가 초풍으로 남는 이유는 완성된 크라우치 대시가 같은 ↘를 쥔 채 상태 4에 있기 때문이다.
 - RP 선행: `giwonStage`는 실패할 RP를 **한 슬롯만** 보류한다. 조건은 `heldDir`이 'f'/'d' + 직전이 중립 + 그 방향이 같은 슬롯에 들어온 경우, 또는 중립에서 누른 `no_cd` RP(`fromN`: RP, ↓, → 순서의 첫 키다 — 그래서 혼자 누른 RP의 실패는 한 칸 늦게 나온다)뿐이고 그 밖의 `early_stage` 등은 즉시 판정한다. `fromN`은 같은 슬롯의 첫 절반 방향(`half`)까지 기다리고, ↘ 없이 끝나면 RP 실패 뒤에 그 6의 접두(`startCD`·`mistNew`)를 다시 세운다. `onDir`이 같은 슬롯의 `df`를 받으면 기원권, 아니면 `giwonResolve`가 원래 실패를 원래 시각으로 재전달한다(`tick`도 슬롯이 지나면 같은 일을 한다).
 - 보류된 실패: 중립→↘ 굴림이 앞을 1프레임 스치므로 상태 1에서 `df`가 오면 `fault('f_before_d')` 대신 `cd.gFault=t`만 남긴다. `commandDir`의 다음 방향이나 `tick`의 `GIWON.FAULT_MS`가 원래 시각으로 실패를 띄우고, 그 사이 RP가 오면 기원권이 취소한다. `clearCommand/endCommand/resetCD`가 함께 지운다.
 - `strike('giwon')`는 끝에서 `giwonArm(t)`로 링크를 걸고 `mistRelease=false`로 비운다(2026-09-29: `true`로 두면 ↘→6 미끄러짐이 삼켜져 경직 중 잡은 시작 6이 사라졌다. 경직 중 6 외 방향은 `onDir`이 이미 버린다).

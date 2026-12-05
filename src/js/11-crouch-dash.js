@@ -1,46 +1,56 @@
 /* ---------- crouch dash state machine ---------- */
-// Standalone f,N,df+RP. Only the final slot is staged: real d/f holds are
+// Standalone f,N,df + attack. Only the final slot is staged: real d/f holds are
 // replayed into the original machine, with original timestamps and no duplicate history.
 let mist = null, mistRelease=false;
-const mistNew = t => ({f:t,n:null,df:null,rp:null,slot:null,released:false,queue:[]});
-// The button this staged 6N3 waits for (0 = none): RP for the legacy 무족초, the recipe button for a just-frame
-// character (결정 33(jfsr), 결정 34(char-select)). The rest of the staging is the same for both.
-const mistBtn = () => { const c = charOf(); return c.legacy ? (moveOn('mist') ? 2 : 0) : (c.jf && moveOn(c.jf.move) ? c.jf.btn : 0); };
-// Where the legacy 무족초 may start (checked in mistDir, before commandDir): only a fresh start 6 — a wave link is not 무족초.
+const mistNew = t => ({f:t,n:null,df:null,btn:null,buttonTime:null,slot:null,released:false,queue:[]});
+// Both the direction listener and the button listener consult the same enabled recipes. Which buttons a staged 6N3 waits
+// for is character data: jf.btn, or for a Mishima character RP (무족초) and alt.btn (02-chars.js).
+function mistEnabled(btn){
+  const c=charOf(), jf=c.jf;
+  if(jf) return (btn===undefined || btn===jf.btn) && moveOn(jf.move);
+  if(!c.mishima) return false;
+  const alt = btn===undefined ? c.alt && c.alt.move : altMove(btn);
+  return ((btn===undefined || btn===2) && moveOn('mist')) || (!!alt && moveOn(alt));
+}
+// Where the Mishima 무족초 may start (checked in mistDir, before commandDir): only a fresh start 6 — a wave link is not 무족초.
 const mistStart = () => cd.state===0 && cd.chain===0 && !wsc.active;
 // A just-frame character arms on every 6 (결정 33(jfsr)): a fresh start, a retry after an abandoned 6N2 / 62, the wave's cancel 6
 // (6N23 6 N 3) and restart 6 (6N23 6 N 6 N 3) — the game refuses the wave ones, the practice tool accepts them. It runs after
 // commandDir (onDir) because commandDir's own resetCD on a re-pressed 6 (states 1·3) would drop a slot armed before it.
-function mistArmJf(dir,t){ if(dir==='f' && !mist && !charOf().legacy && mistBtn()) mist=mistNew(t); }
+function mistArmJf(dir,t){ if(dir==='f' && !mist && !charOf().mishima && mistEnabled()) mist=mistNew(t); }
 function mistReplay(){
   const m=mist; mist=null;
   if(!m) return;
   for(const e of m.queue){ if(e.dir) commandDir(e.dir,e.t,true); else commandButton(e.btn,e.t); }
   // 결정 33(jfsr): for a just-frame character a staged 6 that never became a 3 starts the next 6N3 (6 N 6 N 3+4).
-  // The legacy 무족초 keeps its rule: a 6 after a neutral is a dash start (통발), never a new 무족 start.
+  // The Mishima 무족초 keeps its rule: a 6 after a neutral is a dash start (통발), never a new 무족 start.
   const last=m.queue[m.queue.length-1];
-  if(!charOf().legacy && !mist && m.df==null && m.rp==null && last && last.dir==='f' && mistBtn()) mist=mistNew(last.t);
+  if(!charOf().mishima && !mist && m.df==null && m.buttonTime==null && last && last.dir==='f' && mistEnabled()) mist=mistNew(last.t);
 }
 function mistTick(t){
   const m=mist; if(!m) return;
   if(m.slot!=null && frameSlot(t)>m.slot){
-    if(m.df==null || charOf().legacy){ mistReplay(); return; }
+    if(m.df==null || charOf().mishima){ mistReplay(); return; }
     // 결정 33(jfsr): for the 초스카이 judge a d that shared the d/f frame never existed, so the slot stays a plain 6N3 still
     // waiting for its 4 — a late 4 is 3RK, not a crouch-dash Sky Rocket. The wave machine still gets the 6N23 exactly as the
-    // legacy replay gives it (결정 1(wave-input): with a neutral it is a crouch dash), so a mixed board (결정 34(char-select))
+    // Mishima replay gives it (결정 1(wave-input): with a neutral it is a crouch dash), so a mixed board (결정 34(char-select))
     // counts the same dashes for every character. N → 6 → ↘ in one frame is no crouch dash and only closes the prefix.
     const q=m.queue; m.slot=null; m.queue=[];
     if(q[0] && q[0].dir==='d'){ mist=null; for(const e of q) commandDir(e.dir,e.t,true); mist=m; }
     else { cd.state=0; wsc.prefix=0; resetTaps(); }
   }
   const expired=t-(m.df??m.n??m.f)>(m.df!=null?450:250);
-  if(expired || (m.rp!=null && t-m.rp>120)){
+  if(expired || (m.buttonTime!=null && t-m.buttonTime>120)){
     // Resolve owned events before the original machine's timeout clears its prefix.
     // Replay directions with their buttons in order; an RP alone fails exactly once.
     // Keep the original button time instead of the render time in that failure.
-    if(m.slot!=null || m.rp==null) mistReplay();
-    else if(!charOf().legacy) mist=null; // 6N+4 with no 3 is another move, not a Sky Rocket attempt
-    else {mist=null;attempt('no_df',null,m.rp);}
+    if(m.slot!=null || m.buttonTime==null) mistReplay();
+    else if(!charOf().mishima) mist=null; // 6N+4 with no 3 is another move, not a Sky Rocket attempt
+    else {
+      mist=null;
+      if(altMove(m.btn)) warGodKick(null,m.buttonTime);
+      else attempt('no_df',null,m.buttonTime);
+    }
   }
 }
 function mistFinish(t){
@@ -48,7 +58,8 @@ function mistFinish(t){
   cd.state=0; wsc.prefix=0; resetTaps(); // commit only after RP; never count a wave
   const input={inputRoute:'mist',fFrames:frameSlot(m.n)-frameSlot(m.f),nFrames:frameSlot(m.df)-frameSlot(m.n),startT:m.f,neutralT:m.n}; // startT/neutralT: 기원초 링크가 읽는 시작 6·중립 시각
   const off=t-m.df;
-  if(!charOf().legacy) jfStaged(off,t,input);
+  if(!charOf().mishima) jfStaged(off,t,input);
+  else if(altMove(m.btn)) warGodKick(m.df,t,input.fFrames<1 || input.nFrames<1);
   else if(input.fFrames<1||input.nFrames<1) attempt('early_stage',off,t,input);
   else classify(off,t,input);
   mistRelease=!m.released; // neutral may already have arrived before this RP
@@ -61,12 +72,12 @@ function mistDir(dir,t){
   }
   const m=mist;
   if(!m){
-    if(dir==='f' && charOf().legacy && mistStart() && mistBtn()) mist=mistNew(t); // a just-frame character arms in mistArmJf
+    if(dir==='f' && charOf().mishima && mistStart() && mistEnabled()) mist=mistNew(t); // a just-frame character arms in mistArmJf
     return false;
   }
   if(m.n==null){
-    // Legacy keeps a real f,N,f dash for 통발; a just-frame character has no 통발, so any 6 → N goes on
-    if(dir==='n' && (charOf().legacy ? cd.state===1 && cd.dashT!==cd.tF : true)) m.n=t;
+    // A Mishima character keeps a real f,N,f dash for 통발; a just-frame character has no 통발, so any 6 → N goes on
+    if(dir==='n' && (charOf().mishima ? cd.state===1 && cd.dashT!==cd.tF : true)) m.n=t;
     else mist=null;
     return false;
   }
@@ -81,7 +92,7 @@ function mistDir(dir,t){
     // With no same-slot RP, replay that wave when the slot closes.
     if(m.slot!=null) m.queue.push({dir,t});
     else {cd.state=0;wsc.prefix=0;resetTaps();}
-    if(m.rp!=null) mistFinish(m.rp);
+    if(m.buttonTime!=null) mistFinish(m.buttonTime);
     return true;
   }
   if(dir==='d'||dir==='f'){
@@ -97,12 +108,12 @@ function mistDir(dir,t){
 }
 function mistButton(n,t){
   const m=mist; if(!m) return false;
-  if(n!==mistBtn() || m.n==null){ mistReplay(); return false; }
-  if(m.df!=null){ mistFinish(t); return true; }
+  if(!mistEnabled(n) || m.n==null){ mistReplay(); return false; }
+  if(m.df!=null){ m.btn=n; mistFinish(t); return true; }
   // A real dash + RP remains a tongbal; only an RP in the same slot as
   // the provisional forward waits until that slot can no longer become df.
-  if(m.rp!=null){ mistReplay(); return false; }
-  m.rp=t; m.queue.push({btn:n,t}); return true;
+  if(m.buttonTime!=null){ mistReplay(); return false; }
+  m.btn=n; m.buttonTime=t; m.queue.push({btn:n,t}); return true;
 }
 function resetCD(){ cd.state=0; mist=null; cd.gFault=null; }
 function clearCommand(){
@@ -182,8 +193,13 @@ function commandDir(dir,t,backdashDone=false){
     case 3:
       if(rolled){ // 6→3 (commandDir 머리의 rolled 참고)
         const p = cd.pending; cd.pending = null; resetCD();
-        if(p && p.btn===2) strike('giwon', p.t);   // 같은 칸에 먼저 온 RP: ↘+RP = 기원권 (4는 d+4라 조용히 버린다)
-        else cd.gFault = t;                         // 6→3 실패는 기원권 굴림처럼 보류한다
+        if(moveOn('giwon')){
+          if(p && p.btn===2) strike('giwon',p.t);
+          else cd.gFault=t;
+        } else {
+          fault('f_before_d',t);
+          if(p && p.btn===2) attempt('no_cd',null,p.t);
+        }
       }
       else if(dir==='df'){ if(charCap('wave')) completeCD(t); else { if(cd.pending) resolvePending(null, t); resetCD(); } } // 결정 34(char-select): no crouch dash, no wave for a character without one
       else { if(cd.pending){ resolvePending(null, t); } resetCD(); if(dir==='f') startCD(t); }

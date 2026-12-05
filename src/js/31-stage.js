@@ -6,7 +6,7 @@ addEventListener('resize', () => { resize(); applyTouchLayout(); }); resize(); a
 if(typeof ResizeObserver==='function') new ResizeObserver(()=>{resize();applyTouchLayout();}).observe($('stageBox'));
 
 const world = { charX:120, camX:0, dummyX:460, dummy:{y:0,vx:0,vy:0,rot:0,hit:0,alive:true,respawn:0,type:null,move:null,crumpleUntil:0} }; // dummy.type: null = plain bag (any hit knocks it) · 'high'|'mid'|'low' = rush30 target that only the matching move destroys
-const HIT_TYPE = {ewgf:'high', wgf:'high', tongbal:'mid', hellsweep:'low'}; // which dummy each move destroys in rush30
+const HIT_TYPE = {ewgf:'high', wgf:'high', tongbal:'mid', hellsweep:'low', ewgk:'mid', wgk:'mid'}; // which dummy each move destroys in rush30 — 무신각 = 중단 (결정 13(rush30), 2026-12-06)
 const DUMMY_TYPES = ['high','mid','low'];
 const DUMMY_STOP = 36; // px the fighter keeps in front of a live dummy (walking, and every move in rush30)
 const anim = { kind:'idle', t0:0, from:0, to:0, moveT0:0, moveFrom:0, moveTo:0 };
@@ -58,13 +58,14 @@ const fx = {
   tongbal(){ playSfx('tongbal'); startAnim('tongbal'); moveChar(48, 110); puff(3, 1); pop(T('pop.tongbal'), cssVar('--gold','#F5C542'), 40); if(!world.dummy.type) tryHit('tongbal'); }, // fast forward snap
   hellsweep(){ playSfx('hellsweep'); startAnim('hellsweep'); moveChar(22, 110); puff(4, 1); setTimeout(()=>puff(5, 1), 80); pop(T('pop.hellsweep'), cssVar('--red','#E5484D'), 40, {y:-70}); if(!world.dummy.type) tryHit('hellsweep'); }, // fast low sweep: quick forward slide and a second dust burst as the leg comes around
   giwon(){ playSfx('giwon'); startAnim('giwon'); moveChar(8, 110); puff(2, 1); pop(T('pop.giwon'), cssVar('--warn','#F5A524'), 38, {y:-100}); if(!world.dummy.type) tryHit('giwon'); }, // d/f+2: a short hook from a standing guard; almost no travel
-  // 초스카이 (결정 33(jfsr)): a rising kick; electric = the just frame (blue sparks on the foot, the EWGF sound), else the normal Sky Rocket
-  sky(electric, n=1){
+  // Sky Rocket and War God Kick share the pose; contact and feedback use the actual move.
+  risingKick(move, label, n=1){
+    const electric = isElectricHit(move);
     const L = streakStyle(n), color = electric ? cssVar(L.color[0], L.color[1]) : cssVar('--warn','#F5A524');
     playSfx(electric ? 'ewgf' : 'tongbal'); startAnim('sky'); anim.electric = electric; moveChar(26, 120); puff(3, 1);
     if(electric && store.fx && !reduced){ flash=1; flashGold=false; shake=L.shake; }
-    pop(electric ? (n>1 ? T('pop.jfStreak', n) : T('pop.jfsr')) : T('pop.sky'), color, electric ? L.size : 36, electric ? {lvl:clamp(n,1,6), glow:L.glow, rings:reduced?0:L.rings, core:L.core} : undefined);
-    if(!world.dummy.type) tryHit(electric ? 'jfsr' : 'sky');
+    pop(label, color, electric ? L.size : 36, electric ? {lvl:clamp(n,1,6), glow:L.glow, rings:reduced?0:L.rings, core:L.core} : undefined);
+    if(!world.dummy.type) tryHit(move);
   },
   // 도발 제트어퍼 (결정 37(tju)): the taunt pose is drawn frame by frame from the press (poseAt 'taunt', TJ_POSE); sound and contact follow the judged frames
   taunt(t0){ startAnim('taunt'); anim.t0 = t0; anim.kneeFrom = 0; refPlay('taunt', t0); },
@@ -121,19 +122,20 @@ const fx = {
 };
 function pop(text,color,size,opts){ pops.push({text,color,size,t0:performance.now(),x:world.charX+30*store.side, ...(opts||{})}); } // opts: lvl, glow, rings, core, life, x (world px), y (px above the floor, default −118)
 // Presentation contact points in milliseconds, tuned to each pose (not game frame data).
-const HIT_CONTACT_MS = {ewgf:180,wgf:180,tongbal:180,hellsweep:160,wsc:200,jfsr:190,sky:190,giwon:Math.round(GIWON.ACTIVE_F*FRAME),
+const HIT_CONTACT_MS = {ewgf:180,wgf:180,tongbal:180,hellsweep:160,wsc:200,jfsr:190,sky:190,ewgk:190,wgk:190,giwon:Math.round(GIWON.ACTIVE_F*FRAME),
   knee:0, ju:Math.round((TJ.JU_F-1)*FRAME), tjs:180}; // giwon만 연출 튜닝값이 아니라 GIWON.ACTIVE_F(가정값)에서 파생된다. knee: fx.knee is called once 28f is read · ju: 14f from the 4+RP (TJ.JU_F)
 let tjFlameUntil = 0, tjSteamUntil = 0; // 도발 연출 (결정 37(tju)): flames on the head after a cancelled knee, steam after an uncancelled taunt
 const TJ_FLAME_MS = 30*FRAME, TJ_STEAM_MS = 700; // how long each lasts
 const parkPx = () => mode==='giwon' ? GP_DUMMY_PX : mode==='tju' || mode==='ju' ? TJ_DUMMY_PX : 0; // ju: the Jet Upper reaches the bag from the knee's distance too
 function dummyGuard(at){ world.dummy.guardAt = at; } // the bag blocks: a ring and GUARD at that time, no knockback (updateDummy)
 const crumpling = (d, now) => d.crumpleUntil>0 && !d.launchAt && now<d.crumpleUntil; // 배잡기 경직: still standing, so a follow-up lands on a grounded opponent
-function tryHit(move, until, force){ // move: 'ewgf'|'wgf'|'tongbal'|'hellsweep'|'wsc'|'giwon'|'knee'|'ju'|'tjs'. Returns true when the dummy is knocked. Plain dummy: any move within reach; typed dummy: only HIT_TYPE[move]. until: knee only — when the reel ends
+const isElectricHit = move => ['ewgf','jfsr','ewgk'].includes(move);
+function tryHit(move, until, force){ // move: any HIT_CONTACT_MS key ('ewgf'|'wgf'|'tongbal'|'hellsweep'|'wsc'|'jfsr'|'sky'|'ewgk'|'wgk'|'giwon'|'knee'|'ju'|'tjs'). Returns true when the dummy is knocked. Plain dummy: any move within reach; typed dummy: only HIT_TYPE[move]. until: knee only — when the reel ends
   const d = world.dummy, now = performance.now(); const dist = (world.dummyX - world.charX)*store.side;
   if(force){ if(!d.alive){ d.alive = true; d.y = 0; d.rot = 0; } if(dist<10 || dist>130) world.dummyX = world.charX + 60*store.side; } // 결정 39(replay): the recorded hit
   else if(!d.alive || (d.hit && !crumpling(d, now)) || dist<10 || dist>130) return false;
   if(!force && d.type && HIT_TYPE[move]!==d.type) return false; // giwon is in no HIT_TYPE, so rush30 targets always read it as a whiff
-  const electric = move==='ewgf' || move==='jfsr';
+  const electric = isElectricHit(move);
   // 같은 더미를 기원권으로 두 번 치면 연결에 실패한 것이다(사용자 확인 2026-09-27): 배잡기를 풀고
   // 늦은 초풍과 같은 약한 반응으로 살살 날려 보낸다. 새 기원권 자체는 그대로 나가고 링크도 다시 걸린다.
   const again = move==='giwon' && d.move==='giwon' && crumpling(d, now);
