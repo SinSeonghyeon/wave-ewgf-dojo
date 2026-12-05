@@ -524,7 +524,7 @@ module.exports = {
 
 <h2>How the site is run</h2>
 <p>Everything is free. The domain, the server and new features are paid for by donations (Ko-fi and KakaoPay), and ads may be shown to help with running costs. There are no paid features and no records you have to pay for.</p>
-<p>Practice records, settings and achievements stay in your browser. The server keeps only what the leaderboards, the Shoutbox and the visitor count need. What is stored where is explained in the <a href="@privacy/">privacy policy</a>.</p>
+<p>Login is optional. Guest progress stays in the browser. Signed-in counters, attendance, achievements, unclaimed rewards and outfits are stored in Cloudflare D1 for restoration on other devices. Bindings and recent challenges stay on each device. <a href="@privacy/">Privacy policy</a></p>
 <p>The operator may hide or delete manipulated records and inappropriate posts. Updates are listed by date under <strong>Announcements</strong> on the practice screen.</p>
 
 <h2>Trademarks and assets</h2>
@@ -547,10 +547,10 @@ module.exports = {
     },
     {
       slug: 'privacy/',
-      updated: '2026-11-29',
+      updated: '2026-12-05',
       title: 'Privacy Policy',
       description: 'What Mishima Dojo stores, how it uses browser storage, advertising (Google AdSense) cookies, and how to delete your data.',
-      lead: 'Mishima Dojo (mishimaryu.com, “the site”) has no accounts and handles only the minimum information the service needs.',
+      lead: 'Login is optional. Guest progress stays in the browser. Signed-in counters, attendance, achievements, unclaimed rewards and outfits are stored in Cloudflare D1 for restoration on other devices. Bindings and recent challenges stay on each device.',
       body: `
 <h2>1. Operator</h2>
 <p>The site is run by an individual operator, master_shin. Questions about personal data and deletion requests go to <a href="mailto:tlstjdgus3@gmail.com">tlstjdgus3@gmail.com</a>.</p>
@@ -564,12 +564,14 @@ module.exports = {
 <li>Your nickname and a random token that proves you own it</li>
 <li><strong>Page views</strong>: the site stores daily totals to display popular pages over the last seven days. The browser keeps the last counted date per page to prevent repeat counts on the same day. The totals do not contain nicknames or browser identifiers. Referrals are grouped by the previous dojo page or by categories such as search, YouTube and communities. Full external URLs and search terms are not stored.</li>
 </ul>
-<p>“Reset records &amp; achievements” in settings resets practice records, statistics, achievements and outfits; it keeps settings, your nickname and token. Clearing the site\'s data in your browser removes locally stored information but does not delete server records. It also removes your ownership token, so you will lose access to actions that require proof of ownership, such as deleting your leaderboard records.</p>
+<p>The server stores a per-account salt and password verifier, and hashes 30-day session tokens. There is no email recovery. The browser keeps unconfirmed changes in IndexedDB and uses local storage temporarily if restoration is delayed. It retries those changes under the same account. Logout revokes the session. A signed-in reset clears account progress across devices and recent challenges on this device. Guest reset affects this browser. The registered nickname, public posts and rankings are retained.</p>
+<p>Clearing site data removes local records and unconfirmed changes. You can sign back in with a linked nickname and password. An unlinked nickname cannot be transferred if its ownership token is lost.</p>
 
 <h2>3. Data stored on the server</h2>
 <p>For the leaderboard, message board and visitor count, the following is stored on Cloudflare (Workers and D1). No names, email addresses or phone numbers are collected.</p>
 <div class="table"><table>
 <tr><th>Feature</th><th>Stored</th><th>When</th></tr>
+<tr><td>Optional account</td><td>Password verifier, salt and cost, session hash and expiry, counters, attendance dates, rewards, outfit, reset generation, random device ID and last saved sequence</td><td>When linking, logging in or saving progress</td></tr>
 <tr><td>Nickname</td><td>Nickname, ownership token, time registered</td><td>When you choose a nickname</td></tr>
 <tr><td>Leaderboard</td><td>Nickname, mode, score and details, display language, time</td><td>When you finish a timed mode</td></tr>
 <tr><td>Message board</td><td>Nickname, post and reply text, time, likes and dislikes</td><td>When you post or vote</td></tr>

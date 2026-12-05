@@ -1,6 +1,6 @@
 # Cloudflare Worker for the weekly leaderboard, visit counter and message board. Deploy from this folder: npx wrangler deploy
 name = "mishima-dojo-board"
-main = "index.js"
+main = "entry.js"
 compatibility_date = "2025-09-01"
 
 # Browser origins allowed to call the API (comma-separated, no trailing slash). Add a custom domain here when one is connected.

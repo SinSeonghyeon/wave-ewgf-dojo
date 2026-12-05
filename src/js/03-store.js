@@ -1,5 +1,15 @@
 /* ---------- persistent settings ---------- */
-const STORE = 'wave-ewgf-dojo-v1';
+const GUEST_STORE = 'wave-ewgf-dojo-v1';
+const ACCOUNT_SESSION = GUEST_STORE+'-session';
+let account = null, accountCapture = null;
+try{ const a=JSON.parse(localStorage.getItem(ACCOUNT_SESSION)); if(configuredBoardURL() && typeof a?.nick==='string' && /^s1_[0-9a-f]{64}$/.test(a.token)) account=a; }catch(e){}
+let guestKey=GUEST_STORE;
+try{if(localStorage.getItem(GUEST_STORE+'-linked')==='1')guestKey=GUEST_STORE+'-guest';}catch(e){}
+const STORE = account ? GUEST_STORE+'-account-'+account.nick.normalize('NFKC').toLowerCase() : guestKey;
+const accountRevisionKey = nick => GUEST_STORE+'-revision-'+nick.normalize('NFKC').toLowerCase();
+const recordResetKey = GUEST_STORE+'-record-reset-'+(account ? account.nick.normalize('NFKC').toLowerCase() : '');
+let unstagedLegacyRecords = null;
+const recordPrefix = GUEST_STORE+'-history-'+JSON.stringify(account?.nick.normalize('NFKC').toLowerCase())+'/';
 const LANGS = ['ko','en','ja'];
 // Localized HTML is generated from this file; an explicit page language wins over browser/saved preferences.
 const PAGE_LANG = document.documentElement?.dataset?.pageLang || '';
@@ -42,6 +52,7 @@ try{
   const s = JSON.parse(localStorage.getItem(STORE)||'null');
   if(s && typeof s==='object'){
     hadStore = true;
+    if(account && Number.isSafeInteger(s.accountGeneration) && s.accountGeneration>0) store.accountGeneration=s.accountGeneration;
     if(LANGS.includes(s.lang)) store.lang=s.lang;
     if(s.v>=4 && WINDOWS.includes(s.window)) store.window=s.window;
     if([1,-1].includes(s.side)) store.side=s.side;
@@ -111,6 +122,11 @@ try{
         Math.abs(r.date)<=8640000000000000 && typeof r.label==='string' && typeof r.sub==='string'
       ).slice(-30);
     }
+    if(account && !REPLAY && s.records){
+      try{
+        if(!localStorage.getItem(recordPrefix+'legacy')) localStorage.setItem(recordPrefix+'legacy',JSON.stringify(store.records));
+      }catch{ unstagedLegacyRecords=JSON.parse(JSON.stringify(store.records)); }
+    }
     if(s.life && typeof s.life==='object'){ // lifetime counters (wardrobe achievements): non-negative integers, else 0
       for(const k of LIFE_KEYS) if(Number.isInteger(s.life[k]) && s.life[k]>=0) store.life[k]=s.life[k];
       if(typeof s.life.giftDay==='string' && /^\d{4}-\d\d-\d\d$/.test(s.life.giftDay)) store.life.giftDay=s.life.giftDay;
@@ -125,9 +141,22 @@ try{
     if(s.fit && typeof s.fit==='object') for(const sl of SLOTS){ const id = s.fit[sl]; if(typeof id==='string' && ITEMS[sl][id] && owned(id)) store.fit[sl]=id; } // an unowned item falls back to base
   }
 }catch(e){}
-const save = () => { if(REPLAY) return; try{ localStorage.setItem(STORE, JSON.stringify(store)); }catch(e){} }; // the replay window borrows the viewer's settings and never writes them back
+if(account){store.nick=account.nick;store.nickToken=account.token;}
+let cacheQueued=false;
+function saveCache(){
+  try{
+    if(account && (unstagedLegacyRecords || (store.accountGeneration||1)<Number(localStorage.getItem(recordResetKey)))) return;
+    localStorage.setItem(STORE,JSON.stringify(account ? {...store,records:undefined,nickToken:''} : store));
+  }catch(e){}
+}
+const save = () => {
+  if(REPLAY)return;
+  if(!account){saveCache();return;}
+  if(accountCapture)accountCapture();
+  if(!cacheQueued){cacheQueued=true; Promise.resolve().then(()=>{cacheQueued=false;saveCache();});}
+}; // the replay window borrows the viewer's settings and never writes them back
 let saveTimer = null; // saveSoon: lifetime counters change on every dash/attempt; the synchronous localStorage write waits 1.5s so it never sits in the input path
-const saveSoon = () => { if(saveTimer) return; saveTimer = setTimeout(() => { saveTimer = null; save(); }, 1500); };
+const saveSoon = () => { if(saveTimer) return; if(accountCapture) scheduleAccount(false); saveTimer = setTimeout(() => { saveTimer = null; save(); }, 1500); };
 if(LANGS.includes(PAGE_LANG)){ store.lang=PAGE_LANG; save(); }
 if(typeof location!=='undefined'){ // ?c=<character> wins over the saved character and stays in the address (결정 34(char-select))
   const c = new URLSearchParams(location.search).get('c');

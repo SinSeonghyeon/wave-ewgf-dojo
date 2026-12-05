@@ -226,7 +226,7 @@ function completeCD(t){
   if(mode!=='wsc'){
     session.dashes++;
     session.bestChain = Math.max(session.bestChain, cd.chain);
-    store.life.dashes++; store.life.maxChain = Math.max(store.life.maxChain, cd.chain); saveSoon(); checkAch();
+    store.life.dashes++; store.life.maxChain = Math.max(store.life.maxChain, cd.chain); trackAccountSeries('maxChain', cd.chain); saveSoon(); checkAch();
     if(cyc.cycle){ const dps = 1000/cyc.cycle; session.cycles.push({t, cycle:cyc.cycle, dps}); if(session.cycles.length>200) session.cycles.shift(); }
     if(cd.chain>=3){ const last3 = cd.chainCycles.slice(-3); const span = last3[2].t - last3[0].t; const dps = 2000/span; if(dps>session.bestDps) session.bestDps = dps; }
   }

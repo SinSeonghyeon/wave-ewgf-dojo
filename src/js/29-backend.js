@@ -44,35 +44,43 @@ const hasNick = () => !!(store.nick && store.nickToken);
 const closeDlg = id => { const d = $(id); if(d.open && typeof d.close==='function') d.close(); };
 // Nickname gate: claimed once via POST /nick, unique server-side; the token comes back and every submit/post carries it.
 function renderNick(){
+  renderAccount();
   const has = hasNick();
-  $('nickInput').placeholder = T('board.nickPh'); $('nickMsg').textContent = msg(live.nickMsg); $('nickSubmit').disabled = live.nickBusy;
+  $('nickInput').placeholder = T('board.nickPh'); $('nickMsg').textContent = msg(live.nickMsg); $('nickSubmit').disabled = live.nickBusy || accountSync.busy;
   $('nickClose').hidden = !has;
   $('nickLater').hidden = has;
   const b = $('nickBtn'); b.hidden = !BOARD_URL; b.textContent = has ? T('nick.change', store.nick) : T('nick.set');
   $('postNickLabel').textContent = has ? store.nick : '';
 }
-function openNick(msgKey){
+function openNick(msgKey, linkOffer=false){
   if(!BOARD_URL) return;
   donateNudgeDefer();
   if(trial.running || trial.cdTimer) endTrial(true); // a modal pauses input but not the clock: cancel rather than let the trial end blind
   if(CHALLENGES[mode]) resetInput(); // cancels a running local challenge like any other modal
+  $('accountPass').value=$('currentPass').value=$('newPass').value='';
+  $('nickInput').readOnly=linkOffer;
   live.nickMsg = msgKey ? [msgKey] : ''; $('nickInput').value = store.nick || ''; renderNick();
   const d = $('nickDlg'); if(!d.open && typeof d.showModal==='function') d.showModal(); jackpotPause();
+  if(linkOffer) $('accountPass').focus?.();
 }
-async function claimNick(n){
+async function claimNick(n,autoClaim=false){
+  if(account)return;
   if(live.nickBusy) return;
   live.nickBusy = true; live.nickMsg = ['nick.checking']; renderNick();
   try{
     const res = await boardFetch('/nick', {method:'POST', body:JSON.stringify({nick:n})});
     if(!store.nick || nickKey(res.nick)!==nickKey(store.nick)) store.votes = {}; // votes belong to the nickname: a new identity starts with none
-    store.nick = res.nick; store.nickToken = res.token; save(); live.nickMsg = ''; live.nickLost = false; closeDlg('nickDlg');
+    store.nick = res.nick; store.nickToken = res.token; save(); live.nickMsg = ''; live.nickLost = false;
+    if(autoClaim && $('nickDlg').open){openNick(undefined,true); rememberLinkOffer();}
+    else if(!autoClaim){rememberLinkOffer(); closeDlg('nickDlg');}
     boardLoad(); renderPosts(); boardSubmit(); // a trial result that ended without a (valid) token is submitted now
   }catch(err){
     live.nickMsg = [err.message==='taken' ? 'nick.taken' : err.message==='rate' ? 'nick.tooFast' : err.message==='nick' ? 'board.nickBad' : 'nick.fail'];
   }
   live.nickBusy = false; renderNick();
 }
-function lostNick(){ // server no longer recognises our token
+function lostNick(){
+  if(account){ accountExpired(); return; } // server no longer recognises our token
   store.nick = ''; store.nickToken = ''; store.votes = {}; save(); renderNick(); renderPosts();
   ++board.seq; // pending reads belong to the expired identity; release their UI immediately
   if(board.msg && board.msg[0]==='board.loading') setBoardMsg('');
@@ -82,15 +90,18 @@ function lostNick(){ // server no longer recognises our token
 $('nickForm').addEventListener('submit', ev => {
   ev.preventDefault(); const n = cleanNick($('nickInput').value);
   if(!nickOk(n)){ live.nickMsg = ['board.nickBad']; renderNick(); return; }
-  if(hasNick() && nickKey(n)===nickKey(store.nick)){ closeDlg('nickDlg'); return; } // same identity (the server would answer 409 for a case change of my own name)
+  if(account || live.nickBusy || accountSync.busy)return;
+  const own=hasNick() && nickKey(n)===nickKey(store.nick);
+  if($('accountPass').value || own){ switchAccount(own?'link':'register'); return; }
   claimNick(n);
 });
 $('nickClose').addEventListener('click', () => closeDlg('nickDlg'));
 $('nickLater').addEventListener('click', () => closeDlg('nickDlg'));
-$('nickDlg').addEventListener('close', () => { renderNick(); renderTrialRank(); setTimeout(renderRewards, 0); });
+$('nickDlg').addEventListener('close', () => { $('accountPass').value=$('currentPass').value=$('newPass').value=''; renderNick(); renderTrialRank(); setTimeout(renderRewards, 0); });
 $('nickBtn').addEventListener('click', () => openNick());
 function setBoardMsg(m){ board.msg = m; $('boardMsg').textContent = msg(m); }
 async function boardFetch(path, init){
+  if(!BOARD_URL) throw Error('disabled');
   if(REPLAY) throw new Error('replay'); // the replay window never talks to the server (결정 39(replay))
   if(PREVIEW_STATS && path==='/visits') return PREVIEW_STATS.visits;
   if(PREVIEW_STATS && path==='/pageviews') return {pages:PREVIEW_STATS.pages};
@@ -101,6 +112,8 @@ async function boardFetch(path, init){
   // The pre-2026-09-15 Worker reports D1 quota exhaustion as {error:'server',message:'Exceeded D1...'}.
   // Recognise it until every deployment is on the explicit 503 {error:'quota'} contract.
   const quota = j && /exceeded D1's free tier daily row (?:read|write) limit/i.test(String(j.message||''));
+  if(path==='/account/sync' && res.status===409 && j?.error==='gap')return j;
+  if(path==='/account/reset' && res.status===409 && j?.error==='generation')return j;
   if(!res.ok || !j) throw new Error(quota ? 'quota' : (j && j.error) || ('http '+res.status));
   return j;
 }
@@ -186,6 +199,15 @@ async function boardSubmit(){
   renderTrialRank();
   return boardDrain();
 }
+async function submitBoardEntry(e,nick,token){
+  const send=body=>boardFetch('/submit',{method:'POST',body:JSON.stringify({...body,nick,token})});
+  try{return await send(e);}
+  catch(err){
+    if(err.message!=='too_large' || !e.replay) throw err;
+    const {replay,...plain}=e;
+    return send(plain);
+  }
+}
 async function boardDrain(){
   if(board.deleting || board.submitting) return;
   while(board.submitQueue.length){
@@ -194,10 +216,7 @@ async function boardDrain(){
     if(!sameIdentity()){ r.submit={state:'fail',error:'auth'}; renderTrialRank(); continue; }
     board.submitting=true; renderBoard();
     try{
-      const send=body=>boardFetch('/submit',{method:'POST',body:JSON.stringify({...body,nick,token})});
-      let res;
-      try{ res=await send(e); }
-      catch(err){ if(err.message!=='too_large' || !e.replay) throw err; const {replay, ...plain}=e; res=await send(plain); } // a Worker from before 결정 39(replay) (2000-char body, deploy order slip or rollback) refuses the replay: the score still goes in
+      const res=await submitBoardEntry(e,nick,token);
       r.submit={state:'done',rank:res.rank,total:res.total,improved:res.improved};
       if(sameIdentity()){
         boardSet(e.board,res); if(e.board==='wave10') renderWave();
@@ -386,14 +405,20 @@ async function postSend(){
 }
 $('postForm').addEventListener('submit', ev => { ev.preventDefault(); postSend(); });
 $('postsRefresh').addEventListener('click', postsLoad);
+const linkOfferKey = () => STORE+'-link-offered-'+nickKey(store.nick);
+function rememberLinkOffer(){try{localStorage.setItem(linkOfferKey(),'1');}catch(e){}}
 const nickCheckedViews = new Set();
 function checkSiteNick(){
   if(siteView!=='lobby') nickCheckedViews.delete('lobby');
   if(REPLAY || !BOARD_URL || siteView==='reader' || nickCheckedViews.has(siteView) || modalOpen()) return;
   nickCheckedViews.add(siteView);
-  if(hasNick()) return;
+  if(account)return;
+  if(hasNick()){
+    try{if(localStorage.getItem(linkOfferKey())==='1')return;}catch(e){}
+    openNick(undefined,true); rememberLinkOffer(); return;
+  }
   openNick();
-  if(store.nick) claimNick(store.nick);
+  if(store.nick) claimNick(store.nick,true);
 }
 // History can reveal a screen while a shared dialog is still open.
 addEventListener('close', checkSiteNick, true);

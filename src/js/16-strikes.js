@@ -34,7 +34,7 @@ function attempt(kind, off, t, input){
   if(mode!=='wsc'){
     session.attempts.push(a); if(session.attempts.length>300) session.attempts.shift();
     session.tries++; if(kind==='ewgf') session.hits++;
-    { const L = store.life; L.tries++; if(kind==='ewgf'){ L.ewgf++; if(Math.abs(off)<=8) L.tightEwgf++; L.maxStreak = Math.max(L.maxStreak, combo.n); } saveSoon(); checkAch(); }
+    { const L = store.life; L.tries++; if(kind==='ewgf'){ L.ewgf++; if(Math.abs(off)<=8) L.tightEwgf++; L.maxStreak = Math.max(L.maxStreak, combo.n); trackAccountSeries('maxStreak', combo.n); } saveSoon(); checkAch(); }
     if(off!=null){ session.offsetSum+=off; session.offsetCount++; }
   }
   const comboOK = chainBefore>=3;

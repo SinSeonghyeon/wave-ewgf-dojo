@@ -23,6 +23,8 @@ jobs:
       - if: always()
         run: node tests/smoke-chrome.js
       - if: always()
+        run: node tests/smoke-account.js
+      - if: always()
         run: node tests/smoke-bindings.js
       - if: always()
         run: node tests/smoke-design.js

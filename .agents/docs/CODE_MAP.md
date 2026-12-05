@@ -56,6 +56,7 @@
 | `src/js/26-backend-config.js` | `BOARD_URL`(비우면 백엔드 UI 전체 숨김), 로컬 미리보기의 방문·인기 페이지 예시 데이터 |
 | `src/js/27-donate.js` | 후원 대화상자·결과창 안내·헤더 말풍선 |
 | `src/js/28-rewards.js` | 업적 카운터·보상 상자·잭팟 연출·옷장 대화상자 |
+| `src/js/29-account.js` | 닉네임 계정 연결·복원, IndexedDB 변경 큐와 확인 처리, 기기별 최근 도전 30건, 게스트 도전 직후 순위 제출, 출석·보상 동기화 |
 | `src/js/29-backend.js` | 도전 완주 처리, 순위(등록·삭제·경합 방지, 옛 워커의 413이면 다시보기 없이 재등록, 다시보기가 있는 행의 ▶), 닉네임, 방문자, 한마디·답글·투표·본인 수정/삭제(`ownChange`·`live.edit`)·왕관(`crownHTML`, `live.crowns`) |
 | `src/js/30-language.js` | `applyStatic`·`renderAll`·`setLang` |
 | `src/js/31-stage.js` | 스테이지 캔버스, 카메라 줌, 캐릭터 이동·팝, 더미 명중·반응 |

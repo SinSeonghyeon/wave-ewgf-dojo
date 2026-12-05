@@ -130,7 +130,7 @@
   /* trial bar: post-trial leaderboard status + first-time nickname form */
   .trial .d-rank{font-family:var(--mono);font-size:12.5px;color:var(--accent);flex:1 1 100%;min-height:0}
   .trial .d-rank:empty{display:none}
-  .posts-form input,.nick-form input{background:var(--bg);color:var(--ink);border:1px solid var(--line2);border-radius:4px;padding:7px 10px;font-size:14px;max-width:100%}
+  .posts-form input,.nick-form input,#accountPass{background:var(--bg);color:var(--ink);border:1px solid var(--line2);border-radius:4px;padding:7px 10px;font-size:14px;max-width:100%}
 
   /* leaderboard card + message board card (inside .records) */
   .board-tabs{margin:8px 0 6px}
@@ -190,6 +190,8 @@
   #donateDlg .nick-form{justify-content:center} #donateDlg .btn{text-decoration:none}
   #donateDlg .donate-contact{margin:16px 0 0;text-align:center;font-size:12px;color:var(--muted)}
   .donate-contact a{color:inherit;overflow-wrap:anywhere}
+  #nickForm[hidden],#passwordForm[hidden]{display:none}
+  #accountPass{flex:1 1 160px;min-width:0}
   .nick-form{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px} .nick-form input{flex:1 1 160px}
   /* result banner in the share dialog: tier title + rank line + comment, colour and motion per tier */
   .share-rank{--tier:var(--muted);border:1px solid var(--line);border-left:4px solid var(--tier);border-radius:6px;background:var(--panel2);padding:12px 16px;margin-bottom:12px}
@@ -243,6 +245,7 @@
   .hud-gear:hover,.hud-gear:focus-visible{color:var(--accent);border-color:var(--accent);transform:rotate(30deg);outline:none}
   .set{display:flex;flex-direction:column;gap:10px;padding-bottom:14px}
   .set[hidden]{display:none}
+  .set .row[hidden]{display:none}
   .set .row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
   .set label.t{color:var(--muted);font-size:12.5px}
   .segc{display:inline-flex;border:1px solid var(--line2);border-radius:4px;overflow:hidden}

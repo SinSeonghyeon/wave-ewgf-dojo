@@ -88,7 +88,11 @@ const fitDefault = () => Object.fromEntries(SLOTS.map(s => [s,'base']));
 // achievements: id = the item it unlocks. stat(life) is the current value, done when stat >= target. Records-based ones read store.records (best of the last 30).
 // bestRec's f must give a count (>= 0; anything lower reads 0). 웨이브 5회 scores are −centiseconds (결정 42(wave5)), so f = r => r.score is always 0
 // there: ask yes/no instead, e.g. under 1.50 s = bestRec('wave5', r => r.score >= -150 ? 1 : 0) with target 1.
-const bestRec = (m, f) => (store.records[m]||[]).reduce((b,r) => Math.max(b, f(r)||0), 0);
+const bestRec = (m, f) => (store.records[m]||[]).reduce((best,r) => {
+  // Untagged records belong to the original import, before the first account reset.
+  if(account && (r.accountGeneration || 1)!==(store.accountGeneration || 1)) return best;
+  return Math.max(best,f(r)||0);
+}, 0);
 // 결정 38(challenge-mode), 2026-10-16: master_shoes and devil_legs read the EWGF streak (7 · 20) since 초풍 20회 is switched off — unlocked items stay unlocked (store.ach)
 const ACH = {
   red_head:{target:10, stat:l=>l.dashes}, red_top:{target:1, stat:l=>l.ewgf}, red_arms:{target:1, stat:l=>Math.min(l.tongbal,l.hellsweep)},

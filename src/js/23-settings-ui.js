@@ -57,6 +57,7 @@ $('bgmVol').addEventListener('input', () => { store.bgmVol = volOf('bgmVol'); sa
 $('sfxVol').addEventListener('input', () => { store.sfxVol = volOf('sfxVol'); save(); sfxSync(); renderSound(); });
 $('sfxVol').addEventListener('change', () => playSfx('wave')); // preview at the new level
 $('dataReset').addEventListener('click', () => { // wipes records, lifetime stats, achievements and the outfit; nickname/token and settings stay (a dropped nickname would stay occupied on the server)
+  if(account){ accountReset(); return; }
   if(typeof confirm==='function' && !confirm(T('set.resetConfirm'))) return;
   jackpotPause();
   store.records = perTrial(() => []); store.life = lifeDefault(); store.life.days = 1; store.ach = {}; store.fit = fitDefault(); lookCache = null; store.pendingRewards.length = 0; rewardNoticeClear(); save(); renderRewards();

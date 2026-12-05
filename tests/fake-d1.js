@@ -19,12 +19,21 @@ module.exports = function fakeD1() {
     get bans() { return plain(db.prepare('SELECT * FROM bans ORDER BY created_at').all()); },
     get votes() { return plain(db.prepare('SELECT * FROM votes ORDER BY post_id, key').all()); },
     get visits() { return plain(db.prepare('SELECT * FROM visits ORDER BY day').all()); },
+    async batch(statements) {
+      db.exec('BEGIN');
+      try { const results=statements.map(s=>s.execute()); db.exec('COMMIT'); return results; }
+      catch(e){ db.exec('ROLLBACK'); throw e; }
+    },
     prepare(sql) {
       queries.push(sql);
       let args = [];
       const st = {
         bind(...a) { args = a; return st; },
-        async run() { const r = db.prepare(sql).run(...args); return {success: true, meta: {last_row_id: Number(r.lastInsertRowid), changes: Number(r.changes)}}; },
+        async run(){ return st.execute(); },
+        execute() {
+          const stmt = db.prepare(sql);
+          if (/^\s*SELECT\b/i.test(sql)) return {success:true, results:plain(stmt.all(...args))};
+          const r = stmt.run(...args); return {success: true, meta: {last_row_id: Number(r.lastInsertRowid), changes: Number(r.changes)}}; },
         async all() { return {results: db.prepare(sql).all(...args)}; },
         async first(col) { const r = db.prepare(sql).get(...args); return r == null ? null : col ? (r[col] ?? null) : r; },
       };

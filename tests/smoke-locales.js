@@ -145,6 +145,10 @@ let browser, server;
     }
   `});
   await navigate(base+'/ko/?testSeed=outdated',800);
+  await waitFor(shown('nickDlg'));
+  assert.equal(await evalJs('nickInput.readOnly && nickInput.value'), 'return-user');
+  assert.equal(await evalJs('nickSubmit.textContent'), dict.ko['acct.link']);
+  await clickVisible('#nickClose');
   await waitFor(shown('noticeDlg'));
   assert.equal(await evalJs(view),'lobby','automatic notice opens above the lobby');
   await clickVisible('#noticeClose');
@@ -163,6 +167,10 @@ let browser, server;
       }
       await evalJs(`document.querySelector('#nickInput').value='${entry}-test'`);
       await clickVisible('#nickSubmit');
+    }
+    if(entry==='legacy'){
+      await waitFor("nickDlg.open && nickInput.readOnly && nickInput.value==='legacy-user'");
+      await clickVisible('#nickClose');
     }
     const expected=entry==='legacy'?'legacy-user':entry+'-test';
     await waitFor(`JSON.parse(localStorage.getItem('wave-ewgf-dojo-v1')).nick===${JSON.stringify(expected)} && !!JSON.parse(localStorage.getItem('wave-ewgf-dojo-v1')).nickToken && !document.querySelector('#nickDlg').open`);
@@ -232,7 +240,12 @@ let browser, server;
     assert.equal(state.lang,lang);assert.equal(state.title,dict[lang]['app.docTitle']);
     assert.equal(state.canonical,'https://mishimaryu.com/'+lang+'/');assert.equal(state.nick,'locale-test');assert.equal(state.vol,37);
     assert.equal(await evalJs('document.querySelector("#appShell").dataset.view'),'lobby');
-    assert.equal(await evalJs('document.querySelector("#nickDlg").open'),false,'registered visitors see the lobby directly');
+    if(lang==='ko'){
+      await waitFor(shown('nickDlg'));
+      assert.equal(await evalJs('nickInput.value'),'locale-test');
+      await clickVisible('#nickClose');
+    }
+    assert.equal(await evalJs('document.querySelector("#nickDlg").open'),false,'the link offer stays dismissed across languages');
     if(lang==='ko'){
       await send('Emulation.setDeviceMetricsOverride',{width:1280,height:900,deviceScaleFactor:1,mobile:false});
       for(const expanded of [false,true]){

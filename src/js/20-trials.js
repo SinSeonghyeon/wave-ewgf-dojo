@@ -219,7 +219,7 @@ function endTrial(cancel){
   trial.messageTimer=setTimeout(()=>{ $('hudCenter').textContent=''; }, 2200);
   $('dProg').textContent = text;
   const oldRecords = trialRecs(mode), personalBest = !oldRecords.length || rec.score > Math.max(...oldRecords.map(r=>r.score));
-  store.records[mode].push(rec); store.records[mode] = store.records[mode].slice(-30); store.life.trials[mode]++; save(); renderBests(); // the run count is stored in the same save as its record
+  addTrialRecord(mode, rec); store.life.trials[mode]++; save(); renderBests(); // the run count is stored in the same save as its record
   jackpotHold = true; setTimeout(() => { jackpotHold = false; renderRewards(); }, 2300); checkAch(); // claiming waits for the result flash
   trial.result = {rec, attempts:at, cycles:session.cycles.filter(since), window:store.window, personalBest, char:charId(), replay:recFinish()}; $('dShare').hidden=false;
   if(REPLAY){ replayEnded(); return; } // the replay window shows the end on the stage; the parent compares it with the board row

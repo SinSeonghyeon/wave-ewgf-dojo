@@ -35,6 +35,7 @@ function checkAch(){ // called after every counter change; cheap (25 predicates)
 function dailyGift(){ // one random daily item on the first gesture of a KST day; giftDay is written even when nothing is left so the pool check runs once a day
   bumpVisitDay(); // a gesture just after midnight can precede the minute timer
   const day = KST_DAY(); if(store.life.giftDay===day) return null;
+  if(account){ accountDay(day,true); return null; }
   store.life.giftDay = day;
   const pool = DAILY_IDS.filter(id => !earned(id));
   const id = pool.length ? pool[Math.floor(Math.random()*pool.length)] : null;
@@ -43,8 +44,14 @@ function dailyGift(){ // one random daily item on the first gesture of a KST day
   return id;
 }
 function bumpVisitDay(){ // first visit of a KST day: counts a day for the achievements and flags the visit-counter POST (visitsLoad consumes live.visitPending)
-  const day = KST_DAY(); if(store.visitDay===day) return false;
-  store.visitDay = day; store.life.days++; live.visitPending = true; save(); checkAch(); return true;
+  const day = KST_DAY(); if(account) accountDay(day,false);
+  if(store.visitDay===day) return false;
+  let counted=false;
+  try{counted=localStorage.getItem(GUEST_STORE+'-visit')===day;}catch(e){}
+  store.visitDay=day; if(!account)store.life.days++;
+  live.visitPending=!counted;
+  try{localStorage.setItem(GUEST_STORE+'-visit',day);}catch(e){}
+  save(); checkAch(); return true;
 }
 function goldSparks(n){ if(reduced) return; for(let i=0;i<n;i++) sparks.push({x:world.charX, y:-90, vx:(Math.random()-0.5)*14, vy:-Math.random()*9-3, t:1, c:Math.random()<.5?'#FFFFFF':'#F5C542'}); }
 const petals = []; let petalRaf = 0, petalSpawn = false; // flower petals drifting down over the reveal overlay (its own canvas, above the dim)

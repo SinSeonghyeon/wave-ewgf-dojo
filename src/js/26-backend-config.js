@@ -1,5 +1,9 @@
 /* ---------- backend: ranking (cumulative, no reset — 2026-09-14 user decision), visit counter, shoutbox (Cloudflare Worker in worker/; see worker/README.md) ---------- */
-const BOARD_URL = 'https://mishima-dojo-board.mishima-dojo.workers.dev'; // Cloudflare Worker in worker/ (no trailing slash). Empty → all backend UI hidden.
+function configuredBoardURL(){
+  const BOARD_URL = 'https://mishima-dojo-board.mishima-dojo.workers.dev'; // Cloudflare Worker in worker/ (no trailing slash). Empty → all backend UI hidden.
+  return BOARD_URL;
+}
+const BOARD_URL = configuredBoardURL();
 const LOOPBACK_HOSTS = ['localhost', '127.0.0.1', '[::1]'];
 // preview.cmd uses a loopback host and the production Worker URL. An explicitly local Worker still supplies real test data.
 const PREVIEW_STATS = !REPLAY && BOARD_URL && typeof location!=='undefined' && /^https?:$/.test(location.protocol) &&

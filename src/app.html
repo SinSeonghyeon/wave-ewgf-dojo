@@ -220,6 +220,7 @@
       <div class="row"><label class="t" for="sfxVol" data-i18n="set.sfxVol">효과음 볼륨</label>
         <div class="range"><input type="range" id="sfxVol" min="0" max="100" step="5" value="100"><output id="sfxVolOut">100%</output></div></div>
       <p class="note" data-i18n="set.soundNote">배경음은 첫 키 입력이나 클릭 뒤에 시작됩니다 (브라우저 자동재생 제한).</p>
+      <div class="row" id="accountSettings" hidden><button class="btn ghost" id="accountOpen" data-i18n="acct.settings">닉네임 계정</button><span id="accountStatus" role="status"></span></div>
       <div class="row"><label class="t" data-i18n="set.reset">기록·업적 초기화</label><button class="btn ghost" id="dataReset" type="button" data-i18n="set.resetBtn">초기화…</button></div>
       <p class="note" data-i18n="set.resetNote">모드별 최고 기록, 누적 통계, 업적, 복장을 지웁니다. 닉네임과 설정은 남습니다.</p>
     </div>
@@ -260,9 +261,22 @@
   </dialog>
 
   <dialog class="share nick" id="nickDlg" aria-labelledby="nickTitle">
-    <h2 id="nickTitle" data-i18n="nick.title">닉네임 정하기</h2>
-    <p class="note" data-i18n="nick.note">순위와 한마디에 쓰이는 이름입니다. 다른 사람과 겹칠 수 없고 이 브라우저에 저장됩니다. 브라우저 데이터를 지우면 새 닉네임을 정해야 합니다.</p>
-    <form class="nick-form" id="nickForm"><input id="nickInput" maxlength="12" autocomplete="off" spellcheck="false" data-i18n-aria="board.nickPh" aria-label="닉네임 (2~12자)"><button class="btn" id="nickSubmit" type="submit" data-i18n="nick.submit">시작</button><button class="btn ghost" id="nickClose" type="button" hidden data-i18n="share.close">닫기</button><button class="btn ghost" id="nickLater" type="button" hidden data-i18n="nick.later">나중에 등록</button></form>
+    <h2 id="nickTitle" data-i18n="acct.welcome">도장 계정</h2>
+    <p class="note" id="nickNote"></p>
+    <form class="nick-form" id="nickForm">
+      <input id="nickInput" maxlength="12" autocomplete="username" spellcheck="false" data-i18n-aria="board.nickPh" aria-label="닉네임 (2~12자)">
+      <input id="accountPass" type="password" minlength="4" maxlength="20" placeholder="비밀번호 (4~20자)" data-i18n-aria="acct.password" aria-label="비밀번호 (4~20자)" autocomplete="new-password">
+      <button class="btn" id="nickSubmit" type="submit"></button>
+      <button class="btn ghost" type="button" id="accountLogin" data-i18n="acct.login">기존 계정 로그인</button>
+      <button class="btn ghost" id="nickLater" type="button" hidden data-i18n="nick.later">나중에 등록</button>
+    </form>
+    <form class="nick-form" id="passwordForm" hidden>
+      <input id="currentPass" type="password" autocomplete="current-password" required minlength="4" maxlength="20" data-i18n-aria="acct.current" aria-label="현재 비밀번호">
+      <input id="newPass" type="password" autocomplete="new-password" required minlength="4" maxlength="20" data-i18n-aria="acct.new" aria-label="새 비밀번호 (4~20자)">
+      <button class="btn" id="passwordChange" data-i18n="acct.change">비밀번호 변경</button>
+    </form>
+    <button class="btn ghost" id="nickClose" type="button" hidden data-i18n="share.close">닫기</button>
+    <button class="btn ghost" id="accountLogout" hidden data-i18n="acct.logout">로그아웃</button>
     <div class="share-msg" id="nickMsg"></div>
   </dialog>
 
@@ -570,7 +584,7 @@
         <dt data-i18n="about.q1">초풍이 자꾸 풍신권으로 나가요.</dt><dd data-i18n="about.a1">버튼 2가 3(d/f)보다 늦은 경우입니다. 결과에 표시되는 ms 값을 보면서, 3을 다 넣고 누르는 게 아니라 2(d)에서 3(d/f)으로 굴리는 순간에 버튼 2를 누른다고 생각하세요.</dd>
         <dt data-i18n="about.q2">웨이브가 자꾸 끊겨요.</dt><dd data-i18n="about.a2">대부분 3 뒤의 캔슬 6이 빠지거나, 캔슬 6을 다음 대시의 시작 6으로 겸용해서 N이 빠진 경우입니다. 결과 창에 "캔슬 6 누락", "시작 6 누락"으로 원인이 표시됩니다.</dd>
         <dt data-i18n="about.q3">스틱(레버)이나 휴대폰도 되나요?</dt><dd data-i18n="about.a3">브라우저가 게임패드로 인식하는 컨트롤러면 설정에서 방향과 버튼을 모두 다시 지정할 수 있습니다. 키보드와 레버리스는 확인했고, 레버는 기기에 따라 다를 수 있으니 안 되면 문의해 주세요. 휴대폰은 터치 컨트롤이 뜨지만 정밀도는 낮습니다.</dd>
-        <dt data-i18n="about.q4">기록은 어디에 저장되나요?</dt><dd data-i18n="about.a4">설정과 연습 기록은 이 브라우저에 저장됩니다. 서버 기능을 이용하면 닉네임·인증 정보와 순위·한마디·투표 정보가 전송됩니다. 자세한 내용은 아래 개인정보처리방침에 있습니다.</dd>
+        <dt data-i18n="about.q4">기록은 어디에 저장되나요?</dt><dd data-i18n="about.a4">로그인은 선택 사항입니다. 게스트 진행은 브라우저에 저장됩니다. 로그인하면 누적 횟수·출석·업적·미수령 보상·복장이 Cloudflare D1에 저장되어 다른 기기에서 복원됩니다. 키 설정과 최근 도전 기록은 기기에 남습니다.</dd>
         <dt data-i18n="about.q5">무료인가요?</dt><dd data-i18n="about.a5">전부 무료입니다. 후원으로 운영하며, 운영비를 위해 광고가 표시될 수 있습니다.</dd>
       </dl>
       <p class="note"><span data-i18n="about.guides">자세한 입력 가이드</span>: <a href="ko/guide/ewgf/" data-page="guide/ewgf/" data-i18n="about.g.ewgf">초풍</a> · <a href="ko/guide/wave-dash/" data-page="guide/wave-dash/" data-i18n="about.g.wave">웨이브 대시</a> · <a href="ko/guide/wsc/" data-page="guide/wsc/" data-i18n="about.g.wsc">웨캔기어</a> · <a href="ko/guide/backdash/" data-page="guide/backdash/" data-i18n="about.g.backdash">백대시</a> · <a href="ko/guide/giwon-link/" data-page="guide/giwon-link/" data-i18n="about.g.giwon">기원초</a> · <a href="ko/guide/frames/" data-page="guide/frames/" data-i18n="about.g.frames">프레임과 판정</a></p>
@@ -629,6 +643,7 @@
 @@include js/26-backend-config.js
 @@include js/27-donate.js
 @@include js/28-rewards.js
+@@include js/29-account.js
 @@include js/29-backend.js
 @@include js/30-language.js
 @@include js/31-stage.js

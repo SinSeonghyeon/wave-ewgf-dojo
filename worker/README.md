@@ -41,6 +41,22 @@
 
 반대로 하면 재배포 전까지 새 사이트의 요청이 400/404로 거부되고 순위 바·한마디에 실패 문구가 뜬다(데이터는 잃지 않는다). 설계 결정 본문(`.agents/docs/DECISIONS.md`)은 이 절을 가리키기만 하고 순서를 따로 적지 않는다. 아래 날짜별 절은 그때 실행한 명령 기록이다.
 
+### 2026-12-05 닉네임 계정과 진행 저장
+
+로비·인기 페이지와 계정을 함께 처음 배포할 때는 아래 관측 명령을 실행한 뒤, 로비 집계 절의 `schema.sql` 적용과 아래 계정 마이그레이션을 모두 마치고 통합된 Worker를 한 번 배포한다. 두 기능의 동작을 확인한 뒤 사이트를 배포한다.
+
+기존 D1에서는 `worker/`에서 아래 순서로 실행한다. 새 설치에는 전체 `schema.sql`을 사용한다. 마이그레이션은 계정 관련 테이블·인덱스·트리거만 추가하며 재실행할 수 있다. 기존 닉네임·토큰·순위·게시글을 그대로 유지한다. 초기화 응답 유실 시 사용할 `account_resets` 테이블과 비밀번호 변경 시 다른 세션을 찾는 `account_sessions_key` 인덱스도 이 파일에 들어 있으므로, 이전 초안을 적용한 DB에도 최종 파일을 다시 실행한다.
+
+```powershell
+npx wrangler d1 insights mishima-dojo-board --timePeriod=1d --sort-type=sum --sort-by=reads --sort-direction=DESC --limit=20
+npx wrangler d1 execute mishima-dojo-board --remote --file=migrate-2026-12-05-accounts.sql
+npx wrangler@latest deploy
+```
+
+Worker 배포 뒤 사이트를 main에 반영한다. 로그인과 최초 연결은 기존 `NICK_LIMIT`을 IP 및 정규화 닉네임별로 적용한다. `POST /account/link`는 유효한 기존 토큰으로 한 번만 연결한다. `/account/register`는 새 닉네임·비밀번호·초기 진행을 한 트랜잭션으로 등록한다. `/account/login`은 별도 세션을 발급한다. `/account/password`는 본인 세션과 현재 비밀번호를 확인해 비밀번호를 바꾸고 다른 세션을 폐기한다. `/account/profile`, `/account/sync`, `/account/reset`, `/account/logout`은 본인 세션을 요구한다. 요청 버전은 `v:1`이다. 비밀번호 복구용 이메일은 수집하지 않는다.
+
+연속 연습 1시간에 정기 전송은 약 12회이고 출석·보상·이탈 저장은 별도다. 변경 묶음 하나는 프로필 1행과 기기 확인 1행을 쓰며, 새 날짜의 출석·선물은 날짜 행도 쓴다. 재전송 확인은 조회로 끝난다. 배포 후 같은 기간의 D1 insights에서 실제 읽기·쓰기를 비교하고 Workers 지표에서 로그인 CPU 시간과 오류율을 확인한다. 로컬 workerd에서 비밀번호 파생·로그인·D1 갱신을 검사했으며 운영 CPU 사용량은 배포 뒤 측정한다.
+
 ## 이후 코드 수정 시
 
 로비 인기 페이지와 유입 집계(결정 43)는 `pageviews(day,page,n)`와 `pageview_sources(day,page,source,n)` 테이블이 필요하다. 아래 명령을 `worker/`에서 실행한 뒤 사이트 변경을 푸시한다. 기존 페이지 조회 합계는 인기 순위에 포함되며, 그중 새 집계 전에 기록한 방문은 유입 조회에서 `legacy`로 보인다.
@@ -155,7 +171,7 @@ workers.dev 서브도메인이 없으면 deploy가 멈춘다. 대시보드 Worke
 - 시즌 키 `scores.week` = `SEASON` 상수. 2026-09-14부터 `'all'`(사용자 결정: 정기 초기화 없음), 2026-10-16 다시보기 배포부터 `'s2'`(사용자 결정: 기존 상위 행에 다시보기가 없어 한 번 새로 시작. `'all'` 행은 D1에 그대로 남고 조회에서만 빠진다 — `'all'`로 되돌리면 다시 보인다). `seasonKey(now)` 한 곳이 저장·조회 키를 정하므로 주간 초기화를 되살리려면 거기서 `weekKey(now)`(해당 주 월요일 날짜 KST)를 돌려주면 된다 — 다른 키의 행은 지우지 않고 조회에서만 빠진다. 2026-09-14 이전의 주간 행은 `migrate-2026-09-14-alltime.sql`로 닉·보드당 최고 1건만 남겨 `'all'`로 합쳤다.
 - 앱이 보여 주는 보드는 2026-10-16부터 `wave10`·`rush30`·`bd10` 3개(결정 38). 아래 다른 보드는 워커에 남아 있고 앱이 다시 켜면 이어진다.
 - 보드 5개: `wave10`(score=대시/초, tie=최고 연속), `ewgf20`(score=성공률, tie=−|평균 오프셋|), `combo10`(score=성공률, tie=측정 중 평균 대시/초), `rush30`(score=점수, tie=격파 수, detail {kills,whiffs,dashPts}. 2026-09-13 추가), `bd10`(score=백대시로 물러난 거리 m 0~60, tie=매우 빠름 세트 수, detail {dashes,top,chain}. 2026-09-13 추가 — 배포 전에는 앱의 bd10 등록이 400 `board`로 거부되므로 사이트보다 먼저 배포한다).
-- 닉네임: `nicks(key,nick,token)`. key = NFKC 소문자. 계정 대신 토큰(48 hex)으로 소유를 증명한다. 토큰을 잃으면(브라우저 데이터 삭제) 그 닉네임은 다시 못 쓴다 — 해제 API는 일부러 없다. 필요하면 D1에서 직접 `DELETE FROM nicks WHERE key=?`.
+- 닉네임: `nicks(key,nick,token)`. key = NFKC 소문자. 닉네임만 등록한 브라우저는 기존 토큰(48 hex)으로 소유를 증명한다. 비밀번호를 연결한 이용자는 다른 브라우저에서도 로그인해 같은 닉네임을 쓸 수 있다. 비밀번호 연결 전에 토큰을 잃은 닉네임은 사용자가 직접 복구할 수 없다.
 - 닉네임당 보드마다 1행: `INSERT … ON CONFLICT(week,board,nick) DO UPDATE … WHERE 더 좋을 때만`. 순위 = 자기보다 (score, tie)가 높은 기록 수 + 1. 동점은 같은 순위. 응답은 상위 10 + 전체 참가자 수 + 내 행(`me`, 10위 밖이어도 순위 계산).
 - 방문 집계: `visits(day,n)`. 날짜는 KST. 앱이 브라우저당 하루 1회 POST하므로 "사람 수"에 가깝지만 정확한 고유 방문자는 아니다.
 - 한마디: `posts(id,nick,text,created_at)`, 대댓글: `replies(id,post_id,nick,text,created_at)`(원글당 여러 개, 1단계만, 오래된 순 표시). 본문은 공백 정리 후 1~200자, 제어·서식(제로폭·양방향·소프트 하이픈 등)·사용자 영역·미할당 문자와 한글 채움 문자·이체자 선택자 금지(`BAD_CHARS`, 앱의 `NICK_BAD`와 같아야 함. 빈칸으로 보이는 닉네임·글을 막기 위함). 원글과 대댓글은 `wrangler.toml`의 `POST_LIMIT` 바인딩(IP당 합계 60초 3회, 저장하는 것 없음), 닉네임 등록은 `NICK_LIMIT`(10회), 좋아요/싫어요는 `VOTE_LIMIT`(30회). 바인딩이 없으면(테스트) 검사 생략. 원글 삭제는 그 대댓글과 표도 지우며 `ADMIN_TOKEN`이 설정된 경우에만 가능.

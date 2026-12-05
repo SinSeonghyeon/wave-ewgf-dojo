@@ -101,8 +101,10 @@ const cleanNick = v => { const n = cleanText(v, 12); return n && [...n].length >
 export const nickKey = n => n.normalize('NFKC').toLowerCase(); // uniqueness key: 'Kazu YA' and 'kazu ya' are the same nickname
 const randomToken = () => Array.from(crypto.getRandomValues(new Uint8Array(24)), b => b.toString(16).padStart(2, '0')).join('');
 // Registered display nick for (nick, token), or null when the nickname is unknown or the token does not match.
-async function owner(db, nick, token) {
+import {accountRoute,sessionOwner} from './accounts.js';
+async function owner(db, nick, token, now) {
   const n = cleanNick(nick); if (!n || typeof token !== 'string' || !token) return null;
+  if(token.startsWith('s1_')) return sessionOwner(db,nickKey(n),token,now);
   const row = await db.prepare('SELECT nick, token FROM nicks WHERE key=?').bind(nickKey(n)).first();
   return row && row.token === token ? row.nick : null;
 }
@@ -338,6 +340,7 @@ async function route(request, env, now) {
   if (method === 'OPTIONS') return new Response(null, {status: originOk(request, env) ? 204 : 403});
   const mod = await admin(request, env, url, path, method, now); if (mod) return mod; // token-only routes, before the origin gate (curl sends no Origin)
   if ((method === 'POST' || (method === 'DELETE' && (path === '/score' || path === '/post'))) && !originOk(request, env)) return json({error: 'origin'}, 403);
+  if(path.startsWith('/account/')) return accountRoute(path.slice(9),request,env,now,{cleanNick,nickKey,limited,ip,dayKey});
   if (path === '/' && method === 'GET') return json({ok: true, service: 'mishima-dojo-board', season: seasonKey(now)});
 
   if (path === '/top' && method === 'GET') {
@@ -368,7 +371,7 @@ async function route(request, env, now) {
     const v = validate(body);
     if (v.error) return json({error: v.error}, 400);
     const e = v.value, season = seasonKey(now);
-    const nick = await owner(env.DB, e.nick, body.token); if (!nick) return json({error: 'auth'}, 403);
+    const nick = await owner(env.DB, e.nick, body.token,now); if (!nick) return json({error: 'auth'}, 403);
     e.nick = nick; // stored under the registered spelling
     // One row per (season, board, nick); the UPDATE only fires when the new result beats the stored one.
     await env.DB.prepare('INSERT INTO scores (week,board,nick,score,tie,detail,win,lang,created_at) VALUES (?,?,?,?,?,?,?,?,?) ' +
@@ -392,7 +395,7 @@ async function route(request, env, now) {
     if (!body || typeof body !== 'object') return json({error: 'body'}, 400);
     const board = body.board; if (!boardSpec(board)) return json({error: 'board'}, 400);
     if (!cleanNick(body.nick)) return json({error: 'nick'}, 400);
-    const nick = await owner(env.DB, body.nick, body.token); if (!nick) return json({error: 'auth'}, 403);
+    const nick = await owner(env.DB, body.nick, body.token,now); if (!nick) return json({error: 'auth'}, 403);
     const season = seasonKey(now);
     await env.DB.prepare('DELETE FROM replays WHERE score_id IN (SELECT id FROM scores WHERE week=? AND board=? AND nick=?)').bind(season, board, nick).run(); // 결정 39(replay)
     const r = await env.DB.prepare('DELETE FROM scores WHERE week=? AND board=? AND nick=?').bind(season, board, nick).run();
@@ -410,7 +413,7 @@ async function route(request, env, now) {
     if (!body || typeof body !== 'object') return json({error: 'body'}, 400);
     if (!cleanNick(body.nick)) return json({error: 'nick'}, 400);
     const text = cleanText(body.text, TEXT_MAX); if (!text) return json({error: 'text'}, 400);
-    const nick = await owner(env.DB, body.nick, body.token); if (!nick) return json({error: 'auth'}, 403);
+    const nick = await owner(env.DB, body.nick, body.token,now); if (!nick) return json({error: 'auth'}, 403);
     if (await limited(env, 'POST_LIMIT', 'post:' + ip(request))) return json({error: 'rate'}, 429);
     const ins = await env.DB.prepare('INSERT INTO posts (nick,text,created_at) VALUES (?,?,?)').bind(nick, text, now).run();
     return json({ok: true, id: ins.meta.last_row_id, ...await posts(env.DB, now)});
@@ -421,7 +424,7 @@ async function route(request, env, now) {
     const id = body.id; if (!Number.isInteger(id) || id < 1 || id > 1e12) return json({error: 'id'}, 400);
     if (!cleanNick(body.nick)) return json({error: 'nick'}, 400);
     const text = cleanText(body.text, TEXT_MAX); if (!text) return json({error: 'text'}, 400);
-    const nick = await owner(env.DB, body.nick, body.token); if (!nick) return json({error: 'auth'}, 403);
+    const nick = await owner(env.DB, body.nick, body.token,now); if (!nick) return json({error: 'auth'}, 403);
     if (await limited(env, 'POST_LIMIT', 'post:' + ip(request))) return json({error: 'rate'}, 429);
     const ins = await env.DB.prepare('INSERT INTO replies (post_id,nick,text,created_at) SELECT ?,?,?,? WHERE EXISTS (SELECT 1 FROM posts WHERE id=? AND deleted=0)').bind(id, nick, text, now, id).run(); // no new replies under a deleted post (결정 40(post-edit))
     if (!(ins.meta.changes || 0)) return json({error: 'post'}, 404); // parent validation and insertion are one SQLite statement, so admin deletion cannot leave an orphan
@@ -433,7 +436,7 @@ async function route(request, env, now) {
     const id = body.id; if (!Number.isInteger(id) || id < 1 || id > 1e12) return json({error: 'id'}, 400);
     const v = body.v; if (![1, -1, 0].includes(v)) return json({error: 'v'}, 400);
     if (!cleanNick(body.nick)) return json({error: 'nick'}, 400);
-    const nick = await owner(env.DB, body.nick, body.token); if (!nick) return json({error: 'auth'}, 403);
+    const nick = await owner(env.DB, body.nick, body.token,now); if (!nick) return json({error: 'auth'}, 403);
     if (await limited(env, 'VOTE_LIMIT', 'vote:' + ip(request))) return json({error: 'rate'}, 429);
     if (!await env.DB.prepare('SELECT 1 FROM posts WHERE id=? AND deleted=0').bind(id).first()) return json({error: 'post'}, 404); // a deleted placeholder takes no votes
     const key = nickKey(nick);
@@ -456,7 +459,7 @@ async function route(request, env, now) {
     const id = body.id; if (!Number.isInteger(id) || id < 1 || id > 1e12) return json({error: 'id'}, 400);
     if (!cleanNick(body.nick)) return json({error: 'nick'}, 400);
     const editing = method === 'POST', text = editing ? cleanText(body.text, TEXT_MAX) : null; if (editing && !text) return json({error: 'text'}, 400);
-    const nick = await owner(env.DB, body.nick, body.token); if (!nick) return json({error: 'auth'}, 403);
+    const nick = await owner(env.DB, body.nick, body.token,now); if (!nick) return json({error: 'auth'}, 403);
     if (await limited(env, 'VOTE_LIMIT', 'edit:' + ip(request))) return json({error: 'rate'}, 429);
     const db = env.DB, table = kind === 'post' ? 'posts' : 'replies'; // the table name comes from this whitelist, never from the client
     const row = await db.prepare(kind === 'post' ? 'SELECT nick, deleted FROM posts WHERE id=?' : 'SELECT nick, post_id FROM replies WHERE id=?').bind(id).first();
@@ -528,6 +531,7 @@ export default {
     try { return await handle(request, env); }
     catch (e) {
       const message = String(e && e.message || e);
+      if(new URL(request.url).pathname.startsWith('/account/')) return withCors(Response.json({error:'server'},{status:500,headers:{'cache-control':'no-store'}}),request,env);
       if (/exceeded D1's free tier daily row (?:read|write) limit/i.test(message)) return withCors(json({error: 'quota'}, 503), request, env);
       return withCors(json({error: 'server', message}, 500), request, env);
     }
