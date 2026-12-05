@@ -1,10 +1,10 @@
 # 횡신 성능 데이터 병합 인수인계
 
-작업 브랜치는 `feature/sidestep-data`, 구현 기준 커밋은 `SinSeonghyeon/workspace00`의 `ddacc5d`다. 이 문서와 횡신 구현은 같은 커밋에 담는다. 로비·연습·가이드 옆에 데이터 카테고리를 추가하고, 첫 글로 철권 3.03.02에서 측정한 43명의 횡신 성능을 공개한다.
+병합 대상 기능 브랜치는 `SinSeonghyeon/workspace01`이다. 횡신 구현 커밋은 `e7851d0`이며, 그 부모는 `SinSeonghyeon/workspace00`의 `ddacc5d`다. 로비·연습·가이드 옆에 데이터 카테고리를 추가하고, 첫 글로 철권 3.03.02에서 측정한 43명의 횡신 성능을 공개한다.
 
 ## 합류 순서와 배포
 
-1. 통합 브랜치에 workspace00의 로비·가이드 리더와 페이지 집계를 먼저 반영한 뒤 횡신 변경을 합친다. 이 브랜치의 부모가 이미 `ddacc5d`다. [workspace00 인수인계](SinSeonghyeon-workspace00.md)도 함께 확인한다.
+1. 통합 브랜치에 workspace00의 로비·가이드 리더와 페이지 집계를 먼저 반영한 뒤 횡신 변경을 합친다. 횡신 구현은 `ddacc5d`를 포함하므로 이후 workspace00 변경은 최신 workspace00 브랜치에서 확인한다. [workspace00 인수인계](SinSeonghyeon-workspace00.md)도 함께 확인한다.
 2. 운영자는 workspace00의 D1 페이지 집계 스키마 적용 여부를 확인하고, 데이터 경로까지 포함한 통합 Worker를 Pages보다 먼저 배포한다. 이 브랜치의 Worker 변경은 `VIEW_PAGES`에 `data/`와 `data/sidestep/`를 추가하는 것이다. 추가 스키마·비밀값은 없다. 명령과 순서는 [Worker 배포 절차](../../worker/README.md#배포-순서-모든-워커-변경에-공통)를 따른다.
 3. 공지 문구를 확정하고 아래 검증을 마친 뒤 통합 절차에 따라 임시 인수인계서를 정리한다. Pages 배포 후 세 언어의 직접 주소·앱 내 탐색·페이지 집계를 확인한다. 영상 링크는 업로드 후 실제 주소가 정해지면 추가한다.
 
