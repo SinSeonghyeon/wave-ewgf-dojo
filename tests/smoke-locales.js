@@ -7,7 +7,8 @@ let browser, server;
   const {output}=buildSite(), seen=[], missing=[], nickClaims=[], pageViews=[];
   let boardReads=0, postsReads=0;
   const source=fs.readFileSync(path.join(output,'index.html'),'utf8'), dict=dictionaries(source);
-  server=http.createServer((req,res)=>{
+  let readerModuleGate;
+  server=http.createServer(async (req,res)=>{
     const url=new URL(req.url,'http://localhost'), pathname=decodeURIComponent(url.pathname);
     if(pathname.startsWith('/_test_worker/')){
       res.setHeader('Content-Type','application/json');
@@ -32,8 +33,9 @@ let browser, server;
     }
     const filename=path.resolve(output,'.'+pathname+(pathname.endsWith('/')?'index.html':''));
     if(!filename.startsWith(output+path.sep)||!fs.existsSync(filename)){missing.push(pathname);res.writeHead(404);res.end();return;}
+    if(pathname==='/data-assets/sidestep/reader.mjs' && readerModuleGate) await readerModuleGate;
     seen.push(pathname);
-    const ext=path.extname(filename), types={'.html':'text/html; charset=utf-8','.json':'application/json','.png':'image/png','.mp3':'audio/mpeg'};
+    const ext=path.extname(filename), types={'.html':'text/html; charset=utf-8','.json':'application/json','.js':'text/javascript','.mjs':'text/javascript','.webp':'image/webp','.png':'image/png','.mp3':'audio/mpeg'};
     let data=fs.readFileSync(filename);
     if(ext==='.html')data=Buffer.from(data.toString().replace(/const BOARD_URL = '[^']*';/,"const BOARD_URL = '/_test_worker';"));
     res.writeHead(200,{'Content-Type':types[ext]||'application/octet-stream'});res.end(data);
@@ -62,9 +64,15 @@ let browser, server;
   const readerTitle=`document.querySelector('#readerArticle')?.shadowRoot?.querySelector('h1')?.textContent`;
   // External fonts/ads aren't part of URL routing; exercise local resources without third-party requests.
   await send('Network.enable');
-  await send('Network.setBlockedURLs',{urls:['https://pagead2.googlesyndication.com/*','https://fonts.googleapis.com/*','https://fonts.gstatic.com/*','https://www.youtube-nocookie.com/*']});
+  const externalUrls=['https://pagead2.googlesyndication.com/*','https://fonts.googleapis.com/*','https://fonts.gstatic.com/*','https://www.youtube-nocookie.com/*'];
+  await send('Network.setBlockedURLs',{urls:externalUrls});
   await send('Page.addScriptToEvaluateOnNewDocument',{source:`
     Object.defineProperty(navigator,'language',{value:'en-US'});
+    const play=HTMLMediaElement.prototype.play;
+    HTMLMediaElement.prototype.play=function(...args){
+      if(this.src.includes('/bgm/')) window.testBgm=this;
+      return play.apply(this,args);
+    };
     window.stageContexts=0;
     const getContext=HTMLCanvasElement.prototype.getContext;
     HTMLCanvasElement.prototype.getContext=function(type,...options){
@@ -262,7 +270,7 @@ let browser, server;
     assert.equal(await evalJs('document.querySelector("#setDlg").matches(":modal") && document.querySelector("#setDlg").getBoundingClientRect().width > 0'),true);
     await evalJs('document.querySelector("#setClose").click()');
     assert.equal(await evalJs('document.querySelectorAll(".lobby-practice a").length'),1);
-    assert.equal(await evalJs('document.querySelector("#lobbyResources a")===null'),true);
+    assert.equal(await evalJs(`document.querySelector('#lobbyResources [data-page="data/sidestep/"]') !== null`),true);
     assert.equal(await evalJs('document.querySelector(".lobby-resource-status").textContent'),dict[lang]['nav.resourcePending']);
     assert.equal(await evalJs('document.querySelector("#lobbyEnter").click(); document.querySelector("#appShell").dataset.view'),'practice');
     assert.equal(await evalJs('location.search'),'?view=practice');
@@ -303,6 +311,14 @@ let browser, server;
     await evalJs('document.querySelector("#readerArticle").shadowRoot.querySelector(".cards a").click()');
     await waitFor(readerTitle);
     assert.equal(await evalJs('new URL(location.href).searchParams.get("page")'),'guide/ewgf/');
+    await send('Emulation.setDeviceMetricsOverride',{width:360,height:800,deviceScaleFactor:1,mobile:true});
+    assert.ok(await evalJs(`(()=>{
+      const root=readerArticle.shadowRoot;
+      const link=root.querySelectorAll('a[data-section]')[1];
+      link.click();
+      return root.getElementById(link.dataset.section).getBoundingClientRect().top>=sidebar.getBoundingClientRect().bottom;
+    })()`),'mobile guide heading clears the sticky menu');
+    await send('Emulation.clearDeviceMetricsOverride');
     await evalJs('history.back()');
     await waitFor(readerTitle+`===${JSON.stringify(title)}`);
     await evalJs('document.querySelector("#setOpen").click()');
@@ -348,10 +364,139 @@ let browser, server;
   // QR is generated on demand, and must resolve from every locale to the shared root asset.
   await evalJs(`document.querySelector('#donateTop').click()`);await sleep(300);
   assert.ok(seen.includes('/donate-kakao.png'));
-  await evalJs(`document.querySelector('#donateClose').click();document.querySelector('#bgmBtn').click()`);await sleep(500);
-  await evalJs(`document.querySelector('#bgmNext').click()`);await sleep(500);
+  await evalJs(`document.querySelector('#donateClose').click()`);await sleep(500);
+  if(await evalJs(`bgmPlay.textContent.includes('▶')`)) await clickVisible('#bgmPlay');
+  await clickVisible('#bgmNext');await sleep(500);
   assert.ok(new Set(seen.filter(p=>p.startsWith('/bgm/')&&p.endsWith('.mp3'))).size>=2,'current and next BGM use root assets');
   assert.ok(seen.includes('/bgm/playlist.json'));assert.ok(seen.includes('/sfx/wave.mp3'));
+  await waitFor('window.testBgm && !testBgm.paused && testBgm.currentTime>0');
+  await evalJs("window.dataVisit={audio:testBgm,time:testBgm.currentTime}");
+  await clickVisible('#navData');
+  await waitFor("!!readerArticle.shadowRoot?.querySelector('.data-index a')");
+  assert.equal(await evalJs("navData.getAttribute('aria-current')"),'page');
+  let releaseReader;
+  readerModuleGate=new Promise(resolve=>{releaseReader=resolve;});
+  await evalJs("readerArticle.shadowRoot.querySelector('.data-index a').click()");
+  const shadow="document.getElementById('readerArticle').shadowRoot";
+  try{
+    await waitFor(shadow+"?.querySelector('.data-tabs')");
+    await evalJs(`${shadow}.querySelector('.data-tabs a[href$="#tiers"]').click()`);
+    assert.equal(await evalJs("location.hash"),'#tiers');
+  }finally{ releaseReader(); }
+  await waitFor(`${shadow}.querySelector('.data-tabs [aria-current=page]')?.hash==='#tiers'`);
+  assert.equal(await evalJs(`${shadow}.getElementById('tiers').hidden`),false);
+  assert.deepEqual(await evalJs("[navData.dataset.active,navGuide.dataset.active,navData.hasAttribute('aria-current')]"),['true','false',false]);
+  await evalJs(shadow+".querySelector('.tier-tile[data-inspect=Alisa]').click()");
+  assert.equal(await evalJs("location.hash==='#tiers' && "+shadow+".querySelector('.tier-tile.slot-0').dataset.inspect==='Alisa'"),true);
+  await evalJs('history.back()');
+  await waitFor(shadow+"?.querySelector('#characters')?.hidden===false");
+  await evalJs('history.forward()');
+  await waitFor(shadow+"?.querySelector('#tiers')?.hidden===false");
+  assert.equal(await evalJs(shadow+".querySelector('.tier-tile.slot-0').dataset.inspect"),'Alisa');
+  await evalJs(`{
+    const root=${shadow};
+    root.querySelector('#second-char').click();
+    root.querySelector('[data-pick=King]').click();
+    root.querySelector('.data-tabs [href$="#characters"]').click();
+    root.querySelector('[name=profile-height][value="4"]').click();
+    root.querySelector('.data-tabs [href$="#tiers"]').click();
+    root.querySelector('.tier-tile[data-inspect=Kazuya]').click();
+  }`);
+  for(const lang of ['en','ja','ko']){
+    await evalJs(`document.querySelector('#langSel [data-lang="${lang}"]').click()`);
+    await waitFor(`${shadow}?.querySelector('article[lang="${lang}"] .tabs-ready')`);
+    assert.deepEqual(await evalJs(`[location.hash,${shadow}.querySelector('.tier-tile.slot-0').dataset.inspect,${shadow}.querySelector('#second-char').value,${shadow}.querySelector('[name=profile-height]:checked').value]`),['#tiers','Kazuya','King','4']);
+  }
+  await evalJs(`{
+    const root=${shadow};
+    root.querySelector('.data-tabs [href$="#by-height"]').click();
+    const set=(id,value,event)=>{
+      const input=root.getElementById(id);
+      input.value=value;
+      input.dispatchEvent(new Event(event));
+    };
+    set('choose-height','3','change');
+    root.querySelector('.sweep-panel summary').click();
+    set('sweep-dir','ccw_cm','change');
+    set('sweep-offset','34','input');
+  }`);
+  const sweepReadout=`(()=>{
+    const root=${shadow};
+    return [location.hash,root.getElementById('choose-height').value,root.querySelector('.sweep-panel').open,
+      root.getElementById('sweep-dir').value,root.getElementById('sweep-offset').value,
+      root.getElementById('offset-label').textContent,root.querySelector('#sweep-grid [data-inspect=Kazuya]').classList.contains('hit')];
+  })()`;
+  for(const lang of ['en','ko']){
+    await evalJs(`document.querySelector('#langSel [data-lang="${lang}"]').click()`);
+    await waitFor(`${shadow}?.querySelector('article[lang="${lang}"] .tabs-ready')`);
+    assert.deepEqual(await evalJs(sweepReadout),['#by-height','3',true,'ccw_cm','34','34 cm',true]);
+  }
+  await evalJs(`{
+    const root=${shadow};
+    root.querySelector('.data-tabs [href$="#first-hit"]').click();
+    root.querySelector('button[data-hit-part="leftHand"]').click();
+  }`);
+  for(const [lang,label] of [['en','Left hand'],['ko','왼손']]){
+    await evalJs(`document.querySelector('#langSel [data-lang="${lang}"]').click()`);
+    await waitFor(`${shadow}?.querySelector('article[lang="${lang}"] .tabs-ready')`);
+    assert.deepEqual(await evalJs(`(()=>{
+      const root=${shadow};
+      return [location.hash,root.getElementById('hit-height').value,
+        root.querySelector('.hit-map .active').dataset.hitPart,
+        root.querySelector('.part-options [aria-pressed=true]').dataset.hitPart,
+        root.querySelector('.hit-read strong').textContent,root.querySelector('.hit-read b').textContent];
+    })()`),['#first-hit','middle','leftHand','leftHand',label,'1 / 86']);
+  }
+  await evalJs(`{
+    const root=${shadow};
+    root.querySelector('.data-tabs [href$="#characters"]').click();
+    root.querySelector('[data-plot=direction]').click();
+    root.querySelector('.data-tabs [href$="#overall"]').click();
+    const search=root.getElementById('char-search');
+    search.value='Kazuya';
+    search.dispatchEvent(new Event('input'));
+    root.querySelector('#overall details summary').click();
+    root.querySelector('[data-sort=height2]').click();
+    root.querySelector('[data-sort=height2]').click();
+  }`);
+  for(const lang of ['en','ko']){
+    await evalJs(`document.querySelector('#langSel [data-lang="${lang}"]').click()`);
+    await waitFor(`${shadow}?.querySelector('article[lang="${lang}"] .tabs-ready')`);
+    assert.deepEqual(await evalJs(`(()=>{
+      const root=${shadow}, sorted=root.querySelector('#overall-table th[aria-sort]');
+      return [location.hash,root.querySelector('[data-plot][aria-pressed=true]').dataset.plot,
+        root.querySelectorAll('#main-plot .direction-plot [data-dot]').length, root.getElementById('char-search').value,
+        sorted.querySelector('button').dataset.sort,sorted.getAttribute('aria-sort'),root.querySelector('#overall details').open,
+        [...root.querySelectorAll('#overall-table tbody tr')].map(row=>row.querySelector('[data-character]').dataset.character)];
+    })()`),['#overall','direction',43,'Kazuya','height2','ascending',true,['Kazuya']]);
+  }
+  await evalJs(`{
+    const root=${shadow};
+    root.querySelector('.data-tabs [href$="#motion"]').click();
+    const metric=root.getElementById('motion-metric'), frame=root.getElementById('body-frame');
+    metric.value='angle_deg_end';
+    metric.dispatchEvent(new Event('change'));
+    frame.value='4';
+    frame.dispatchEvent(new Event('input'));
+  }`);
+  const motionReadout=`(()=>{
+    const root=${shadow};
+    return [location.hash,root.getElementById('motion-metric').value,root.getElementById('body-frame').value,
+      root.getElementById('frame-label').textContent,root.querySelector('#motion-bars b').textContent,
+      [...root.querySelectorAll('#body-bars b')].map(b=>b.textContent),
+      root.querySelector('#frame-plot .active-height').getAttribute('d')];
+  })()`;
+  const beforeTranslation=await evalJs(motionReadout);
+  assert.deepEqual(beforeTranslation.slice(0,4),['#motion','angle_deg_end','4','4F']);
+  assert.match(beforeTranslation[4],/°$/);
+  await evalJs(`document.querySelector('#langSel [data-lang="en"]').click()`);
+  await waitFor(`${shadow}?.querySelector('article[lang="en"] .tabs-ready')`);
+  assert.deepEqual(await evalJs(motionReadout),beforeTranslation);
+  await evalJs(`document.querySelector('#navTree [data-page="data/sidestep/"]').click()`);
+  assert.deepEqual(await evalJs(`[location.hash,${shadow}.querySelector('.data-tabs [aria-current]').hash,${shadow}.querySelector('#characters').hidden]`),['','#characters',false]);
+  await evalJs("document.getElementById('readerBack').click()");
+  await waitFor(view+"==='practice'");
+  assert.equal(await evalJs("window.dataVisit?.audio===window.testBgm && !testBgm.paused && testBgm.currentTime>dataVisit.time"),true);
   const guides={free:'guide/',wave:'guide/wave-dash/',wsc:'guide/wsc/',giwon:'guide/giwon-link/',rush:'guide/ewgf/',backdash:'guide/backdash/',wave10:'guide/wave-dash/',wave5:'guide/wave-dash/',rush30:'guide/ewgf/',bd10:'guide/backdash/'}; // ewgf20·combo10 are switched off; a name with a digit is a challenge, picked in the 도전 모드 window (결정 38(challenge-mode))
   for(const lang of ['ko','en','ja']){
     await evalJs(`document.querySelector('#langSel button[data-lang="${lang}"]').click()`);
@@ -362,6 +507,39 @@ let browser, server;
     const links=await evalJs('[...document.querySelectorAll("[data-page]")].map(a=>({href:a.href,slug:a.dataset.page}))');
     for(const link of links)assert.equal(link.href,base+'/'+lang+'/'+link.slug);
   }
+  await send('Emulation.setDeviceMetricsOverride',{width:360,height:805,deviceScaleFactor:1,mobile:true});
+  const titleBounds=id=>evalJs(`(()=>{
+    const title=${shadow}.getElementById(${JSON.stringify(id)}).querySelector('h2').getBoundingClientRect();
+    return {top:title.top,bottom:title.bottom,menu:sidebar.getBoundingClientRect().bottom,height:innerHeight};
+  })()`);
+  for(const id of ['by-height','overall','tiers']){
+    await navigate(base+'/ko/data/',100);
+    await navigate(base+'/ko/?page=data%2Fsidestep%2F#'+id);
+    await waitFor(`${shadow}?.querySelector('.tabs-ready .data-tabs [aria-current]')?.hash==='#${id}'`);
+    const bounds=await titleBounds(id);
+    assert.ok(bounds.top>=bounds.menu && bounds.bottom<=bounds.height,id+' '+JSON.stringify(bounds));
+  }
+  // A fresh document forces the browser to request the module again.
+  await send('Network.setBlockedURLs',{urls:[...externalUrls,'*/data-assets/sidestep/reader.mjs']});
+  await send('Emulation.setDeviceMetricsOverride',{width:360,height:800,deviceScaleFactor:1,mobile:true});
+  await navigate(base+'/ko/?view=practice');
+  await evalJs(`window.practiceMarker=1; document.querySelector('#navTree [data-page="data/sidestep/"]').click()`);
+  await waitFor(`readerStatus.textContent===${JSON.stringify(dict.ko['nav.staticReader'])}`);
+  assert.ok(await evalJs(`readerFallback.hidden && ${shadow}.querySelectorAll('#overall-table tbody tr').length===43`));
+  await evalJs(`${shadow}.querySelector('.data-tabs [href$="#by-height"]').click()`);
+  assert.ok(await evalJs(`(()=>{
+    const top=${shadow}.getElementById('by-height').getBoundingClientRect().top;
+    return top>=sidebar.getBoundingClientRect().bottom && top<innerHeight;
+  })()`),'static section clears the sticky mobile menu');
+  await evalJs(`${shadow}.querySelector('.data-tabs [href$="#conditions"]').click()`);
+  assert.ok(await evalJs(`${shadow}.getElementById('conditions').getBoundingClientRect().top<innerHeight && window.practiceMarker===1`));
+  await evalJs("readerBack.click()");
+  assert.equal(await evalJs(view),'practice');
+  await send('Emulation.setDeviceMetricsOverride',{width:360,height:805,deviceScaleFactor:1,mobile:true});
+  await navigate(base+'/ko/?page=data%2Fsidestep%2F#conditions');
+  await waitFor(`readerStatus.textContent===${JSON.stringify(dict.ko['nav.staticReader'])}`);
+  const bounds=await titleBounds('conditions');
+  assert.ok(bounds.top>=bounds.menu && bounds.bottom<=bounds.height,JSON.stringify(bounds));
   assert.deepEqual(missing,[]);
   const errors=browser.errors.filter(e=>!e.includes('ERR_BLOCKED_BY_CLIENT'));
   assert.deepEqual(errors,[]);

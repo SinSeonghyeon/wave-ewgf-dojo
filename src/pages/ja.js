@@ -5,6 +5,9 @@ module.exports = {
   ui: {
     siteName: '三島道場',
     practice: '練習する',
+    data: 'データ',
+    dataLead: '三島道場で実測した鉄拳のデータをテーマ別に掲載しています。',
+    contents: 'この記事の目次',
     guides: 'ガイド',
     privacy: 'プライバシーポリシー',
     about: 'サイトについて・お問い合わせ',
@@ -618,4 +621,5 @@ module.exports = {
   ],
 };
 
+module.exports.pages.push(...require('./data')('ja',module.exports.ui));
 require('./pageviews')(module.exports.pages);

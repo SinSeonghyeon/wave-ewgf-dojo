@@ -5,6 +5,9 @@ module.exports = {
   ui: {
     siteName: 'Mishima Dojo',
     practice: 'Practice',
+    data: 'Data',
+    dataLead: 'Explore Tekken measurements by topic, recorded at Mishima Dojo.',
+    contents: 'On this page',
     guides: 'Guides',
     privacy: 'Privacy policy',
     about: 'About & contact',
@@ -618,4 +621,5 @@ module.exports = {
   ],
 };
 
+module.exports.pages.push(...require('./data')('en',module.exports.ui));
 require('./pageviews')(module.exports.pages);

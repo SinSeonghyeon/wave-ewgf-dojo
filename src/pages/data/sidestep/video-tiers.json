@@ -1,0 +1,87 @@
+[
+  {
+    "tier": "S",
+    "minimum": 120,
+    "members": [
+      "Lili",
+      "Alisa"
+    ]
+  },
+  {
+    "tier": "A",
+    "minimum": 97.5,
+    "members": [
+      "Lidia",
+      "Azucena",
+      "Feng",
+      "Leo",
+      "Armor King",
+      "Heihachi"
+    ]
+  },
+  {
+    "tier": "B",
+    "minimum": 95,
+    "members": [
+      "Miary Zo",
+      "Dragunov",
+      "Reina",
+      "Nina",
+      "King",
+      "Paul"
+    ]
+  },
+  {
+    "tier": "C",
+    "minimum": 90.5,
+    "members": [
+      "Shaheen",
+      "Bryan",
+      "Jin",
+      "Anna",
+      "Clive",
+      "Eddy",
+      "Kunimitsu",
+      "Devil Jin",
+      "Asuka",
+      "Steve"
+    ]
+  },
+  {
+    "tier": "D",
+    "minimum": 84.5,
+    "members": [
+      "Kazuya",
+      "Claudio",
+      "Raven",
+      "Jun",
+      "Law",
+      "Hwoarang",
+      "Lee",
+      "Victor",
+      "Bob",
+      "Zafina"
+    ]
+  },
+  {
+    "tier": "E",
+    "minimum": 60,
+    "members": [
+      "Roger Jr.",
+      "Leroy",
+      "Xiaoyu",
+      "Lars",
+      "Yoshimitsu",
+      "Fahkumram"
+    ]
+  },
+  {
+    "tier": "F",
+    "minimum": 0,
+    "members": [
+      "Jack-8",
+      "Kuma",
+      "Panda"
+    ]
+  }
+]

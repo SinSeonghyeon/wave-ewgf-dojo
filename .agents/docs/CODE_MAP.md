@@ -14,10 +14,20 @@
 - 언어별 페이지 규칙(canonical·hreflang·`PAGE_LANG`·`ASSET_ROOT`)은 [LOCALIZED_PAGES.md](LOCALIZED_PAGES.md)와 아래 "언어별 페이지" 절.
 - 시간 기준 `FRAME = 1000/60`. 키보드는 `event.timeStamp`, 패드는 `gamepad.timestamp`(0/NaN/과거값이면 폴링 시각, `padLastT`로 단조 유지).
 
+데이터 목록은 `src/pages/data/index.js`의 자료 목록에서 생성한다. 횡신 원자료·번역·표·페이지는 `src/pages/data/sidestep/`에 모으며 `tools/build-site.js`가 언어별 HTML에 조립한다. 앱 안에서는 35-site-nav의 공통 리더가 횡신 글을 열 때 정적 페이지와 같은 브라우저 모듈 data-assets/sidestep/reader.mjs를 불러온다.
+
 ## 파일 지도
 
 | 파일 | 내용 |
 |---|---|
+| `src/pages/data/index.js` | 등록된 실측 글로 언어별 자료 목록 생성 |
+| `src/pages/data/sidestep/index.js` · `src/pages/data/sidestep/browser/tables.mjs` | 횡신 페이지, 정적 표와 검색·정렬·비교 |
+| `src/pages/data/sidestep/browser/reader.mjs` | 정적 페이지와 앱 리더의 공통 진입점, 탭·캐릭터 선택과 차트 조작 |
+| `src/pages/data/sidestep/ko.json` · `src/pages/data/sidestep/en.json` · `src/pages/data/sidestep/ja.json` | 횡신 페이지 번역 |
+| `src/pages/data/sidestep/browser/explore.mjs` · `src/pages/data/sidestep/kazuya-ssl-mm.json` | 순위선·방향 산점도·5단 분포, 시험선 재생, 피격 부위 선택도와 영상 S03 프레임별 이동 차트(mm 원자료) |
+| `src/pages/data/sidestep/portraits.webp` · `src/pages/data/sidestep/portrait-order.json` | 영상의 직접 캡처 초상화 시트와 캐릭터 순서 |
+| `src/pages/data/sidestep/video-tiers.json` | 횡신편 S01에 표시한 등급 순서·경계·캐릭터 배치 |
+| `src/pages/data/sidestep/sidestep-data.json` | 공개용 원자료 사본 |
 | `src/app.html` | `<head>`(SEO·OG·JSON-LD·AdSense·폰트), 정적 마크업(모든 대화상자 포함), include 순서 |
 | `src/style.css` | 스타일 전부. 색 토큰은 `:root`에만(결정 5) |
 | `src/i18n/ko.js` · `en.js` · `ja.js` | `I18N_KO/EN/JA` 사전. 세 파일은 같은 키(테스트가 검사). 공지 문구 `notice.*`도 여기 |

@@ -125,13 +125,26 @@ function contentPage(source, lang, slug, all=contentSources()){
   const video=page.video?`<figure class="video"><div class="video-frame"><iframe src="https://www.youtube-nocookie.com/embed/${page.video.id}" title="${escape(page.video.title)}" loading="lazy" allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>
 <figcaption>▶ ${escape(page.video.title)}${page.videoNote?' · '+escape(page.videoNote):''} · <a href="https://www.youtube.com/watch?v=${page.video.id}" target="_blank" rel="noopener">${escape(ui.watch)}</a></figcaption></figure>\n`:'';
   const body=page.body.trim().replace(/href="@([^"]*)"/g,(_,target)=>`href="${at(target)}"`);
-  const nav=[['',ui.practice],['guide/',ui.guides],['about/',ui.about],['privacy/',ui.privacy]]
+  const nav=[['',ui.practice],['guide/',ui.guides],['data/',ui.data],['about/',ui.about],['privacy/',ui.privacy]]
     .map(([t,label])=>`<a href="${at(t)}"${t===slug?' aria-current="page"':''}>${escape(label)}</a>`).join('\n');
   const langs=LANGS.map(l=>`<a href="${rel(l+'/'+slug)}" hreflang="${l}" lang="${l}"${l===lang?' aria-current="true"':''}>${LANG_NAMES[l]}</a>`).join('');
   const others=slugs.filter(s=>s.startsWith('guide/')&&s!=='guide/'&&s!==slug).map(s=>copy.pages.find(p=>p.slug===s));
   const cta=`<p><a class="cta" href="${at('')}">${escape(ui.open)}</a></p>`;
   const next=isGuide?`<div class="next">${cta}\n<p>${escape(ui.next)}</p>\n<ul>${others.map(p=>`<li><a href="${at(p.slug)}">${escape(p.title)}</a></li>`).join('')}</ul></div>`
     :slug==='guide/'?cta:'';
+  let articleBody=video+body+next;
+  if(isGuide || slug==='about/' || slug==='privacy/'){
+    const sections=[];
+    const prose=body.replace(/<h2>([^<]+)<\/h2>/g,(_,heading)=>{
+      const id='section-'+(sections.length+1);
+      sections.push(`<li><a href="#${id}" data-section="${id}">${heading}</a></li>`);
+      return `<h2 id="${id}" tabindex="-1">${heading}</h2>`;
+    });
+    const contents=`<nav class="chapter-nav" aria-label="${escape(ui.contents)}"><h2>${escape(ui.contents)}</h2><ol>${sections.join('')}</ol></nav>`;
+    const media=video?`<div class="chapter-video">${video}</div>`:'';
+    const related=next?`<aside class="chapter-media">${next}</aside>`:'';
+    articleBody=`<div class="chapter-layout">${contents}${media}<div class="chapter-copy">${prose}</div>${related}</div>`;
+  }
   return `<!doctype html>
 <!-- 미시마 도장 (Mishima Dojo) © 2026 master_shin. All rights reserved. Not open source: see LICENSE in the repository. -->
 <html lang="${lang}">
@@ -168,8 +181,7 @@ ${isGuide?`<p class="crumbs"><a href="${at('guide/')}">${escape(ui.home)}</a> �
 <h1>${escape(page.title)}</h1>
 <p class="lead">${escape(page.lead)}</p>
 <p class="meta">${escape(ui.updated)}: ${page.updated}</p>
-${video}${body}
-${next}
+${articleBody}
 </article>
 <footer>
 <p>${nav.replace(/\n/g,' · ')}</p>
@@ -208,6 +220,8 @@ function buildSite(outDir=path.join(ROOT,'_site')){
   for(const lang of LANGS)write(lang+'/index.html',localizedPage(source,lang));
   const content=contentSources();
   for(const lang of LANGS)for(const slug of content.slugs)write(lang+'/'+slug+'index.html',contentPage(source,lang,slug,content));
+  fs.cpSync(path.join(ROOT,'src/pages/data/sidestep/browser'),path.join(output,'data-assets/sidestep'),{recursive:true});
+  write('data-assets/sidestep/portraits.webp',fs.readFileSync(path.join(ROOT,'src/pages/data/sidestep/portraits.webp')));
   write('sitemap.xml',sitemap(source,content));
   for(const name of fs.readdirSync(ROOT)){
     if(/^(?:CNAME|LICENSE|ads\.txt|robots\.txt|favicon\.png|og\.png|donate-kakao\.png|google[\w]+\.html|naver[\w]+\.html)$/.test(name))

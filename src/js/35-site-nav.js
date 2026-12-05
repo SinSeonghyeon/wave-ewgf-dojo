@@ -4,6 +4,8 @@ let activeReaderPage = '';
 let loadedReaderPage = '';
 let readerReturnView = 'lobby';
 let readerRequest;
+let readerControls;
+let readerSelection;
 let readerSourcePage = '';
 let popularPages;
 let popularStatus = 'nav.loading';
@@ -20,15 +22,16 @@ function setSidebar(expanded) {
 }
 
 function renderSiteSelection() {
-  for (const id of ['navLobby', 'navPractice', 'navGuide']) {
+  for (const id of ['navLobby', 'navPractice', 'navGuide', 'navData']) {
     const link = $(id);
     const view = id==='navLobby' ? 'lobby' : id==='navPractice' ? 'practice' : 'reader';
-    link.dataset.active = String(view===siteView);
-    if (view===siteView && (view!=='reader' || activeReaderPage==='guide/')) link.setAttribute('aria-current', 'page');
+    const category = link.dataset.page;
+    link.dataset.active = String(view===siteView && (!category || activeReaderPage.startsWith(category)));
+    if (view===siteView && (!category || activeReaderPage===category)) link.setAttribute('aria-current', 'page');
     else link.removeAttribute('aria-current');
   }
   for (const link of $('navTree').querySelectorAll('[data-page]')) {
-    if (link.dataset.page===activeReaderPage && activeReaderPage!=='guide/') {
+    if (link.dataset.page===activeReaderPage && activeReaderPage!=='guide/' && activeReaderPage!=='data/') {
       link.setAttribute('aria-current', 'page');
       for (let branch=link.closest('details'); branch; branch=branch.parentElement.closest('details')) branch.open = true;
     } else link.removeAttribute('aria-current');
@@ -52,6 +55,8 @@ function setSiteView(view, firstVisit = false) {
   }
   if (view!=='reader' && activeReaderPage) {
     readerRequest?.abort();
+    readerControls = undefined;
+    readerSelection = undefined;
     activeReaderPage = '';
     loadedReaderPage = '';
     $('readerArticle').shadowRoot?.replaceChildren();
@@ -125,9 +130,21 @@ async function loadPopularPages() {
   }
 }
 
+function scrollReaderSection(target) {
+  $('readerArticle').style.setProperty('--reader-menu-height', $('sidebar').getBoundingClientRect().height+'px');
+  target.scrollIntoView({block:'start'});
+}
+
+function scrollReaderHash(root) {
+  const target = root.getElementById(location.hash.slice(1));
+  if (target?.matches('#sidestep > section')) scrollReaderSection(target);
+}
+
 async function openReader(page, {focus = true, source = visiblePage(), returnView = readerReturnView} = {}) {
   readerSourcePage = source;
   readerRequest?.abort();
+  readerSelection = page===activeReaderPage ? readerControls?.selection() ?? readerSelection : undefined;
+  readerControls = undefined;
   const controller = readerRequest = new AbortController();
   readerReturnView = returnView;
   activeReaderPage = page;
@@ -158,6 +175,11 @@ async function openReader(page, {focus = true, source = visiblePage(), returnVie
     article.querySelectorAll('script').forEach(script=>script.remove());
     article.querySelectorAll('a[href]').forEach(a=>{ a.href = new URL(a.getAttribute('href'), url).href; });
     article.lang = store.lang;
+    const assets = new URL(ASSET_ROOT+'data-assets/sidestep/', location.href);
+    if (page==='data/sidestep/') {
+      article.style.setProperty('--sidestep-portraits', 'url("'+new URL('portraits.webp', assets).href+'")');
+      for (const link of article.querySelectorAll('.data-tabs a')) link.dataset.section = link.hash.slice(1);
+    }
     root.append($('readerStyles').content.cloneNode(true), article);
     loadedReaderPage = page;
     status.textContent = '';
@@ -165,6 +187,17 @@ async function openReader(page, {focus = true, source = visiblePage(), returnVie
     if (focus) {
       const title = article.querySelector('h1');
       if (title) { title.tabIndex = -1; title.focus({preventScroll:true}); }
+    }
+    if (page==='data/sidestep/') {
+      try {
+        const interactive = await import(new URL('reader.mjs', assets).href);
+        if (controller.signal.aborted) return;
+        readerControls = interactive.mount(root,controller.signal,readerSelection);
+      } catch {
+        if (controller.signal.aborted) return;
+        status.textContent = T('nav.staticReader');
+      }
+      scrollReaderHash(root);
     }
   } catch {
     if (controller.signal.aborted) return;
@@ -189,6 +222,11 @@ function showSiteLocation(firstVisit = false, startFree = false) {
   const practiceAnchor = ['#practiceView','#histCard','#bestsCard','#boardCard'].includes(hash);
   const page = query.get('page');
   if (!lobbyAnchor && !practiceAnchor && readerPages.includes(page)) {
+    if (siteView==='reader' && loadedReaderPage===page && activeReaderPage===page && $('readerArticle').shadowRoot?.querySelector('article')?.lang===store.lang) {
+      if (readerControls) readerControls.syncLocation();
+      else scrollReaderHash($('readerArticle').shadowRoot);
+      return;
+    }
     const returnView = window.history.state?.readerReturnView==='practice' ? 'practice' : 'lobby';
     openReader(page, {focus:!firstVisit, source:firstVisit ? '' : visiblePage(), returnView});
     return;
@@ -266,6 +304,16 @@ $('appShell').addEventListener('click', event => {
       event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
   const link = event.composedPath()[0].closest?.('a');
   if (!link || link.target || link=== $('readerFallback')) return;
+  if (siteView==='reader' && link.dataset.section) {
+    const heading=$('readerArticle').shadowRoot?.getElementById(link.dataset.section);
+    if(heading){
+      event.preventDefault();
+      if (link.closest('.data-tabs') && location.hash!==link.hash) window.history.pushState(window.history.state,'',link.hash);
+      heading.focus({preventScroll:true});
+      scrollReaderSection(heading);
+      return;
+    }
+  }
   let page = link.dataset.page;
   let practice = 'practice' in link.dataset;
   const lobby = 'lobby' in link.dataset;
