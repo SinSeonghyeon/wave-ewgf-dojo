@@ -33,12 +33,42 @@ async function smoke() {
     assert.ok(await evalJs("document.querySelector('#height-results details').open"));
     await send('Network.setBlockedURLs',{urls:['https://*']});
     for(const lang of ['ko','en','ja']){
+      await send('Emulation.setDeviceMetricsOverride',{width:320,height:805,deviceScaleFactor:1,mobile:true});
+      await navigate(base+'/'+lang+'/?page=data%2Fsidestep%2F#characters');
+      const buttonsFit=await evalJs(`(()=>{
+        const controls=document.querySelector('#readerArticle').shadowRoot.querySelector('.plot-controls');
+        const panel=controls.closest('.graph-panel').getBoundingClientRect();
+        const buttons=[...controls.querySelectorAll('button')];
+        return buttons.length===3 && buttons.every(button=>{
+          const rect=button.getBoundingClientRect();
+          return rect.width>0 && rect.left>=panel.left && rect.right<=panel.right;
+        });
+      })()`);
+      assert.ok(buttonsFit,lang+' chart buttons fit the 320px reader panel');
       await send('Emulation.setDeviceMetricsOverride',{width:360,height:800,deviceScaleFactor:1,mobile:true});
       await navigate(base+'/'+lang+'/data/sidestep/');
       const t=require(`../src/pages/data/sidestep/${lang}.json`);
       assert.ok(await evalJs("document.querySelector('#choose-height').matches(':enabled')"));
       const name=c=>lang==='ja'?t.names[c.id]:c[lang];
       assert.equal(await evalJs("document.querySelector('#characters').hidden"),false);
+      const widths=await evalJs(`(async()=>{
+        const firstBars=()=>[...document.querySelectorAll('#distance-chart .series-0 i')];
+        await Promise.all(firstBars().flatMap(bar=>bar.getAnimations().map(animation=>animation.finished)));
+        const measure=()=>firstBars().map(bar=>bar.getBoundingClientRect().width);
+        const initial=measure();
+        document.querySelector('#second-char').click();
+        document.querySelector('#clear-partner').click();
+        const alone=measure();
+        document.querySelector('#second-char').click();
+        document.querySelector('[data-pick=Alisa]').click();
+        return [initial,alone,measure()];
+      })()`);
+      assert.equal(widths[0].length,2);
+      assert.ok(widths[0][1]>0);
+      for(const changed of widths.slice(1)){
+        assert.equal(changed.length,2);
+        assert.ok(changed.every((width,i)=>Math.abs(width-widths[0][i])<1),lang+' first SSL and SSR retain their widths when removing and adding a partner');
+      }
       await evalJs("document.querySelector('#first-char').click()");
       for(const [query,expected] of [['  kAZu  ',['Kazuya']],['카즈야',['Kazuya']],['一八',['Kazuya']],['xyz-no-match',[]],['   ',source.chars.map(c=>c.id)]]){
         await set('#tile-search',query,'input');

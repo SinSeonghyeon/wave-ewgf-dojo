@@ -14,6 +14,7 @@
     --brand:'Nanum Brush Script','Black Han Sans',serif;
     --body:'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif;
     --mono:'JetBrains Mono','Cascadia Mono',Consolas,monospace;
+    --data-first:#f3bf76; --data-second:#6ad7cb;
     --publication-width:1560px; --app-gutter:clamp(14px,2.8vw,48px);
     --scene-height:clamp(465px,52vh,510px);
     color-scheme:dark;

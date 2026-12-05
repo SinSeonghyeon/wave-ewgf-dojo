@@ -12,7 +12,18 @@ export function mount(root,signal,selection) {
   const drawChart=()=>{
     const height=Number(root.querySelector('[name="profile-height"]:checked').value);
     el('score-distribution').innerHTML=distribution(data,t,selectedChars(),height);
-    el('distance-chart').innerHTML=distanceChart(data,t,selectedChars(),height);
+    const chart=el('distance-chart');
+    const bars=()=>chart.querySelectorAll('[data-bar]');
+    const previous=new Map([...bars()].map(bar=>[bar.dataset.bar,getComputedStyle(bar).width]));
+    chart.innerHTML=distanceChart(data,t,selectedChars(),height);
+    if(!matchMedia('(prefers-reduced-motion: reduce)').matches && chart.getBoundingClientRect().width){
+      bars().forEach(bar=>{
+        const from=previous.get(bar.dataset.bar) ?? '0px';
+        if(from!==getComputedStyle(bar).width){
+          bar.animate([{width:from},{width:bar.style.width}],{duration:300,easing:'ease-out'});
+        }
+      });
+    }
   };
   const drawSweep=()=>{
     const i=Number(el('choose-height').value), field=el('sweep-dir').value, range=el('sweep-offset');
@@ -73,7 +84,10 @@ export function mount(root,signal,selection) {
     const chars=selectedChars();
     for(const [i,slot] of ['first','second'].entries()){
       const c=chars[i];
-      el(slot+'-record').textContent=c?'#'+c.rank+' · '+c.total_cm+' cm':'';
+      el(slot+'-rank').textContent=c?'#'+c.rank:'';
+      const record=el(slot+'-record');
+      record.hidden=!c;
+      if(c) record.querySelector('b').textContent=c.total_cm;
     }
     el('first-name').textContent=chars[0].name;
     el('second-name').textContent=chars[1]?.name || t.none;

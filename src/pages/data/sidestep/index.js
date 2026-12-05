@@ -28,7 +28,7 @@ module.exports = function sidestep(lang) {
   ]));
   const headings=[['rank',t.rank],['name',t.name],['total_cm',t.total],...t.heights.map((name,i)=>['height'+i,name])];
   const tabs=[['characters',t.compareTab],['tiers',t.tierTab],['overall',t.ranking],['by-height',t.heightTab],['motion',t.motionTab],['first-hit',t.hits],['conditions',t.method]];
-  const trigger=(slot,c,label)=>`<button type="button" id="${slot}-char" value="${c.id}" class="fighter-pick" aria-haspopup="dialog" aria-controls="roster-dialog"><span id="${slot}-face">${face(c)}</span><small>${label}</small><strong id="${slot}-name">${c.name}</strong><span class="pick-record" id="${slot}-record">#${c.rank} · ${c.total_cm} cm</span><span class="pick-action">${t.change} ▾</span></button>`;
+  const trigger=(slot,c,label)=>`<button type="button" id="${slot}-char" value="${c.id}" class="fighter-pick" aria-haspopup="dialog" aria-controls="roster-dialog"><span id="${slot}-face">${face(c)}</span><small>${label}</small><strong id="${slot}-name">${c.name}</strong><span class="pick-rank" id="${slot}-rank">#${c.rank}</span><span class="pick-record" id="${slot}-record"><small>${t.total}</small><b>${c.total_cm}</b> cm</span><span class="pick-action" aria-label="${t.change}" title="${t.change}">⌄</span></button>`;
   const fighters=new Map(data.chars.map(c=>[c.id,c]));
   const tierRows=tiers.map(({tier,minimum,members},i)=>{
     const cutoff=minimum?`≥ ${minimum}`:`&lt; ${tiers[i-1].minimum}`;

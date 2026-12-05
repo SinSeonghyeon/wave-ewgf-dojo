@@ -8,7 +8,7 @@ export function distanceChart(data,t,chars,index) {
   const scale=Math.max(...data.chars.flatMap(c=>[...c.cw_cm,...c.ccw_cm]));
   const group=(label,field)=>`<div class="chart-group"><strong>${label}</strong>${chars.map((c,i)=>{
     const value=c[field][index];
-    return `<div class="chart-row series-${i}"><span>${c.name}</span><span class="chart-track"><i style="width:${100*value/scale}%"></i></span><b>${value} cm</b></div>`;
+    return `<div class="chart-row series-${i}"><span>${c.name}</span><span class="chart-track"><i data-bar="${field}-${i}" style="width:${100*value/scale}%"></i></span><b>${value} cm</b></div>`;
   }).join('')}</div>`;
   return `<p class="chart-caption"><strong>${t.heights[index]} · ${h.height_cm} cm</strong><span>${t.frame} · ${h.sidestep_frame}F</span></p>
     ${group(t.cw,'cw_cm')}${group(t.ccw,'ccw_cm')}`;

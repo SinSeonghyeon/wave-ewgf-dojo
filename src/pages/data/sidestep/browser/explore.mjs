@@ -8,7 +8,7 @@ export function standingChart(data,t,selected,query,height=null) {
   list.sort((a,b)=>rank(a)-rank(b));
   return list.map(c=>{
     const slot=selected.findIndex(p=>p.id===c.id);
-    return `<button type="button" class="standing slot-${slot}" data-inspect="${c.id}" aria-pressed="${slot>=0}"><small>#${rank(c)}</small>${face(c)}<span>${c.name}</span><i><em style="width:${100*score(c)/max}%"></em></i><b>${score(c)} cm</b></button>`;
+    return `<button type="button" class="standing slot-${slot}" style="--score:${100*score(c)/max}%" title="#${rank(c)} · ${c.name} · ${score(c)} cm" data-inspect="${c.id}" aria-pressed="${slot>=0}"><small>#${rank(c)}</small>${face(c)}<span class="standing-name">${c.name}</span><i><em data-score="${score(c)}"></em></i><b>${score(c)} cm</b></button>`;
   }).join('') || `<p>${t.empty}</p>`;
 }
 
@@ -100,14 +100,15 @@ export function heightMap(data,t,selected,i) {
 }
 
 export function rankLines(data,t,selected,index) {
-  const x=i=>38+i*61, y=rank=>26+(rank-1)*146/(data.characters-1);
+  const x=i=>34+i*72, y=rank=>19+(rank-1)*137/(data.characters-1);
   const line=c=>c.height_rank.map((rank,i)=>`${x(i)},${y(rank)}`).join(' ');
   const background=data.chars.map(c=>`<polyline data-dot="${c.id}" points="${line(c)}"><title>${c.name}</title></polyline>`).join('');
   const foreground=selected.map((c,slot)=>`<g class="line-${slot}"><polyline points="${line(c)}"/>${c.height_rank.map((rank,i)=>`<circle data-dot="${c.id}" data-height="${i}" cx="${x(i)}" cy="${y(rank)}" r="${i===index?5:3}"><title>${c.name} · ${t.heights[i]} · #${rank}</title></circle>`).join('')}</g>`).join('');
-  return `<h3>${t.rankTrend}</h3><p>${t.rankHint}</p><svg class="rank-lines" role="img" aria-label="${t.rankTrend}" viewBox="0 0 310 200">
-  ${[1,10,20,30,40].map(n=>`<path class="rank-grid" d="M38 ${y(n)}H282"/><text x="31" y="${y(n)+3}" text-anchor="end">#${n}</text>`).join('')}
-  <path class="active-height" d="M${x(index)} 20V174"/>
-  ${background}${foreground}${data.heights.map((h,i)=>`<text x="${x(i)}" y="192" text-anchor="middle">${h.height_cm}</text>`).join('')}</svg>
+  return `<h3>${t.rankTrend}</h3><p>${t.rankHint}</p><svg class="rank-lines" role="img" aria-label="${t.rankTrend}" viewBox="0 0 346 182">
+  <rect class="rank-band" x="${x(index)-12}" y="12" width="24" height="151" rx="5"/>
+  ${[1,10,20,30,40].map(n=>`<path class="rank-grid" d="M34 ${y(n)}H322"/><text x="26" y="${y(n)+3}" text-anchor="end">#${n}</text>`).join('')}
+  <path class="active-height" d="M${x(index)} 15V158"/>
+  ${background}${foreground}${data.heights.map((h,i)=>`<text x="${x(i)}" y="177" text-anchor="middle">${h.height_cm}</text>`).join('')}</svg>
   <small>${t.height} (cm)</small><p class="chart-key">${selected.map((c,slot)=>`<span class="slot-${slot}">${c.name} · ${t.heights[index]} #${c.height_rank[index]}</span>`).join('')}</p>`;
 }
 
