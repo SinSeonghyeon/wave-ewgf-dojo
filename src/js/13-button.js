@@ -25,9 +25,16 @@ const movesOff = () => charOf().moves.filter(k => !moveOn(k));
 function commandButton(n,t){
   giwonResolve(); // one staged RP at a time; a second button is a separate input
   if(wsc.active&&wsc.active.back!=null){ wscButton(n,t); endCommand(); return; }
-  if(!charOf().legacy){ if(charOf().tj) tjButton(n,t); else jfButton(n,t); return; } // 결정 34(char-select): a non-legacy character reads its own recipe (16-jfsr.js · 16-tju.js)
+  if(!charOf().mishima){ if(charOf().tj) tjButton(n,t); else jfButton(n,t); return; } // 결정 34(char-select): a non-Mishima character reads its own recipe (16-jfsr.js · 16-tju.js)
   wscOtherMove();
   const off = t - cd.lastDF;
+  // Rush keeps lastDF for the wave chain after endCommand clears the consumed command (tDF).
+  const activeDash = cd.state===4 || cd.state===7 || (cd.state===5 && off<=250) || (cd.tDF===cd.lastDF && off>=0 && frameSlot(t)===frameSlot(cd.tDF));
+  if(altMove(n) && moveOn(altMove(n))){ // the character's own d/f-frame move (CHARS[id].alt), judged like RP but outside the EWGF statistics
+    if(activeDash) warGodKick(cd.lastDF,t);
+    else if(cd.state===3 && !cd.pending) cd.pending={t,btn:n};
+    return;
+  }
   if(n===4){ // 나락 f,N,d,df+4: no just frame — any 4 while the crouch dash is active (or up to 250ms into the cancel 6)
     if(!moveOn('hellsweep')) return; // 꺼 두면 4는 다른 버튼처럼 무시
     if(cd.state===4 || cd.state===7 || (cd.state===5 && off<=250)){ strike('hellsweep', t); return; }
@@ -38,7 +45,7 @@ function commandButton(n,t){
     if(cd.state>=3 && (mode==='ewgf20'||mode==='combo10')) setCoach(['coach.wrongBtn', n]);
     return;
   }
-  if(moveOn('ewgf') && (cd.state===4 || cd.state===7 || (cd.state===5 && off<=250) || (off>=0 && frameSlot(t)===frameSlot(cd.lastDF)))){ classify(off, t); return; }
+  if(moveOn('ewgf') && activeDash){ classify(off, t); return; }
   if(giwonReady()){ strike('giwon', t); return; } // ↘+RP 기원권 (결정: 모든 모드에서 기술로 인정하고 초풍 힌트를 코치에 병기)
   if(cd.state===3 && moveOn('ewgf')){
     if(cd.pending && cd.pending.btn===2){ resolvePending(null,t); attempt('no_cd',null,t); }
@@ -56,7 +63,8 @@ function commandButton(n,t){
 }
 function resolvePending(tDF, now){
   const p = cd.pending; cd.pending=null; if(!p) return;
-  if(!charOf().legacy){ jfPending(p, tDF); return; }
+  if(!charOf().mishima){ jfPending(p, tDF); return; }
+  if(altMove(p.btn)){ warGodKick(tDF,p.t); return; }
   if(p.btn===4){ if(tDF!==null) strike(p.t - tDF >= -store.window ? 'hellsweep' : 'hellsweepEarly', p.t); return; }
   if(tDF===null){ attempt('no_df', null, now); return; }
   classify(p.t - tDF, p.t);

@@ -1,4 +1,5 @@
 /* ---------- 통발 / 나락 / 기원권: judged strikes that are not EWGF attempts (no effect on tries/hits/histogram/streak) ---------- */
+const KICK_KIND = {ewgk:'ELECTRIC WAR GOD KICK', wgk:'WAR GOD KICK'}; // the card's small heading, like STRIKE_KIND; every miss reads MISS
 const STRIKE_KIND = {tongbal:'DEMON PAW', hellsweep:'HELL SWEEP', hellsweepEarly:'MISS', giwon:'DEMON SLAYER'};
 function strike(kind, t){
   wscOtherMove();
@@ -16,6 +17,21 @@ function strike(kind, t){
   updateHud();
 }
 const frameSlot = t => Math.floor(t / FRAME + 0.5); // performance.timeOrigin is the shared grid origin; independent of render rate
+// 최속무신각 uses the EWGF frame grid; its kick never enters the punch trials or streak.
+function warGodKick(tDF,t,missingPrefixFrame=false){
+  wscOtherMove();
+  const chainBefore = (t - cd.lastDF < 700) ? cd.chain : 0;
+  const delta = tDF===null ? null : frameSlot(t)-frameSlot(tDF);
+  const ok = !missingPrefixFrame && delta===0, late = !missingPrefixFrame && delta>0;
+  const title = [ok?'move.ewgk':late?'ewgk.normal':delta===null?'res.no_cd':'ewgk.miss']; // ↘ 없이 끝난 LK는 무신각 실패가 아니라 "커맨드 없음" (2026-12-06 사용자 결정)
+  const timing = delta===null ? ['ewgk.input'] : ['ewgk.timing',delta];
+  showResult(ok?'ewgf':late?'wgf':'miss', ok?KICK_KIND.ewgk:late?KICK_KIND.wgk:'MISS', title, timing);
+  setCoach([missingPrefixFrame?'ewgk.prefix':'ewgk.input']);
+  addLog(t,'log.tStrike',title,timing,chainBefore?['log.mAfterWave',chainBefore]:'',ok?'ok':late?'wg':'no');
+  // 더미 격파: 무신각은 중단 더미를 깬다 — 최속 10점, 일반 무신각 5점 (결정 13(rush30), 2026-12-06 사용자 결정)
+  if(ok || late){ const move=ok?'ewgk':'wgk'; fx.risingKick(move,T('pop.'+move)); rushStrike(move,t); } else fx.jab();
+  endCommand(); updateHud();
+}
 function classify(off, t, input){
   const delta = frameSlot(t) - frameSlot(t-off);
   if(delta===0) attempt('ewgf', off, t, input);

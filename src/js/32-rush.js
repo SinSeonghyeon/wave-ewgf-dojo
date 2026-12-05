@@ -21,9 +21,9 @@ function rushStrike(move, t){ // called after every judged move; scores while a 
   const hit = REPLAY ? replayHit(move) : tryHit(move); // 결정 39(replay): a hit hangs on screen positions, so the replay takes the recorded one
   recHit(hit);
   if(hit){
-    const pts = move==='wgf' ? RUSH_PTS.wgf : RUSH_PTS.kill;
+    const weak = move==='wgf' || move==='wgk', pts = weak ? RUSH_PTS.wgf : RUSH_PTS.kill; // the non-just version of a just-frame move
     trial.score += pts; trial.kills++;
-    pop('+'+pts, cssVar(move==='wgf'?'--warn':'--gold', '#F5C542'), 46, {x:world.dummyX, y:-130, glow:14});
+    pop('+'+pts, cssVar(weak?'--warn':'--gold', '#F5C542'), 46, {x:world.dummyX, y:-130, glow:14});
   } else {
     trial.whiffs++;
     pop(T('pop.whiff'), cssVar('--muted','#8C98AA'), 26, {y:-150});

@@ -13,6 +13,8 @@ stageAssets(html,out);
   const b=await launch({port:9341,profile:'dojo-jfsr-smoke',windowSize:'1366,1000'});
   try{
     await b.send('Page.addScriptToEvaluateOnNewDocument',{source:`if(!sessionStorage.getItem('seeded')){sessionStorage.setItem('seeded','1');localStorage.setItem('wave-ewgf-dojo-v1',JSON.stringify({v:4,lang:'ko',sound:0,fx:0,noticeSeen:${JSON.stringify(notice)},visitDay:new Date(Date.now()+9*3600e3).toISOString().slice(0,10)}));}`});
+    await b.send('Network.enable');
+    await b.send('Network.setBlockedURLs',{urls:['https://*']});
     await b.navigate(fileUrl(page)+'?c=hwoarang');
     const click=sel=>b.evalJs(`document.querySelector(${JSON.stringify(sel)}).click()`);
     const tabs=()=>b.evalJs(`Array.from(document.querySelectorAll('#modes button')).filter(x=>!x.hidden).map(x=>x.dataset.mode||x.id).join(',')`);
@@ -23,12 +25,13 @@ stageAssets(html,out);
       await sleep(260);
       await b.evalJs(`(()=>{
         const F=1000/60,t0=Math.floor((performance.now()-200)/F)*F+1;
-        const code={f:'KeyD',d:'KeyS',k:'KeyK'};
+        const code={f:'KeyD',d:'KeyS',k:'KeyK',lk:'KeyJ'};
         for(const [p,fr] of ${JSON.stringify(seq)}){const up=p[0]==='-',e=new KeyboardEvent(up?'keyup':'keydown',{code:code[up?p.slice(1):p],bubbles:true,cancelable:true});Object.defineProperty(e,'timeStamp',{value:t0+fr*F});window.dispatchEvent(e);}
       })()`);
       return read();
     };
     let r=await read();
+    if(!r.char) throw new Error(JSON.stringify({r,errors:b.errors}));
     assert.equal(r.char,'hwoarang','?c=hwoarang opens Hwoarang');assert.equal(r.name,'화랑','the character button shows who is selected');
     assert.equal(await tabs(),'free,wave,jfsr,backdash,challengeOpen');assert.equal(await challenges(),'wave10,wave5,bd10','Hwoarang: the 도전 모드 window lists what he can play (결정 38(challenge-mode))');
     // 6 N 3+4: forward 1f, neutral 1f, then down+forward and RK on one frame
@@ -56,8 +59,18 @@ stageAssets(html,out);
     };
     await pick('kazuya');
     assert.equal(await tabs(),'free,wave,wsc,giwon,rush,backdash,challengeOpen');assert.equal(await challenges(),'wave10,wave5,rush30,bd10');
-    r=await read();assert.equal(r.char,'kazuya');assert.equal(r.url,'');
-    await pick('hwoarang');r=await read();assert.equal(r.url,'?c=hwoarang');
+    r=await read();assert.equal(r.char,'kazuya');assert.equal(new URLSearchParams(r.url).get('c'),null);
+    await pick('reina');
+    assert.equal(await tabs(),'free,wave,rush,backdash,challengeOpen');assert.equal(await challenges(),'wave10,wave5,rush30,bd10','Reina: every wave mode, no 웨캔기어 or 기원초');
+    r=await play([['f',0],['-f',1],['d',2],['f',4],['lk',4],['-lk',6],['-d',6],['-f',6]]);
+    assert.equal(r.title,'최속무신각'); assert.equal(r.tries,0);
+    r=await play([['f',0],['-f',1],['d',2],['f',2],['lk',2],['-lk',4],['-d',4],['-f',4]]);
+    assert.equal(r.title,'최속무신각'); assert.equal(r.sub,'↘ 기준 LK 0f');
+    for(const [lang,title] of [['en','Electric War God Kick'],['ja','最速武神脚'],['ko','최속무신각']]){
+      await click(`[data-lang="${lang}"]`);
+      assert.equal((await read()).title,title,'the latest result follows the selected language');
+    }
+    await pick('hwoarang');r=await read();assert.equal(new URLSearchParams(r.url).get('c'),'hwoarang');
     // layout: no sideways overflow, the selector stays on screen
     const shots=[];
     await click('[data-mode="jfsr"]');

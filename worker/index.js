@@ -47,7 +47,7 @@ export const BOARDS = {
 };
 // 결정 34(char-select): every board mixes characters; detail.char says whose record a row is. Optional — older sites send none
 // and those rows read as the default character. Anything outside this list is dropped, never rejected.
-export const CHARS = ['kazuya', 'hwoarang', 'bryan'];
+export const CHARS = ['kazuya', 'hwoarang', 'reina', 'bryan'];
 // 결정 38(challenge-mode)·41(crown): the boards 도전 모드 plays. A nickname in the public top 10 of any of them wears a crown on the message board.
 // The other boards stay valid for /submit and /top (switched off in the app, not removed).
 export const CROWN_BOARDS = ['wave10', 'wave5', 'rush30', 'bd10'];

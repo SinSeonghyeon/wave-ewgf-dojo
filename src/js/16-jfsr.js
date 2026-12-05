@@ -1,6 +1,6 @@
 /* ---------- just-frame character move: 초스카이 (결정 33(jfsr), 결정 34(char-select)) ----------
    6N3 + RK with the d/f and the button on one 60Hz frame (결정 2(ewgf-judge) grid). The 6N3 is staged by the shared
-   무족 path (mistDir / mistButton → mistFinish → jfStaged); every other button read of a non-legacy character comes
+   무족 path (mistDir / mistButton → mistFinish → jfStaged); every other button read of a non-Mishima character comes
    here through commandButton (jfButton) and resolvePending (jfPending). Its numbers never touch the EWGF
    statistics (session.tries/hits, combo, ewgf20): the attempts live in jfp and store.life.jfsr only.
    What the game shows instead of a 초스카이 is the diagnosis (wavu / namu): via2 = the normal Sky Rocket (the 2 was
@@ -15,7 +15,7 @@ function jfStaged(off, t, input){ // a staged 6N3 got its button (mistFinish)
   const kind = input.fFrames<1 || input.nFrames<1 ? 'stage' : frameOff===0 ? 'ok' : frameOff>0 ? 'late' : 'early';
   jfAttempt(kind, t, Object.assign({frameOff}, input));
 }
-function jfButton(n, t){ // every other button of a non-legacy character
+function jfButton(n, t){ // every other button of a non-Mishima character
   const r = charOf().jf; if(!r || n!==r.btn || !moveOn(r.move)) return;
   if(cd.state===4 || cd.state===7 || (cd.state===5 && t-cd.lastDF<=250)){ jfAttempt('via2', t); return; } // crouch dash + 4 = the normal Sky Rocket
   if(cd.state===3){ if(!cd.pending) cd.pending = {t, btn:n}; return; }                                      // 2 still held: the d/f decides (jfPending)
@@ -41,7 +41,9 @@ function jfAttempt(kind, t, input){
   setCoach(ok ? (fastest ? ['jf.coachFastest'] : ['jf.improve', row.f-1, row.n-1]) : kind==='late' || kind==='early' ? ['jf.'+kind+'.coach', Math.abs(row.rp)] : ['jf.'+kind+'.coach']);
   addLog(t, 'log.tJf', [ok ? (fastest ? 'jf.fastest' : 'jf.title') : 'res.jf.'+kind], frames, '', ok ? 'ok' : kind==='via2' ? 'wg' : 'no');
   if(input) renderSeg({mist:true, jf:true, f:row.f, n:row.n, rp:row.rp});
-  if(ok) fx.sky(true, jfp.streak); else if(kind==='via2') fx.sky(false); else fx.jab();
+  if(ok) fx.risingKick('jfsr',jfp.streak>1 ? T('pop.jfStreak',jfp.streak) : T('pop.jfsr'),jfp.streak);
+  else if(kind==='via2') fx.risingKick('sky',T('pop.sky'));
+  else fx.jab();
   jfp.last = row; renderJf();
   if(c.status==='done') renderRewards(); // rewardBlocked() held the chest during the challenge
   endCommand(); updateHud();
