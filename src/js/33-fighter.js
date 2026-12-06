@@ -6,7 +6,13 @@ function fighterPoint(parent,m,x,y){
 }
 function drawFighter(g, px, py, p, dir, alpha, tint, look){ // look: slot → item (wardrobe); default = the current outfit. tint = flat ghost colour (all costume detail skipped)
   const parentTransform=g.getTransform();
-  look = look || currentLook();
+  look = look || liveLook();
+  // 결정 44(custom-look): hand-drawn part sheets replace the vector part they cover. The look says so itself (look.custom: liveLook(),
+  // the studio's seed renders); ghosts and wardrobe-only looks (lookOf, currentLook: reward previews) keep the vector drawing.
+  const CU = tint ? null : look.custom || null;
+  const limb = (img, x0, y0, x1, y1, w, sy, sh, o0, o1) => { // sheet rows sy..sy+sh run from (x0,y0) to (x1,y1), o0/o1 units past each end
+    const dx = x1-x0, dy = y1-y0; g.save(); g.translate(x0,y0); g.rotate(Math.atan2(-dx,dy)); g.drawImage(img, 0, sy, img.width, sh, -w/2, -o0, w, Math.hypot(dx,dy)+o0+o1); g.restore(); };
+  const sheet = (img, x, y) => g.drawImage(img, x, y, img.width/CU_PX, img.height/CU_PX); // a sheet at its own size: CU_PARTS px → figure units
   const C = look.skin, HD = look.head, TP = look.top, AR = look.arms, LG = look.legs, SH = look.shoes;
   g.save(); g.globalAlpha=alpha; g.translate(px,py); g.scale(dir,1);
   const crouch=p.crouch||0, lean=(p.lean||0)*Math.PI/180, jump=p.jump||0, spread = 7 + 12*(p.spread||0);
@@ -15,7 +21,7 @@ function drawFighter(g, px, py, p, dir, alpha, tint, look){ // look: slot → it
   g.lineCap='round'; g.lineJoin='round';
   const tuck = p.tuck||0, step = p.step||0; // step −1..1: stride phase for walk/dash (front foot forward and lifted). 0 keeps the legacy stance pixel-identical.
   let kickFoot = null; // the kicking foot in the caller's canvas coordinates (초스카이 sparks)
-  const foot = (x,y) => { if(tint){ g.fillStyle=tint; g.beginPath(); g.ellipse(x,y,7,3.5,0,0,Math.PI*2); g.fill(); } else SH.foot(g,x,y); };
+  const foot = (x,y) => { if(tint){ g.fillStyle=tint; g.beginPath(); g.ellipse(x,y,7,3.5,0,0,Math.PI*2); g.fill(); } else if(CU && CU.foot) sheet(CU.foot, x-12, y-8.5); else SH.foot(g,x,y); };
   if(p.sweep!=null){
     // hell sweep: the right leg extends straight and orbits a low, flattened circle around the crotch (the lower body spins one turn); the left leg stays tucked as the pivot
     const a = p.sweep, Cx = 0, Cy = -6, Rx = 36, Ry = 11;           // flattened orbit keeps the foot skimming the floor
@@ -23,11 +29,14 @@ function drawFighter(g, px, py, p, dir, alpha, tint, look){ // look: slot → it
     if(!tint){ g.strokeStyle='rgba(143,220,255,.30)'; g.lineWidth=3.5; g.beginPath(); // motion arc trailing the sweeping foot
       for(let i=0;i<=12;i++){ const aa=a - i*0.13, tx=Cx+Rx*Math.cos(aa), ty=Cy+Ry*Math.sin(aa); i?g.lineTo(tx,ty):g.moveTo(tx,ty); } g.stroke(); }
     g.lineWidth=LG.width||8; g.strokeStyle = tint||LG.pants;
+    if(CU && CU.leg){ limb(CU.leg, -spread*0.3, hy, -6, 0, CU.leg.width/CU_PX, 0, CU.leg.height, 2, 2); limb(CU.leg, hx, hy, fx0, fy0, CU.leg.width/CU_PX, 0, CU.leg.height, 2, 2); }
+    else {
     g.beginPath(); g.moveTo(-6, 0); g.lineTo(-spread*0.3, hy); g.stroke();          // tucked support leg
     g.beginPath(); g.moveTo(hx, hy); g.lineTo(fx0, fy0); g.stroke();                 // extended right leg
+    }
     foot(-7, 0);                                                                     // support foot
     g.fillStyle = tint||SH.color;
-    g.save(); g.translate(fx0, fy0); g.rotate(a); g.beginPath(); g.ellipse(4, 0, 9, 4, 0, 0, Math.PI*2); g.fill(); g.restore(); // sweeping foot, along the leg
+    g.save(); g.translate(fx0, fy0); g.rotate(a); if(CU && CU.foot) sheet(CU.foot, -8, -8.5); else { g.beginPath(); g.ellipse(4, 0, 9, 4, 0, 0, Math.PI*2); g.fill(); } g.restore(); // sweeping foot, along the leg
   } else {
   // legs
   g.lineWidth=LG.width||8; g.strokeStyle = tint||LG.pants;
@@ -36,9 +45,13 @@ function drawFighter(g, px, py, p, dir, alpha, tint, look){ // look: slot → it
   // 무릎 (결정 37(tju) 도발·도발 뒷무릎): the front thigh swings up toward the horizontal and the shin hangs under the knee (0 = planted, 1 = thigh level)
   let kx = null, ky = null;
   if(p.knee){ const a = p.knee*1.42, half = (legL+3)/2, hx = spread*0.3; kx = hx + Math.sin(a)*half; ky = -legL + Math.cos(a)*half; rx = kx - Math.sin(p.knee*0.35)*half; ry = Math.min(0, ky + Math.cos(p.knee*0.35)*half); }
+  if(CU && CU.leg){ const I = CU.leg, h = I.height; limb(I, -spread*0.35, -legL, lx, ly, I.width/CU_PX, 0, h, 2, 2);
+    if(kx!=null){ limb(I, spread*0.3, -legL, kx, ky, I.width/CU_PX, 0, h/2, 2, 1); limb(I, kx, ky, rx, ry, I.width/CU_PX, h/2, h/2, 1, 2); } else limb(I, spread*0.3, -legL, rx, ry, I.width/CU_PX, 0, h, 2, 2); }
+  else {
   g.beginPath(); g.moveTo(lx, ly); g.lineTo(-spread*0.35, -legL); g.stroke();
   g.beginPath(); g.moveTo(rx, ry); if(kx!=null) g.lineTo(kx, ky); g.lineTo(spread*0.3, -legL); g.stroke();
-  if(!tint && LG.deco) LG.deco(g, [[lx,ly,-spread*0.35,-legL],kx!=null ? [kx,ky,spread*0.3,-legL] : [rx,ry,spread*0.3,-legL]]);
+  }
+  if(!tint && LG.deco && !(CU && CU.leg)) LG.deco(g, [[lx,ly,-spread*0.35,-legL],kx!=null ? [kx,ky,spread*0.3,-legL] : [rx,ry,spread*0.3,-legL]]);
   // shoes
   foot(lx-1, ly); foot(rx+2, ry);
   if(p.kick) kickFoot = fighterPoint(parentTransform, g.getTransform(), rx+2, ry);
@@ -46,28 +59,38 @@ function drawFighter(g, px, py, p, dir, alpha, tint, look){ // look: slot → it
   // hips / torso
   g.translate(0,-legL); g.rotate(lean);
   const T = 22 - 4*crouch;
-  if(!tint && TP.back) TP.back(g,T,C); // wings, hood drape … behind everything
+  if(!tint && TP.back && !(CU && CU.body)) TP.back(g,T,C); // wings, hood drape … behind everything
   // back arm
   const armL = 17;
   const arm = (sx, a, front, ext) => {
     const L = armL + (ext||0); // ext: extra reach on a thrown punch (통발)
     const ex = sx + Math.sin(a)*L, ey = -T+5 + Math.cos(a)*L;
-    g.lineWidth=6.5; g.strokeStyle=tint||TP.sleeve||C.skin2; g.beginPath(); g.moveTo(sx,-T+5); g.lineTo(ex,ey); g.stroke();
-    if(tint){ g.fillStyle=tint; g.beginPath(); g.arc(ex,ey,6.5,0,Math.PI*2); g.fill(); } else AR.hand(g,ex,ey,a,C);
+    if(CU && CU.arm) limb(CU.arm, sx, -T+5, ex, ey, CU.arm.width/CU_PX, 0, CU.arm.height, 3, 4);
+    else { g.lineWidth=6.5; g.strokeStyle=tint||TP.sleeve||C.skin2; g.beginPath(); g.moveTo(sx,-T+5); g.lineTo(ex,ey); g.stroke(); }
+    if(tint){ g.fillStyle=tint; g.beginPath(); g.arc(ex,ey,6.5,0,Math.PI*2); g.fill(); }
+    else if(CU && CU.hand){ g.save(); g.translate(ex,ey); g.rotate(-a); sheet(CU.hand, -8, -8); g.restore(); }
+    else AR.hand(g,ex,ey,a,C);
     const m = g.getTransform();
     return fighterPoint(parentTransform,m,ex,ey);
   };
   arm(-6, (p.armL==null?-25:p.armL)*Math.PI/180);
   // belt + pants top
+  if(CU && CU.body) g.drawImage(CU.body, -16, -T-5, CU.body.width/CU_PX, T+10); // the sheet covers shoulders to just under the belt and squashes with the crouch
+  else {
   g.fillStyle = tint||LG.pants; g.fillRect(-10, -4, 20, 6);
   g.fillStyle = tint||TP.belt; g.fillRect(-10, -3, 20, 3);
   // torso (bare skin, or the top's colour)
   g.fillStyle = tint||TP.color||C.skin;
   g.beginPath(); g.moveTo(-11,-T+2); g.quadraticCurveTo(-13,-T/2,-10,0); g.lineTo(10,0); g.quadraticCurveTo(13,-T/2,11,-T+2); g.quadraticCurveTo(0,-T-3,-11,-T+2); g.fill();
   if(!tint){ g.strokeStyle=TP.line||C.skin2; g.lineWidth=1.5; g.beginPath(); g.moveTo(0,-T+8); g.lineTo(0,-6); g.stroke(); g.beginPath(); g.moveTo(-8,-T+7); g.quadraticCurveTo(0,-T+11,8,-T+7); g.stroke(); if(TP.front) TP.front(g,T,C); }
+  }
   // head
   const hy = -T-15;
   const head = fighterPoint(parentTransform, g.getTransform(), 0, hy); // the head in the caller's canvas coordinates (도발 연출의 불꽃)
+  if(CU && CU.head){
+    if(C.marks && !CU.body && !TP.color){ g.save(); g.beginPath(); g.rect(-16, -T+1, 32, T); g.clip(); C.marks(g,T,hy,true); g.restore(); } // the bare chest keeps its marks; the face ones stay under the drawn head
+    sheet(CU.head, -32, hy-40); // the whole head: face, hair and anything worn on it
+  } else {
   g.fillStyle = tint||C.skin; g.beginPath(); g.arc(0,hy,19,0,Math.PI*2); g.fill();
   // hair (item-specific; ghosts keep the legacy silhouette)
   if(tint) hairBase(g,hy,tint); else HD.draw(g,hy,HD,C);
@@ -83,8 +106,9 @@ function drawFighter(g, px, py, p, dir, alpha, tint, look){ // look: slot → it
     // scar + mouth
     g.strokeStyle='#C4785A'; g.lineWidth=1.3; g.beginPath(); g.moveTo(5,hy+8); g.lineTo(11,hy+11); g.stroke();
     g.strokeStyle='#8B4A3C'; g.lineWidth=1.8; g.beginPath(); g.moveTo(-2,hy+11); g.lineTo(6,hy+10.5); g.stroke();
-    if(C.marks) C.marks(g,T,hy,!TP.color); // tattoos/scars: on the torso only when the chest is bare
+    if(C.marks) C.marks(g,T,hy,!TP.color && !(CU && CU.body)); // tattoos/scars: on the torso only when the chest is bare
     if(p.sweat){ g.fillStyle='#8FDCFF'; g.beginPath(); g.moveTo(-20,hy-6); g.lineTo(-24,hy+4); g.lineTo(-16,hy+4); g.closePath(); g.fill(); }
+  }
   }
   // front arm
   const fist = arm(6, (p.armR==null?30:p.armR)*Math.PI/180, true, p.reach||0);

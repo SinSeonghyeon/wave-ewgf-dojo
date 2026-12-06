@@ -39,4 +39,6 @@ jobs:
       - if: always()
         run: node tests/smoke-sound.js
       - if: always()
+        run: node tests/smoke-studio.js
+      - if: always()
         run: node tests/smoke-locales.js

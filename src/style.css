@@ -409,6 +409,44 @@
   .fit-chip[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);font-weight:700}
   .fit-chip.locked{opacity:.5;cursor:not-allowed}
   .fit-chip.daily{border-style:dashed}
+  /* 스튜디오: 직접 그리기 — 결정 44(custom-look) · 사운드 팩 — 결정 45(sound-pack) */
+  .studio{display:flex;flex-direction:column;gap:10px;max-height:70vh;overflow-y:auto;padding:0 8px 6px 0}
+  .studio-status{position:sticky;top:0;z-index:1;margin:0;padding:7px 10px;border:1px solid var(--accent);border-radius:4px;background:var(--panel2);color:var(--ink);font-size:12.5px}
+  .studio-status[hidden]{display:none}
+  .studio-head b{font-weight:500;font-size:12.5px;color:var(--ink2)}
+  .studio-box{display:flex;align-items:flex-start} .studio-hint{margin:0}
+  .studio-dot{display:inline-flex;width:30px;height:30px;align-items:center;justify-content:center} .studio-dot i{display:block;border:1px solid var(--ink2)}
+  .studio-swatches button[aria-pressed="true"]{outline:2px solid var(--accent);outline-offset:1px}
+  .sp-rows[data-on="0"] .sp-row{opacity:.55}
+  .notice-new[hidden]{display:none}
+  #fitTabs button[data-fresh="1"]::after{content:"";display:inline-block;width:6px;height:6px;margin-left:5px;border-radius:50%;background:var(--red);vertical-align:middle}
+  .fit-studio-hint{grid-column:1/-1;margin:0} .fit-link{background:none;border:0;padding:0;color:var(--accent);font:inherit;font-weight:700;text-decoration:underline;cursor:pointer}
+  @media (max-width:640px){dialog.fit .studio .fit-preview{flex-direction:row;align-items:flex-start} dialog.fit #cuPreview{width:96px;height:106px;flex:none}}
+  @media (max-width:560px){dialog.fit #fitTabs{order:3;width:100%;margin-left:0} dialog.fit #fitTabs button{flex:1;white-space:nowrap;font-size:12px;padding-inline:4px} dialog.fit .set-head>.btn{margin-left:auto}}
+  .studio[hidden]{display:none}
+  .studio-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .studio-body{display:grid;grid-template-columns:220px minmax(0,1fr);gap:14px}
+  @media (max-width:640px){.studio-body{grid-template-columns:1fr}}
+  .studio-edit{display:flex;flex-direction:column;gap:8px;min-width:0}
+  .studio-tools,.studio-actions,.studio-share{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  dialog.fit .studio .segc{margin-left:0} dialog.fit .studio-head .segc{margin-left:auto}
+  .studio .btn{padding:6px 12px;font-size:12.5px}
+  .studio-tools input[type=color]{width:34px;height:30px;padding:0;border:1px solid var(--line2);border-radius:4px;background:transparent;cursor:pointer}
+  .studio-tools .range input[type=range]{width:90px} .studio-tools .range{font-size:12px;color:var(--muted)}
+  .studio-swatches{display:flex;flex-wrap:wrap;gap:4px}
+  .studio-swatches button{width:20px;height:20px;border:1px solid var(--line2);border-radius:3px;padding:0}
+  .studio-canvas{position:relative;max-width:100%;border:1px solid var(--line2);border-radius:6px;overflow:hidden;touch-action:none;
+    background:repeating-conic-gradient(var(--faint) 0 25%,var(--muted) 0 50%) 0 0/16px 16px}
+  dialog.fit .studio-canvas canvas{position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:0;background:transparent;image-rendering:pixelated}
+  dialog.fit .studio-canvas #cuGuide{opacity:.38;pointer-events:none}
+  dialog.fit .studio-canvas #cuCanvas{cursor:crosshair;touch-action:none}
+  .studio-name{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--muted)}
+  .studio-name input{flex:1;min-width:0;max-width:280px;background:var(--panel2);border:1px solid var(--line2);border-radius:4px;color:var(--ink);padding:6px 8px;font:inherit}
+  .sp-rows{display:flex;flex-direction:column;gap:6px}
+  .sp-row{display:grid;grid-template-columns:minmax(90px,150px) minmax(0,1fr) auto;gap:8px;align-items:center;padding:6px 8px;border:1px solid var(--line);border-radius:4px;font-size:12.5px}
+  .sp-row.set{border-color:var(--accent)} .sp-row .f{color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap} .sp-row.set .f{color:var(--ink2)}
+  .sp-row .a{display:flex;gap:4px} .sp-row .btn{padding:4px 8px;font-size:12px}
+  @media (max-width:520px){.sp-row{grid-template-columns:1fr auto}.sp-row .f{grid-column:1/-1;grid-row:2}}
   .fit-ach{display:flex;flex-direction:column;gap:12px;max-height:62vh;overflow-y:auto;padding-bottom:6px}
   .ach-count{font-family:var(--mono);font-size:12.5px;color:var(--accent)}
   .ach-group h3{margin:0 0 6px;font-family:var(--display);font-weight:400;font-size:16px;color:var(--ink)}

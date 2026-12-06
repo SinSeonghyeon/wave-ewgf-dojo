@@ -126,7 +126,7 @@ function playJackpot(j, extra){ // "?" box shakes harder and harder (egg hatchin
   later(() => { clearInterval(a.rumble); el.dataset.phase = 'white'; shake = 14; a.stopChime = playChime(); later(reveal, 230); }, 1800);
 }
 /* wardrobe dialog: outfit tab (preview + one chip row per slot) and achievements tab (sets → rows with progress, then the daily pool) */
-function fitView(v){ fit.view = v; $('fitWear').hidden = v!=='fit'; $('fitAch').hidden = v!=='ach'; $('fitTabs').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.view===v ? 'true' : 'false')); }
+function fitView(v){ fit.view = v; $('fitWear').hidden = v!=='fit'; $('fitAch').hidden = v!=='ach'; $('fitDraw').hidden = v!=='draw'; $('fitSound').hidden = v!=='sound'; $('fitDaily').hidden = v==='draw' || v==='sound'; cuStrokeEnd(); spTestStop(); if(v==='fit') drawPreview($('fitPreview'), liveLook(), 1.7); /* a part drawn a moment ago shows on the wardrobe doll too */ renderStudio(); $('fitTabs').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.view===v ? 'true' : 'false')); }
 const itemName = (slot, id) => T(id==='base' ? 'item.base.'+slot : 'item.'+id);
 function renderFit(){
   const have = DAILY_IDS.filter(id => store.ach[id]).length;
@@ -140,9 +140,10 @@ function renderFit(){
     + groups.map(gp => `<div class="ach-group"><h3>${escapeHTML(gp.title)}</h3>${gp.ids.map(id => { const a = ACH[id], ok = earned(id), n = ok ? a.target : Math.min(a.target, a.stat(store.life));
         return `<div class="ach-row${ok?' done':''}"><b>${ok?'✓ ':''}${escapeHTML(T('ach.'+id))}</b><span class="d">${escapeHTML(T('ach.'+id+'.d'))}</span><span class="p">${n} / ${a.target}</span><span class="i">${escapeHTML(T('fit.reward', T('item.'+id)))}${pendingReward(id)?' · '+escapeHTML(T('reward.pending')):''}</span></div>`; }).join('')}</div>`).join('')
     + `<div class="ach-group"><h3>${escapeHTML(T('fit.dailyGroup'))}</h3><div class="fit-chips">${DAILY_IDS.map(id => `<span class="fit-chip daily${store.ach[id]?'':' locked'}">${store.ach[id] ? escapeHTML(T('item.'+id)) : pendingReward(id) ? escapeHTML(T('item.'+id)+' · '+T('reward.pending')) : '?'}</span>`).join('')}</div></div>`;
-  drawPreview($('fitPreview'), currentLook(), 1.7);
+  drawPreview($('fitPreview'), liveLook(), 1.7);
+  renderStudio(); // 직접 그리기 · 사운드 팩 tabs (28-studio.js) follow the same redraws: language change, open
 }
-function openFit(){ const d = $('fitDlg'); if(typeof d.showModal!=='function' || d.open) return; donateNudgeDefer(); unlockAudio(); endTrial(true); resetInput(); fitView(fit.view); renderFit(); d.showModal(); jackpotPause(); }
+function openFit(){ const d = $('fitDlg'); if(typeof d.showModal!=='function' || d.open) return; donateNudgeDefer(); unlockAudio(); endTrial(true); resetInput(); fitView(fit.view); renderFit(); d.showModal(); jackpotPause(); renderStudio(); /* the tab it opened on counts as seen (NEW badges) */ }
 $('rewardOpen').addEventListener('click', claimRewards);
 $('jpOk').addEventListener('click', () => { if(jackpotFinish) jackpotFinish(); });
 $('fitOpen').addEventListener('click', openFit);
@@ -150,5 +151,5 @@ $('fitClose').addEventListener('click', () => $('fitDlg').close());
 $('fitTabs').addEventListener('click', e => { const b = e.target && e.target.closest ? e.target.closest('button[data-view]') : null; if(b) fitView(b.dataset.view); });
 $('fitSlots').addEventListener('click', e => { const b = e.target && e.target.closest ? e.target.closest('button[data-id]') : null; if(b) setFit(b.dataset.slot, b.dataset.id); });
 $('fitReset').addEventListener('click', () => { for(const s of SLOTS) store.fit[s] = 'base'; lookCache = null; save(); renderFit(); });
-['setDlg','donateDlg','fitDlg','charDlg'].forEach(id => $(id).addEventListener('close', () => setTimeout(renderRewards, 0))); // refresh claiming availability (#shareDlg/#nickDlg: their own close handlers)
+['setDlg','donateDlg','fitDlg','charDlg'].forEach(id => $(id).addEventListener('close', () => { if(id==='fitDlg') studioClose(); setTimeout(renderRewards, 0); })); // refresh claiming availability (#shareDlg/#nickDlg: their own close handlers)
 

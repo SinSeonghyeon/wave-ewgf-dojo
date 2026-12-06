@@ -1,7 +1,7 @@
-# 로비·가이드 탐색과 계정 진행 저장 병합 인수인계
+# 로비·가이드 탐색, 계정 진행 저장, 직접 그리기·사운드 팩 병합 인수인계
 
-- 브랜치 `SinSeonghyeon/workspace00`. 분기점은 `c12aadb`, 로비 구현은 `ddacc5d`, 계정 구현·인수인계 기준은 `377c1c7`이다.
-- 로비에서 연습·글·한마디를 오가며 세션과 BGM을 이어가고, 원하는 이용자는 닉네임에 비밀번호를 연결해 다른 기기에서 출석·옷장·업적·누적 연습을 이어간다.
+- 브랜치 `SinSeonghyeon/workspace00`. 분기점은 `c12aadb`, 로비 구현은 `ddacc5d`, 계정 구현은 `377c1c7`, 직접 그리기·사운드 팩(결정 44·45)은 이 문서를 고친 커밋이며 그 커밋이 인수인계 기준이다.
+- 로비에서 연습·글·한마디를 오가며 세션과 BGM을 이어가고, 원하는 이용자는 닉네임에 비밀번호를 연결해 다른 기기에서 출석·옷장·업적·누적 연습을 이어간다. 옷장 창에서는 캐릭터를 부위별로 직접 그리고 효과음을 자기 음원으로 바꿔 파일로 공유한다.
 - 의존하는 별도 기능 브랜치는 없다. `c12aadb`의 웨이브 5회와 다시보기를 포함한 통합 브랜치에 합류한다. 다른 브랜치가 앱 셸이나 모드 탭을 변경하면 이 브랜치의 화면 구조를 먼저 반영하고 해당 UI를 합치는 편이 쉽다.
 
 ## 사용자 변경과 공지 초안
@@ -21,6 +21,24 @@
 | ko | 다른 기기에서도 도장 기록을 이어가세요 | 닉네임에 비밀번호를 연결하면 출석·옷장·업적과 누적 연습 기록을 복원할 수 있습니다. | 1. 기존 닉네임은 사용하던 브라우저에서 비밀번호를 설정하세요.<br>2. 출석·보상은 즉시, 누적 횟수는 연습 중 5분마다 모아 저장합니다.<br>3. 로그인 없이도 계속 연습할 수 있습니다. |
 | en | Pick up your practice on another device | Link a password to your nickname to restore attendance, wardrobe items, achievements and lifetime practice totals. | 1. Set a password in the browser where you registered your nickname.<br>2. Attendance and rewards sync immediately. Practice totals sync every five minutes while you train.<br>3. You can still practice as a guest. |
 | ja | 別の端末でも練習の続きを | ニックネームにパスワードを設定すると、出席日数・衣装・実績・累計練習回数を引き継げます。 | 1. 既存のニックネームには、登録時のブラウザーでパスワードを設定してください。<br>2. 出席と報酬はすぐに、累計回数は練習中に5分ごとに保存します。<br>3. ゲストでも引き続き練習できます。 |
+
+## 직접 그리기·사운드 팩 (결정 44·45, 2026-12-06)
+
+옷장 창(`#fitDlg`)에 탭 둘이 늘었다. 로비·계정 커밋 위에 얹었으므로 합류 순서는 로비 → 계정 → 이 기능이다. 워커·D1·마이그레이션·비밀값 작업은 없다(브라우저 IndexedDB `mishima-dojo-custom`만 쓰고 서버·계정으로 보내지 않는다). 사용자 공지가 필요하다. 초안은 아래 표이며 `NOTICES`에는 아직 넣지 않았다(문구 승인 대기).
+
+| 언어 | 제목 | 요약 | 항목 |
+|---|---|---|---|
+| ko | 캐릭터를 직접 그리고, 소리를 바꿔 보세요 | 옷장에 「직접 그리기」와 「사운드 팩」이 생겼습니다. 만든 것은 파일로 내보내 서로 나눌 수 있습니다. | 1. 옷장 → 직접 그리기: 머리·몸통·팔·손·다리·발을 그리거나 이미지를 불러옵니다. 「지금 복장에서 시작」으로 밑그림을 깔 수 있습니다.<br>2. 옷장 → 사운드 팩: 캐릭터마다 초풍·명중 같은 소리에 내 음원 파일을 지정합니다(파일당 1MB·10초).<br>3. 시트(PNG)와 팩 파일을 내보내 친구에게 보내면, 받은 사람이 같은 탭에서 가져와 그대로 씁니다.<br>4. 그림과 소리는 이 브라우저에만 저장되며 판정·기록·순위와 무관합니다. |
+| en | Draw your own character and change the sounds | The wardrobe has two new tabs, Draw and Sounds. Export what you make as a file and share it. | 1. Wardrobe → Draw: paint the head, body, arm, hand, leg and foot, or load an image. "Start from current outfit" gives you a base to edit.<br>2. Wardrobe → Sounds: per character, assign your own audio file to sounds such as EWGF or the hit (1 MB and 10 seconds each).<br>3. Export the sheet (PNG) or the pack file and send it to a friend, who imports it in the same tab.<br>4. Drawings and sounds stay in this browser and never affect judging, records or rankings. |
+| ja | キャラクターを自分で描いて、音も変えられます | クローゼットに「お絵かき」と「サウンド」が追加されました。作ったものはファイルで書き出して共有できます。 | 1. クローゼット → お絵かき: 頭・胴体・腕・手・脚・足を描くか、画像を読み込みます。「今の服装から始める」で下絵を敷けます。<br>2. クローゼット → サウンド: キャラクターごとに、最風やヒットなどの音へ自分の音声ファイルを設定します(1ファイル1MB・10秒まで)。<br>3. シート(PNG)やパックファイルを書き出して送ると、受け取った人が同じタブで読み込んでそのまま使えます。<br>4. 絵と音はこのブラウザにだけ保存され、判定・記録・ランキングには影響しません。 |
+
+- 충돌 시 보존: `33-fighter.js` `drawFighter`의 `CU`·`limb`·`sheet` 분기(그린 부위가 없으면 기존 그림과 픽셀 단위로 같다 — 319개 조합 대조), `01-wardrobe-items.js` `liveLook`, `05-sound.js` `playSfx`·`sfxPool`의 `이름|blob 주소` 키와 `sfxDrop`, `20-trials.js` `setChar`의 `customWarm()`, `28-rewards.js` `fitView`의 탭 넷·`openFit` 끝의 `renderStudio()`·닫기 처리의 `studioClose()`, `app.html` `#fitDlg`의 `#fitDraw`·`#fitSound`·`#fitNew`, `28-studio.js` include 줄, `smoke.yml`의 `smoke-studio`.
+- 새 캐릭터를 더하는 브랜치와 합칠 때: 그리기는 캐릭터 id만 있으면 따로 저장된다. 사운드 팩은 `28-studio.js`의 `SP_SLOTS`에 그 캐릭터가 내는 소리 목록을 한 줄 더해야 탭에 행이 나온다(`CODE_MAP.md` "스튜디오" 절). 옷장 문자열에는 캐릭터 이름을 쓰지 않는다(결정 3·15) — 스튜디오의 캐릭터 표시는 `char.<id>.name` 키를 읽는다.
+- 다른 브랜치가 결정 44·45 번호를 썼으면 합류 순서대로 다시 매기고 코드 주석의 `결정 44(custom-look)`·`결정 45(sound-pack)`와 `AGENTS.md` 요약을 함께 고친다(`tests/docs.test.cjs`가 대조).
+- 입구는 연습 화면의 옷장 버튼뿐이다. `#fitDlg`는 `#practiceView` 안에 있어 로비에서 열면 보이지 않는 모달이 화면을 막는다(사이드바 버튼을 넣었다가 뺀 이유). 옷장 버튼의 NEW와 탭의 점은 탭을 한 번 열면 사라진다(IndexedDB `seen:draw`·`seen:sound`).
+- 배포 전 사용자 확인: `CU_PARTS`(시트 칸 크기·배치)는 배포 뒤 바꾸면 공유된 시트가 깨지므로 **배포 전에** 확정한다. 그린 캐릭터가 공유 카드·다시보기 창에도 보이는 것, 다른 캐릭터용 팩을 같은 이름의 소리끼리 쓰는 것은 에이전트 기본안이다(`PLAN.md`).
+- 검증(2026-12-06): 단위 384/384(`tests/studio.test.cjs` 7개 포함). 스모크 `studio`(그리기·시트 왕복·팩 왕복·경합 순서·새로고침 복원)·`chrome`·`locales`·`account` 통과. `design`은 다섯 번 중 한 번 실패했다(다른 스모크 직후 실행, 출력을 남기지 않아 원인 미확인. 이어서 돌린 네 번은 통과). `smoke-sound`는 "통발 impact ring appears"에서 실패하는데 이 기능을 뺀 `ab7079b`에서도 똑같이 실패한다(이 브랜치가 만든 실패가 아님, 미해결). `giwon`·`mist`·`wsc`·`backdash`·`jfsr`·`tju`·`replay` 스모크는 이 기능 뒤로 돌리지 않았다. iOS Safari 실기기는 확인하지 못했다.
+- 합류 후 확인: 연습 화면 옷장 → 직접 그리기에서 머리를 그리면 무대 캐릭터가 바뀌고 새로고침 뒤에도 남는지, 시트 내보내기 → 다른 캐릭터에서 가져오기, 사운드 팩에 파일 지정 → 기술을 쓰면 그 소리가 나는지, 팩 내보내기 → 가져오기, 휴대폰 폭에서 그리기 화면. 전체 목록은 `PLAN.md` "직접 그리기·사운드 팩 배포 뒤 확인".
 
 ## 배포와 운영
 
