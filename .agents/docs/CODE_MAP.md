@@ -18,6 +18,8 @@
 
 ## 파일 지도
 
+데이터 목록의 `/<언어>/data/rank-atlas/`는 횡신 자료와 같은 정적 글·앱 리더를 사용한다. 공유 주소는 앱 리더로 열며 주소창·canonical·공유 메타데이터는 해당 언어의 공개 글에 맞춘다. `?standalone=1`은 정적 글을 표시한다. 기존 주소 `/<언어>/rank-atlas/`도 새 글로 연결한다. `src/pages/rank-atlas/`의 `index.html`·`copy.json`으로 세 언어 차트 프레임을 조립해 같은 출처에서 읽는다. `style.css`는 분포 막대·계급별 비율 비교 레이아웃을 제공한다. `app.js`는 철권 8의 `data.js` 계급과 `regional.js` 권역별 계정 수, 철권 7의 `seven-data.js` 계급별 기록 수·점유율에서 구한 누적 경계로 같은 상위 비율의 계급을 찾고, 현재 시즌의 같은 상위 비율에 해당하는 계급 이상의 표본 비율과 시즌 간 차이를 계산한다. 언어를 바꿀 때 리더가 기존 차트의 시즌·백분위·배지 확대·시즌별 선택 계급과 가로 위치를 읽어 새 차트에 전달한다. 하단에는 같은 체크박스로 선택한 시즌별 계급 점유율을 공통 세로축으로 표시한다. `badges.webp`와 `t7-badges.webp`는 하위부터 정렬한 영문 계급 배지다.
+
 | 파일 | 내용 |
 |---|---|
 | `src/pages/data/index.js` | 등록된 실측 글로 언어별 자료 목록 생성 |
@@ -185,7 +187,7 @@
 배포는 `.github/workflows/pages.yml`(main 푸시/수동 실행)의 단위 테스트 → Node 생성 → Pages artifact 게시다. 기존 main/root Jekyll 배포에서 사용자가 Pages Source를 GitHub Actions로 전환해야 한다. `_site/`는 빌드 때 교체하며 커밋하지 않는다. 공개 자원 화이트리스트로 CNAME·robots·이미지·효과음·검색 소유권 파일을 복사하고 BGM MP3/playlist.json을 생성한다.
 Worker·DB·도메인은 변경하지 않는다. 절차는 [LOCALIZED_PAGES.md](LOCALIZED_PAGES.md).
 
-언어별 앱의 canonical은 각 주소. 루트·ko/en/ja의 hreflang 4종(ko/en/ja/x-default)은 사이트맵의 앱 4 URL과 동일하다. 루트는 자동 언어 및 저장값 유지, `PAGE_LANG`이 있으면 저장 언어보다 우선하고 `ASSET_ROOT='../'`를 쓴다. 옛 `?lang=`은 루트에서 한 번 적용 후 삭제하며 다른 쿼리와 해시는 유지한다. 언어별 주소에서는 query보다 주소 언어가 우선이다.
+언어별 앱의 canonical은 각 주소. 루트·ko/en/ja의 hreflang 4종(ko/en/ja/x-default)은 사이트맵의 앱 4 URL과 동일하다. 루트는 자동 언어 및 저장값 유지, `PAGE_LANG`이 있으면 저장 언어보다 우선한다. HTTP(S)의 `ASSET_ROOT`는 앱 최초 문서 기준 배포 루트의 절대 URL이다. 옛 `?lang=`은 루트에서 한 번 적용 후 삭제하며 다른 쿼리와 해시는 유지한다. 언어별 주소에서는 query보다 주소 언어가 우선이다.
 `setLang`은 언어별 페이지에서 replaceState로 ../<언어>/ 주소를 바꿔 세션·모달·입력을 유지하고 제목/description/canonical/OG를 갱신한다. 저장소 키는 기존 것 그대로다. 언어 링크는 `/ko/`·`/en/`·`/ja/`의 앱으로 직접 이동한다.
 
 `tests/smoke-locales.js`는 생성 artifact의 JavaScript 없는 초기 본문, 영어 브라우저/저장 언어 충돌, 언어 전환 후 세션 보존·새로고침·공유 저장소·앵커·QR/음악/효과음 경로를 로컬 HTTP에서 검증한다. 백엔드 비활성, 외부 폰트/광고 로딩은 차단한다. 기존 전체 스모크는 별도로 실제 로컬 Worker와 연동한다.

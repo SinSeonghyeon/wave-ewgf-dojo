@@ -1,0 +1,199 @@
+:root {
+  color-scheme: dark;
+  --page: #141311;
+  --surface: #1a2025;
+  --raised: #252e34;
+  --ink: #f1f3ef;
+  --muted: #aab7bd;
+  --dim: #859399;
+  --line: #38434a;
+  --soft-line: #2a343a;
+  --mint: #a1e5d7;
+  --mint-dark: #162a29;
+  --amber: #efbf80;
+  --clear: transparent;
+  --plot-columns: 100px minmax(0,1fr) 100px;
+  --plot-gap: 12px;
+}
+* { box-sizing: border-box }
+[hidden] { display: none !important }
+html { background: var(--page); color: var(--ink); font: 16px/1.45 system-ui, sans-serif }
+body { margin: 0; font-variant-numeric: tabular-nums }
+main { display: flow-root }
+#chart-content { min-inline-size: 0; margin: 0; padding: 0; border: 0 }
+#chart-status { padding-block: 12px; color: var(--ink) }
+#chart-retry { color: var(--mint); background: var(--surface); border: 1px solid var(--line); border-radius: 4px; padding: 6px 12px; margin-bottom: 10px; cursor: pointer }
+button,input { font: inherit }
+button,a,input,summary,label { -webkit-tap-highlight-color: var(--clear) }
+button,summary,label,input[type=range] { cursor: pointer }
+a { color: inherit; text-underline-offset: .2em }
+a:hover { color: var(--mint) }
+:focus-visible { outline: 2px solid var(--mint); outline-offset: 3px }
+.section-head,#filters,#presets { display: flex; align-items: center }
+.section-head { justify-content: space-between; gap: 12px }
+h2,p { margin: 0 }
+h2 { font-size: clamp(16px,2vw,22px); line-height: 1.25; letter-spacing: -.045em; font-weight: 720 }
+#filters { flex-wrap: wrap; gap: 2px 24px; padding-block: 6px; border-block: 1px solid var(--line) }
+#filters fieldset { display: flex; align-items: center; gap: 3px; min-width: 0; padding: 0; margin: 0; border: 0 }
+#filters legend { float: left; padding: 0; margin-right: 7px; font-size: 13px; font-weight: 700 }
+#filters label { display: inline-flex; align-items: center; gap: 5px; min-height: 34px; padding-inline: 5px; border-radius: 4px; color: var(--muted); font-size: 13px; white-space: nowrap }
+#filters label:has(input:checked) { color: var(--ink) }
+#filters label:hover,#presets button:hover { background: var(--raised) }
+#filters input { margin: 0; accent-color: var(--mint); width: 15px; height: 15px; cursor: pointer }
+.section-head { margin-block: 16px 8px; flex-wrap: wrap }
+#presets { gap: 4px }
+#presets button { min-height: 32px; padding: 1px 10px; border: 1px solid var(--line); border-radius: 5px; background: var(--surface); color: var(--muted); font-size: 13px; font-weight: 600 }
+#presets button[aria-pressed=true] { border-color: var(--mint); background: var(--mint); color: var(--mint-dark) }
+.chart-scale,.season-row { display: grid; grid-template-columns: var(--plot-columns); column-gap: var(--plot-gap); align-items: center }
+.axis-title,#axis { color: var(--muted); font-size: 11px; line-height: 1.25 }
+#position { color: var(--mint); font-size: 13px; text-align: center }
+.scale { min-width: 0 }
+#axis { display: flex; justify-content: space-between }
+#slider { display: block; direction: ltr; width: calc(100% + 14px); height: 20px; margin: 0 -7px; appearance: none; background: var(--clear); color: var(--mint); touch-action: pan-y }
+#slider::-webkit-slider-runnable-track { height: 2px; background: var(--line) }
+#slider::-moz-range-track { height: 2px; background: var(--line) }
+#slider::-webkit-slider-thumb { appearance: none; width: 14px; height: 14px; margin-top: -6px; border: 2px solid var(--page); border-radius: 50%; background: var(--mint) }
+#slider::-moz-range-thumb { width: 10px; height: 10px; border: 2px solid var(--page); border-radius: 50%; background: var(--mint) }
+.season-row { min-height: clamp(40px,calc(5.1 * var(--viewport-unit,1vh)),51px); border-bottom: 1px solid var(--soft-line) }
+.season-row:last-child { border-bottom: 0 }
+.season-row[data-key^="8-"] + .season-row[data-key^="7-"] { border-top: 2px solid var(--line) }
+.season-label strong,.season-label small { display: block }
+.season-label strong { font-size: 14px; line-height: 1.15 }
+.is-current .season-label strong { color: var(--mint) }
+.season-label small { margin-top: 3px; font-size: 11px; line-height: 1.15; color: var(--muted) }
+.band { position: relative; display: flex; width: 100%; height: 22px; align-items: stretch; background: var(--surface); cursor: crosshair; touch-action: pan-y; isolation: isolate }
+.segment { display: grid; place-items: center; min-width: 0; height: 100%; flex-shrink: 0; overflow: hidden; container-type: size }
+.segment > .rank-badge { width: min(100cqw,200cqh); aspect-ratio: 2; pointer-events: none; filter: drop-shadow(0 1px 1px var(--page)) }
+.badge-group { display: flex; align-items: center; justify-content: center; width: 100%; pointer-events: none }
+.segment > .badge-group { width: min(100cqw,600cqh) }
+.badge-group > .rank-badge { width: 33.333%; min-width: 0; flex: 0 1 auto }
+.segment > .rank-emblem { font-style: normal; font-size: min(11px,20cqw); line-height: 1; color: var(--ink); text-shadow: 0 1px 2px var(--page) }
+.segment:first-child { border-radius: 3px 0 0 3px }
+.segment:last-of-type { border-radius: 0 3px 3px 0 }
+.segment.is-hit { box-shadow: inset 0 2px var(--ink),inset 0 -2px var(--ink) }
+.cursor { position: absolute; z-index: 1; top: -4px; bottom: -4px; width: 2px; left: var(--cut-left); background: var(--ink); transform: translateX(-50%); pointer-events: none }
+.answer { display: grid; justify-items: center; align-items: center }
+.rank-badge,.answer img { display: block; width: min(86px,100%); aspect-ratio: 2; object-fit: contain }
+.rank-badge { background-image: url("./badges.webp"); background-size: 100% 3800%; background-position: center calc(var(--badge-index) * 100% / 37); background-repeat: no-repeat }
+.rank-badge.t7 { background-image: url("./t7-badges.webp"); background-size: 100% 3700%; background-position: center calc(var(--badge-index) * 100% / 36) }
+.rank-emblem { max-width: 100%; padding-inline: 2px; font-size: 12px; line-height: 1.1; font-weight: 700; text-align: center; overflow-wrap: anywhere }
+.answer.has-sprite .rank-emblem,.answer:not(.has-sprite) .rank-badge,.answer:not(.has-sprite) .badge-group { display: none }
+.threshold-anchor { display: inline-flex; align-items: center; gap: 5px; color: var(--muted); white-space: nowrap; font-size: 12px; font-weight: 650 }
+#trend-rank-icon { width: 65px }
+#source-strip { display: flex; flex-wrap: wrap; gap: 2px 18px; margin-top: 7px; padding-block: 6px; border-block-start: 1px solid var(--line); color: var(--muted); font-size: 12px }
+#source-strip b { color: var(--ink); margin-inline-end: 3px }
+#source-strip a { color: var(--mint) }
+#source-strip .source-dates { margin-inline-start: 3px; font-variant-numeric: tabular-nums }
+#trend { margin-top: 12px; border-top: 1px solid var(--line) }
+#trend .prevalence-head { justify-content: flex-start; gap: 6px 12px }
+#trend-badge { display: flex; gap: 3px 16px; flex-wrap: wrap; color: var(--muted); font-size: 12px; font-weight: 600; line-height: 1.3 }
+#trend-badge [data-game="7"] { color: var(--amber) }
+#trend-badge [data-game="8"] { color: var(--mint) }
+#trend-svg { display: block; width: 100%; height: clamp(142px,calc(23 * var(--viewport-unit,1vh)),218px); overflow: visible; font-family: inherit }
+.trend-axis { stroke: var(--line); stroke-dasharray: 2 5 }
+.trend-divider { stroke: var(--dim); stroke-dasharray: 3 5 }
+.trend-bar.t7 { fill: var(--amber) }
+.trend-bar.t8 { fill: var(--mint) }
+.trend-axis-label,.trend-na { fill: var(--muted); font-size: 10px }
+.trend-label { fill: var(--ink); font-weight: 650 }
+.trend-season { fill: var(--muted); font-size: 12px }
+.methods { margin-block: 12px 0; border-block-start: 1px solid var(--line); color: var(--muted); font-size: 12px }
+.methods summary { width: fit-content; padding-block: 9px; color: var(--ink); font-size: 13px; font-weight: 650 }
+.methods p { margin-bottom: 7px; max-width: 90ch }
+.source-summary { display: inline-block; margin-inline-start: 8px; font-size: 11px; font-weight: 400; color: var(--muted) }
+#empty,noscript { display: block; margin-block: 18px; color: var(--muted) }
+@media(max-width: 700px) {
+  :root { --plot-columns: 72px minmax(0,1fr) 72px; --plot-gap: 6px }
+  #filters { gap: 0 14px; padding-block: 3px }
+  #filters label { padding-inline: 3px }
+  .section-head { gap: 5px; margin-block: 12px 6px }
+  #presets button { padding-inline: 6px; min-height: 32px; font-size: 12px }
+  .season-label strong { font-size: 12px }
+  .season-label small,.axis-title,#axis { font-size: 10px }
+  #position,#trend-badge { font-size: 11px }
+  .trend-season { font-size: 10px }
+  .band { height: 18px }
+  #trend-svg { height: 160px }
+}
+@media(max-width: 440px) {
+  :root { --plot-columns: 60px minmax(0,1fr) 59px; --plot-gap: 4px }
+  #filters { column-gap: 12px }
+  #filters fieldset { gap: 0 }
+  #filters legend { font-size: 12px; margin-right: 3px }
+  #filters label { font-size: 12px; gap: 3px }
+  #filters input { width: 13px; height: 13px }
+  #presets { gap: 3px }
+  #presets button { padding-inline: 5px }
+  #trend .section-head { align-items: baseline }
+  #trend .prevalence-head { justify-content: space-between; align-items: center; flex-wrap: nowrap; gap: 5px }
+  #trend-badge { column-gap: 9px }
+}
+:where(.short-viewport) {
+  .section-head { margin-block: 7px 4px }
+  #trend-svg { height: 116px }
+  .season-row { min-height: 31px }
+  .rank-badge,.answer img { width: min(63px,100%) }
+  #trend { margin-top: 6px }
+}
+@media(max-width: 440px) {
+  :where(.small-viewport) #filters label { min-height: 26px }
+  :where(.small-viewport) .section-head { margin-block: 6px 3px }
+  :where(.small-viewport) #presets button { min-height: 26px }
+  :where(.small-viewport) #trend-svg { height: 104px }
+  :where(.small-viewport) .season-row { min-height: 26px }
+  :where(.small-viewport) .season-label small { margin-top: 1px }
+  :where(.small-viewport) .rank-badge,:where(.small-viewport) .answer img { width: min(50px,100%) }
+  :where(.small-viewport) #trend-badge { font-size: 10px }
+}
+@media(max-width:320px) {
+  :where(.small-viewport) .season-row { min-height:24px }
+  :where(.small-viewport) .season-label strong,:where(.small-viewport) .season-label small { line-height:1.05 }
+  :where(.small-viewport) .season-label small { margin-top:0 }
+  :where(.small-viewport) .rank-badge { width:48px }
+  :where(.small-viewport) #filters { padding-block:1px }
+  :where(.small-viewport) #trend-svg { height:96px }
+  :where(.small-viewport) #trend .prevalence-head { margin-block:4px 2px }
+  :where(.small-viewport) #trend-rank-icon { width:45px }
+  :where(.small-viewport) .threshold-anchor { gap:3px; font-size:10px }
+  :where(.small-viewport) #source-strip { font-size:10px }
+}
+@media(forced-colors: active) {
+  .band,.rank-badge { forced-color-adjust: none }
+  .trend-bar { fill: CanvasText }
+  .trend-axis-label,.trend-na,.trend-label,.trend-season { fill: CanvasText }
+}
+
+#histograms { margin-top: clamp(20px,3vw,36px); border-top: 1px solid var(--line) }
+.hist-guide { font-size: 13px; color: var(--muted) }
+.hist-zoom { display: flex; align-items: center; gap: 5px; min-height: 32px; font-size: 13px; cursor: pointer }
+.hist-zoom input { accent-color: var(--mint) }
+.hist-season { padding: 14px 0 10px; border-bottom: 1px solid var(--soft-line) }
+.hist-head { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 10px; margin-bottom: 8px }
+.hist-head h3 { margin: 0 auto 0 0; font-size: 14px }
+.hist-sample { color: var(--muted); font-size: 12px; font-weight: 400; white-space: nowrap }
+.hist-detail { display: flex; align-items: center; gap: 6px; color: var(--mint); font-size: 12px }
+.hist-detail>.rank-badge,.hist-detail>.badge-group { flex: 0 0 auto; width: 52px }
+.hist-body { --hist-height: 96px; display: grid; grid-template-columns: 34px minmax(0,1fr); align-items: start }
+.hist-axis { height: var(--hist-height); display: flex; justify-content: space-between; flex-direction: column; color: var(--dim); font-size: 10px; line-height: 1; padding-right: 4px; text-align: right }
+.hist-viewport { min-width: 0; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: thin }
+.hist-plot { display: grid; grid-template-columns: repeat(var(--bins),minmax(0,1fr)); padding-bottom: 2px; align-items: start }
+.hist-bin { position: relative; min-width: 0; padding: 0; margin: 0; border: 0; display: grid; justify-items: center; align-content: start; color: inherit; background: var(--clear) }
+.hist-bin:focus-visible { outline-offset: -2px; z-index: 1 }
+.hist-track { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; width: 100%; height: var(--hist-height); border-bottom: 1px solid var(--line); background: linear-gradient(to bottom,var(--soft-line) 1px,transparent 1px,transparent 49.5%,var(--soft-line) 50%,transparent 50.5%) }
+.hist-bar { display: block; width: 72%; max-width: 34px; opacity: .9 }
+.hist-bin.is-selected .hist-bar { opacity: 1; box-shadow: inset 0 0 0 1px var(--ink) }
+.hist-value { display: none; position: absolute; left: 50%; transform: translateX(-50%); top: 0; z-index: 1; color: var(--ink); background: var(--page); font-weight: 700; font-size: 11px; line-height: 1.2; white-space: nowrap }
+.hist-bin.is-selected .hist-value { display: block }
+.hist-bin:first-child .hist-value { left: 0; transform: none }
+.hist-bin:last-child .hist-value { left: auto; right: 0; transform: none }
+.hist-bin>.rank-badge,.hist-bin>.badge-group { width: 100%; max-width: 64px; margin-top: 4px }
+#histograms:has(#hist-zoom:checked) .hist-plot { min-width: calc(var(--bins) * 3.3rem) }
+#histograms:has(#hist-zoom:checked) .hist-value { display: block }
+@media(max-width:600px) {
+  .hist-body { --hist-height: 76px; grid-template-columns: 28px minmax(0,1fr) }
+  .hist-head { gap: 3px 8px }
+  .hist-detail { max-width: 100%; font-size: 11px }
+}
+@media(forced-colors:active) {
+  .hist-bar { forced-color-adjust: none }
+}

@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="{{lang}}" data-chart-state="loading">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="{{description}}">
+  <meta name="robots" content="noindex,follow">
+  <title>{{title}} | {{brand}}</title>
+  {{head}}
+  <base target="_blank">
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="./data.js"></script>
+  <script defer src="./regional.js"></script>
+  <script defer src="./seven-data.js"></script>
+  <script defer src="./app.js"></script>
+</head>
+<body>
+  <main>
+    <p id="chart-status" role="status" data-error="{{loadError}}" hidden>{{loading}}</p>
+    <button type="button" id="chart-retry" hidden>{{retry}}</button>
+    <noscript>{{noscript}}</noscript>
+    <fieldset id="chart-content" aria-label="{{title}}" disabled hidden>
+    <div id="filters" tabindex="-1" role="group" aria-label="{{compare}}"></div>
+    <p id="empty" hidden>{{empty}}</p>
+    <section id="chart" aria-labelledby="distribution-title">
+      <header class="section-head">
+        <h2 id="distribution-title">{{distribution}}</h2>
+        <div id="presets" role="group" aria-label="{{selected}}"></div>
+      </header>
+      <div class="chart-scale">
+        <small class="axis-title">{{axis}}</small>
+        <div class="scale">
+          <div id="axis" aria-hidden="true"><span>100%</span><span>50%</span><span>0%</span></div>
+          <input type="range" id="slider" min="0" max="10000" value="5000" step="1" aria-label="{{selected}}">
+        </div>
+        <strong id="position"></strong>
+      </div>
+      <div id="rows"></div>
+    </section>
+    <section id="trend" aria-labelledby="trend-title">
+      <header class="section-head prevalence-head">
+        <h2 id="trend-title">{{prevalence}}</h2>
+        <span class="threshold-anchor"><span id="threshold-origin"></span><span id="trend-rank-icon" class="rank-badge t8" aria-hidden="true"></span></span>
+      </header>
+      <div class="trend-subhead" id="trend-badge"></div>
+      <svg id="trend-svg" role="img"></svg>
+    </section>
+    <section id="histograms" aria-labelledby="histogram-title">
+      <header class="section-head">
+        <h2 id="histogram-title">{{histograms}}</h2>
+        <label class="hist-zoom"><input id="hist-zoom" type="checkbox"> {{histogramZoom}}</label>
+      </header>
+      <p class="hist-guide">{{histogramGuide}}</p>
+      <div id="histogram-rows"></div>
+      <p id="histogram-coverage" class="hist-guide">{{histogramCoverage}}</p>
+    </section>
+    </fieldset>
+    <aside id="source-strip" aria-label="{{methods}}">
+      <span><b>{{replays}}</b> <a href="https://wank.wavu.wiki/api" rel="external">Wavu Wank</a> <span class="source-dates" id="source-dates-8"></span></span>
+      <span><b>{{boards}}</b> <a href="https://i.redd.it/scffdne40yjz.png" rel="external">Bloodywala</a> · <a href="https://www.reddit.com/r/Tekken/comments/mld22g/" rel="external">Olbaze</a> <span class="source-dates" id="source-dates-7"></span></span>
+    </aside>
+    <details class="methods">
+      <summary>{{methods}}</summary>
+      <div id="sources"></div>
+      <p>{{rankReference}} · <a href="https://namu.wiki/w/%EC%B2%A0%EA%B6%8C%207/%EA%B3%84%EA%B8%89" rel="external">NamuWiki T7</a> · <a href="https://namu.wiki/w/%EC%B2%A0%EA%B6%8C%208/%EA%B3%84%EA%B8%89" rel="external">NamuWiki T8</a></p>
+    </details>
+  </main>
+  <script>
+    const rankAtlasStartup = (() => {
+      const root = document.documentElement;
+      const content = document.getElementById('chart-content');
+      const status = document.getElementById('chart-status');
+      const retry = document.getElementById('chart-retry');
+      status.hidden = false;
+      retry.addEventListener('click', () => location.reload());
+      function failed() {
+        root.dataset.chartState = 'error';
+        content.hidden = content.disabled = true;
+        status.textContent = status.dataset.error;
+        retry.hidden = false;
+      }
+      function scriptError(event) {
+        if (event.target instanceof HTMLScriptElement ||
+            (event.filename && [...document.scripts].some(script => script.src === event.filename))) failed();
+      }
+      window.addEventListener('error', scriptError, true);
+      // Deferred scripts (including a missing entry point) have all settled at DOMContentLoaded.
+      document.addEventListener('DOMContentLoaded', () => {
+        window.removeEventListener('error', scriptError, true);
+        if (root.dataset.chartState === 'loading') failed();
+      }, {once:true});
+      return function start(render) {
+        if (root.dataset.chartState !== 'loading') return;
+        // The SVG requires its actual width during the first synchronous render.
+        content.hidden = false;
+        try {
+          render();
+          content.disabled = false;
+          root.dataset.chartState = 'ready';
+          status.hidden = true;
+        } catch (error) {
+          failed();
+          console.error(error);
+        }
+      };
+    })();
+    // Keep the chart in the article's normal scroll flow as season rows or source notes change.
+    const frame = window.frameElement;
+    // The article frame grows with its content. Use the reader viewport to size its overview.
+    const viewport = frame ? window.parent : window;
+    function fitOverview() {
+      const root = document.documentElement;
+      const height = viewport.innerHeight;
+      root.classList.toggle('short-viewport', height <= 740 || (viewport.innerWidth <= 440 && height <= 900));
+      root.classList.toggle('small-viewport', height <= 620);
+      root.style.setProperty('--viewport-unit', height / 100 + 'px');
+    }
+    fitOverview();
+    viewport.addEventListener('resize', fitOverview);
+    window.addEventListener('pagehide', event => {
+      if (!event.persisted) viewport.removeEventListener('resize', fitOverview);
+    });
+    if (frame) {
+      const main = document.querySelector('main');
+      const resize = () => { frame.style.height = Math.ceil(main.getBoundingClientRect().height) + 'px'; };
+      new ResizeObserver(resize).observe(main);
+      resize();
+    }
+  </script>
+</body>
+</html>

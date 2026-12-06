@@ -1,5 +1,7 @@
 // English UI strings. ko.js, en.js and ja.js must hold the same keys (tests/i18n-pages.test.cjs). Dynamic text is a function value.
 const I18N_EN = {
+  'nav.rankAtlas':'Tekken 7 & 8 rank distribution',
+  'nav.rankAtlasNote':'Compare how common the current season’s rank was in each season.',
   'acct.taken':"This nickname is registered. If you set a password, use Log in to existing account.",
   'acct.welcome':"Dojo account",
   'acct.register':"Register",

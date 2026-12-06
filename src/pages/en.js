@@ -6,7 +6,7 @@ module.exports = {
     siteName: 'Mishima Dojo',
     practice: 'Practice',
     data: 'Data',
-    dataLead: 'Explore Tekken measurements by topic, recorded at Mishima Dojo.',
+    dataLead: 'Explore seasonal rank distributions and measured sidestep performance by character.',
     contents: 'On this page',
     guides: 'Guides',
     privacy: 'Privacy policy',

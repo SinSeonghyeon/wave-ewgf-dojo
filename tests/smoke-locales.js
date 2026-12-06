@@ -1,10 +1,11 @@
 // Exercise the generated Pages artifact over HTTP, including URLs, shared storage and real asset paths.
 const fs=require('node:fs'), path=require('node:path'), http=require('node:http'), assert=require('node:assert/strict');
-const {buildSite,dictionaries,contentSources}=require('../tools/build-site');
+const {dictionaries,contentSources}=require('../tools/build-site');
+const {withTestSite}=require('./helpers/site.cjs');
 const {launch,sleep}=require('../tools/cdp');
 let browser, server;
-(async()=>{
-  const {output}=buildSite(), seen=[], missing=[], nickClaims=[], pageViews=[];
+async function run(output){
+  const seen=[], missing=[], nickClaims=[], pageViews=[];
   let boardReads=0, postsReads=0;
   const source=fs.readFileSync(path.join(output,'index.html'),'utf8'), dict=dictionaries(source);
   let readerModuleGate;
@@ -35,7 +36,7 @@ let browser, server;
     if(!filename.startsWith(output+path.sep)||!fs.existsSync(filename)){missing.push(pathname);res.writeHead(404);res.end();return;}
     if(pathname==='/data-assets/sidestep/reader.mjs' && readerModuleGate) await readerModuleGate;
     seen.push(pathname);
-    const ext=path.extname(filename), types={'.html':'text/html; charset=utf-8','.json':'application/json','.js':'text/javascript','.mjs':'text/javascript','.webp':'image/webp','.png':'image/png','.mp3':'audio/mpeg'};
+    const ext=path.extname(filename), types={'.html':'text/html; charset=utf-8','.json':'application/json','.js':'text/javascript','.mjs':'text/javascript','.css':'text/css','.webp':'image/webp','.png':'image/png','.mp3':'audio/mpeg'};
     let data=fs.readFileSync(filename);
     if(ext==='.html')data=Buffer.from(data.toString().replace(/const BOARD_URL = '[^']*';/,"const BOARD_URL = '/_test_worker';"));
     res.writeHead(200,{'Content-Type':types[ext]||'application/octet-stream'});res.end(data);
@@ -271,6 +272,8 @@ let browser, server;
     await evalJs('document.querySelector("#setClose").click()');
     assert.equal(await evalJs('document.querySelectorAll(".lobby-practice a").length'),1);
     assert.equal(await evalJs(`document.querySelector('#lobbyResources [data-page="data/sidestep/"]') !== null`),true);
+    assert.equal(await evalJs('new URL(document.querySelector("#lobbyResources #rankAtlasLink").href).pathname'),'/'+lang+'/data/rank-atlas/');
+    assert.equal(await evalJs('document.querySelector(".lobby-resource-status").closest("article").querySelector("a")===null'),true);
     assert.equal(await evalJs('document.querySelector(".lobby-resource-status").textContent'),dict[lang]['nav.resourcePending']);
     assert.equal(await evalJs('document.querySelector("#lobbyEnter").click(); document.querySelector("#appShell").dataset.view'),'practice');
     assert.equal(await evalJs('location.search'),'?view=practice');
@@ -497,6 +500,81 @@ let browser, server;
   await evalJs("document.getElementById('readerBack').click()");
   await waitFor(view+"==='practice'");
   assert.equal(await evalJs("window.dataVisit?.audio===window.testBgm && !testBgm.paused && testBgm.currentTime>dataVisit.time"),true);
+  // Reach the atlas via the data index, with the same practice session and sidebar.
+  await evalJs(`window.atlasMusic = {audio:testBgm,src:testBgm.currentSrc,time:testBgm.currentTime,pauses:0};
+    testBgm.addEventListener('pause',()=>atlasMusic.pauses++,{once:true});`);
+  await evalJs(`document.querySelector('#navTree [data-page="data/"]').click()`);
+  await waitFor(`${shadow}?.querySelector('.data-index a[href$="/data/rank-atlas/"]')`);
+  await evalJs(`${shadow}.querySelector('.data-index a[href$="/data/rank-atlas/"]').click()`);
+  const atlasFrame = shadow+".querySelector('.rank-atlas-frame')";
+  async function assertAtlasAddress(lang) {
+    const expected='https://mishimaryu.com/'+lang+'/data/rank-atlas/';
+    const locale=content.pages[lang], article=locale.pages.find(page=>page.slug==='data/rank-atlas/');
+    const metadata=await evalJs(`({
+      path:location.pathname,oldQuery:new URL(location.href).searchParams.has('page'),title:document.title,
+      canonical:document.querySelector('link[rel=canonical]').href,
+      og:document.querySelector('meta[property="og:url"]').content,
+      schema:JSON.parse(document.querySelector('script[type="application/ld+json"]').textContent).url,
+      alternate:document.querySelector('link[hreflang=en]').href
+    })`);
+    assert.deepEqual(metadata,{path:'/'+lang+'/data/rank-atlas/',oldQuery:false,title:article.title+' | '+locale.ui.siteName,
+      canonical:expected,og:expected,schema:expected,alternate:'https://mishimaryu.com/en/data/rank-atlas/'});
+  }
+  await waitFor(`${atlasFrame}?.contentDocument?.querySelector('#filters input[data-key="7-4"]')`);
+  await assertAtlasAddress('en');
+  assert.equal(await evalJs(`document.querySelector('#navTree [data-page="data/rank-atlas/"]').getAttribute('aria-current')`),'page');
+  const s4Check = atlasFrame+".contentDocument.querySelector('#filters input[data-key=\"7-4\"]')";
+  assert.equal(await evalJs(s4Check+'.checked'),true);
+  await evalJs(s4Check+'.click()');
+  assert.equal(await evalJs(`!!${atlasFrame}.contentDocument.querySelector('#rows [data-key="7-4"]')`),false);
+  await evalJs(s4Check+'.click()');
+  assert.ok(await evalJs(`!!${atlasFrame}.contentDocument.querySelector('#rows [data-key="7-4"]')`));
+  const atlasSelection = `(() => {
+    const doc=${atlasFrame}.contentDocument;
+    return [[...doc.querySelectorAll('#filters input:checked')].map(box=>box.dataset.key),
+      doc.getElementById('slider').value,doc.getElementById('trend-rank-icon').dataset.rank,
+      doc.getElementById('hist-zoom').checked,
+      [...doc.querySelectorAll('.hist-season')].map(panel=>[panel.dataset.season,
+        panel.querySelector('.hist-bin.is-selected').dataset.rank,panel.querySelector('.hist-viewport').scrollLeft])];
+  })()`;
+  await evalJs(`{
+    const doc=${atlasFrame}.contentDocument;
+    doc.getElementById('hist-zoom').click();
+    for(const [key,rank,offset] of [['8-3','Fujin',151],['8-2','Raijin',203]]) {
+      const panel=doc.querySelector('.hist-season[data-season="'+key+'"]');
+      panel.querySelector('.hist-bin[data-rank="'+rank+'"]').click();
+      panel.querySelector('.hist-viewport').scrollLeft=offset;
+    }
+    doc.querySelector('#filters input[data-key="8-3"]').click();
+    const slider=doc.getElementById('slider');
+    slider.value='8766';
+    slider.dispatchEvent(new Event('input',{bubbles:true}));
+  }`);
+  await waitFor(`${atlasFrame}.contentDocument.getElementById('position').textContent.includes('12.34')`);
+  const beforeAtlasTranslation=await evalJs(atlasSelection);
+  assert.equal(beforeAtlasTranslation[3],true);
+  assert.deepEqual(beforeAtlasTranslation[4].find(s=>s[0]==='8-2'),['8-2','Raijin',203]);
+  await evalJs(`document.querySelector('#langSel [data-lang="ja"]').click()`);
+  await waitFor(`${atlasFrame}?.contentDocument?.documentElement.lang==='ja' && ${atlasFrame}.contentDocument.querySelector('#presets button')`);
+  await assertAtlasAddress('ja');
+  assert.deepEqual(await evalJs(atlasSelection),beforeAtlasTranslation,'language switch preserves filters, percentile, histogram selections, zoom and scroll');
+  await evalJs(`${atlasFrame}.contentDocument.querySelectorAll('#filters input:checked').forEach(box=>box.click())`);
+  await evalJs(`document.querySelector('#langSel [data-lang="ko"]').click()`);
+  await waitFor(`${atlasFrame}?.contentDocument?.documentElement.lang==='ko' && ${atlasFrame}.contentDocument.querySelector('#presets button')`);
+  assert.equal(await evalJs(`!${atlasFrame}.contentDocument.getElementById('empty').hidden`),true,'translating preserves an empty season selection');
+  await evalJs(`{
+    const doc=${atlasFrame}.contentDocument;
+    doc.querySelector('#filters input[data-key="8-3"]').click();
+    doc.querySelector('#filters input[data-key="8-2"]').click();
+  }`);
+  const restoredHistograms=await evalJs(atlasSelection);
+  assert.equal(restoredHistograms[3],true);
+  assert.deepEqual(restoredHistograms[4],[['8-3','Fujin',151],['8-2','Raijin',203]],
+    'restoring previously hidden seasons recovers each histogram through consecutive language switches');
+  await evalJs("document.getElementById('readerBack').click()");
+  await waitFor(view+"==='practice'");
+  await waitFor("testBgm.currentTime>atlasMusic.time");
+  assert.equal(await evalJs("atlasMusic.audio===testBgm && atlasMusic.src===testBgm.currentSrc && !testBgm.paused && atlasMusic.pauses===0"),true);
   const guides={free:'guide/',wave:'guide/wave-dash/',wsc:'guide/wsc/',giwon:'guide/giwon-link/',rush:'guide/ewgf/',backdash:'guide/backdash/',wave10:'guide/wave-dash/',wave5:'guide/wave-dash/',rush30:'guide/ewgf/',bd10:'guide/backdash/'}; // ewgf20·combo10 are switched off; a name with a digit is a challenge, picked in the 도전 모드 window (결정 38(challenge-mode))
   for(const lang of ['ko','en','ja']){
     await evalJs(`document.querySelector('#langSel button[data-lang="${lang}"]').click()`);
@@ -540,8 +618,58 @@ let browser, server;
   await waitFor(`readerStatus.textContent===${JSON.stringify(dict.ko['nav.staticReader'])}`);
   const bounds=await titleBounds('conditions');
   assert.ok(bounds.top>=bounds.menu && bounds.bottom<=bounds.height,JSON.stringify(bounds));
+  // A shared atlas URL and the sidebar open the same live reader. Its first gesture may be inside the chart.
+  await send('Emulation.setDeviceMetricsOverride',{width:1280,height:720,deviceScaleFactor:1,mobile:false});
+  for (const lang of ['ko','en','ja']) {
+    await navigate(base+'/'+lang+'/data/rank-atlas/',250);
+    await waitFor(`${atlasFrame}?.contentDocument?.querySelector('#presets button')`);
+    await assertAtlasAddress(lang);
+    assert.equal(await evalJs('window.testBgm===undefined'),true,'direct reader waits for a user gesture');
+    const pos=await evalJs(`(()=>{const frame=${atlasFrame},button=frame.contentDocument.querySelector('#presets button');
+      button.scrollIntoView({block:'center'});const f=frame.getBoundingClientRect(),b=button.getBoundingClientRect();
+      return {x:f.x+b.x+b.width/2,y:f.y+b.y+b.height/2};})()`);
+    await send('Input.dispatchMouseEvent',{type:'mousePressed',...pos,button:'left',clickCount:1});
+    await send('Input.dispatchMouseEvent',{type:'mouseReleased',...pos,button:'left',clickCount:1});
+    await waitFor('window.testBgm && !testBgm.paused && testBgm.currentTime>0');
+    await evalJs('window.directTrack={audio:testBgm,time:testBgm.currentTime};readerBack.click()');
+    await waitFor(view+"==='lobby' && testBgm===directTrack.audio && !testBgm.paused && testBgm.currentTime>directTrack.time");
+    assert.equal(await evalJs('location.pathname'),'/'+lang+'/');
+    assert.equal(await evalJs('document.title'),dict[lang]['app.docTitle']);
+    assert.equal(await evalJs("document.querySelector('link[rel=canonical]').href"),'https://mishimaryu.com/'+lang+'/');
+  }
+  await navigate(base+'/en/?page=data%2Frank-atlas%2F&ref=bookmark');
+  await waitFor(`${atlasFrame}?.contentDocument?.querySelector('#presets button')`);
+  await assertAtlasAddress('en');
+  assert.equal(await evalJs('location.search'),'?ref=bookmark');
+  await evalJs('readerBack.click();history.back()');
+  await waitFor(`${atlasFrame}?.contentDocument?.querySelector('#presets button')`);
+  await assertAtlasAddress('en');
+  await navigate(base+'/en/?view=practice');
+  await waitFor(view+"==='practice'");
+  await evalJs(`document.querySelector('#navTree [data-page="data/rank-atlas/"]').click()`);
+  await waitFor(`${atlasFrame}?.contentDocument?.querySelector('#presets button')`);
+  const shareUrl=await evalJs('location.href');
+  assert.equal(shareUrl,base+'/en/data/rank-atlas/');
+  await evalJs('window.beforeAtlasReload=true');
+  await send('Page.reload',{ignoreCache:true});
+  await waitFor(`!window.beforeAtlasReload && document.getElementById('readerArticle')?.shadowRoot?.querySelector('.rank-atlas-frame')?.contentDocument?.querySelector('#presets button')`);
+  await assertAtlasAddress('en');
+  assert.equal(await evalJs('readerBack.hasAttribute("data-practice")'),true,'refresh keeps this entry’s practice return destination');
+  await evalJs('readerBack.click()');
+  await waitFor(view+"==='practice'");
+  await navigate(shareUrl);
+  await waitFor(`${atlasFrame}?.contentDocument?.querySelector('#presets button')`);
+  await assertAtlasAddress('en');
+  assert.equal(await evalJs('readerBack.hasAttribute("data-lobby")'),true,'a separate visit to the same URL returns to the lobby');
   assert.deepEqual(missing,[]);
   const errors=browser.errors.filter(e=>!e.includes('ERR_BLOCKED_BY_CLIENT'));
   assert.deepEqual(errors,[]);
   console.log(JSON.stringify({locales:['ko','en','ja'],staticHtml:true,sharedStorage:true,sessionPreserved:true,missing,errors},null,2));
-})().catch(e=>{console.error(e);process.exitCode=1;}).finally(()=>{browser?.close();server?.close();});
+}
+withTestSite(output=>run(output).finally(async()=>{
+  browser?.close();
+  if(server?.listening){
+    server.closeAllConnections();
+    await new Promise(resolve=>server.close(resolve));
+  }
+})).catch(e=>{console.error(e);process.exitCode=1;});

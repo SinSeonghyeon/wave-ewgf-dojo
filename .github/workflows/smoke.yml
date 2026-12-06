@@ -42,3 +42,5 @@ jobs:
         run: node tests/smoke-locales.js
       - if: always()
         run: node tests/smoke-sidestep.js
+      - if: always()
+        run: node tests/smoke-rank-atlas.js

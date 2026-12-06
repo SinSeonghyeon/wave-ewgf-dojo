@@ -34,7 +34,12 @@ function renderAll(){
 }
 function setLang(l){
   if(!LANGS.includes(l)) return;
-  if(PAGE_LANG && typeof location!=='undefined'){
+  restoreAppHead();
+  if(typeof location!=='undefined' && siteRoutingEnabled() && atlasPathLang()){
+    const url=new URL(location.href);
+    url.pathname=atlasPath(l);
+    window.history.replaceState(window.history.state, '', url);
+  } else if(PAGE_LANG && typeof location!=='undefined'){
     // Keep the current session, query and fragment; reload/bookmark now opens the selected language.
     try{ window.history.replaceState(window.history.state, '', '../'+l+'/'+location.search+location.hash); }catch(e){}
   }

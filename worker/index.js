@@ -241,7 +241,7 @@ async function visits(db, now, hit) {
 const VIEW_PAGES = new Set([
   'lobby', 'practice', 'guide/', 'guide/ewgf/', 'guide/wave-dash/', 'guide/wsc/',
   'guide/backdash/', 'guide/giwon-link/', 'guide/jfsr/', 'guide/tju/', 'guide/frames/',
-  'about/', 'privacy/', 'data/', 'data/sidestep/',
+  'about/', 'privacy/', 'data/', 'data/sidestep/', 'data/rank-atlas/',
 ]);
 const VIEW_SOURCES = new Set(['direct','internal','google','naver','youtube','discord','dcinside','social','external']);
 const popularPagesCache = new WeakMap();

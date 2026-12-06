@@ -1,7 +1,15 @@
 const sidestep = require('./sidestep');
+const atlasCopy = require('../rank-atlas/copy.json');
 
 module.exports = function dataPages(lang, ui) {
-  const studies=[sidestep(lang)];
+  const languageIndex = ['ko', 'en', 'ja'].indexOf(lang);
+  const title = atlasCopy.title[languageIndex];
+  const description = atlasCopy.description[languageIndex];
+  const atlas = {
+    slug: 'data/rank-atlas/', title, description, lead: atlasCopy.lead[languageIndex], updated: '2026-12-06',
+    body: `<iframe class="rank-atlas-frame" src="../../../rank-atlas/${lang}.html" title="${title}" height="520"></iframe>`
+  };
+  const studies=[sidestep(lang),atlas];
   const index={
     slug:'data/', title:ui.data, description:ui.dataLead, lead:ui.dataLead,
     updated:studies.map(p=>p.updated).sort().at(-1),

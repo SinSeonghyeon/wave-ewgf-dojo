@@ -3,6 +3,8 @@
 const {test} = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
+const {withTestSite}=require('./helpers/site.cjs');
+const siteTest=(name,run)=>test(name,t=>withTestSite(output=>run(output,t)));
 const {html, BANNED, offNames, boot, dash, F, kstToday} = require('./helpers/app.cjs');
 test('sample visits and weekly views are limited to local previews pointing to the live Worker',()=>{
   const vm = require('node:vm');
@@ -48,6 +50,43 @@ test('page views send a source label and omit raw referrer URLs and query string
     const hit=`(${tracker})('https://board.test','guide/backdash/',previousPage,['guide/wsc/','guide/tekken-8/'])`;
     vm.runInContext(hit,ctx);vm.runInContext(hit,ctx);
     assert.deepEqual(writes,[{page:'guide/backdash/',source}]);
+  }
+});
+test('rank atlas counts the original source before handing a direct URL to the app reader',()=>{
+  const vm=require('node:vm');
+  const {contentPage}=require('../tools/build-site');
+  const tracker=require('../src/pages/pageviews-client');
+  const slug='data/rank-atlas/';
+  const page=contentPage(html,'ko',slug);
+  const scripts=[...page.matchAll(/<script data-(pageviews|open-reader)>([\s\S]*?)<\/script>/g)];
+  assert.deepEqual(scripts.map(script=>script[1]),['pageviews','open-reader']);
+  for(const [referrer,source,fromPractice=false] of [
+    ['','direct'], ['https://www.google.com/search?q=private','google'],
+    ['https://www.reddit.com/r/Tekken/?private=1','social'],
+    ['https://mishimaryu.com/ko/data/sidestep/','internal:data/sidestep/'],
+    ['','direct',true],
+  ]){
+    const location=new URL('https://mishimaryu.com/ko/'+slug), seen=new Map(), requests=[];
+    let destination, reloaded=false;
+    const history={state:fromPractice ? {readerReturnView:'practice',unrelated:true} : null,
+      replaceState(state,_,url){this.state=state;destination=url;}};
+    location.reload=()=>{reloaded=true;};
+    const window={};window.top=window;
+    const ctx=vm.createContext({URL,URLSearchParams,location,history,window,document:{referrer},
+      localStorage:{getItem:key=>seen.get(key),setItem:(key,value)=>seen.set(key,value)},
+      fetch:(_url,init)=>{requests.push(init);return Promise.resolve({ok:true});}});
+    for(const script of scripts) vm.runInContext(script[2],ctx);
+    assert.ok(reloaded);
+    assert.equal(JSON.stringify(history.state),JSON.stringify(fromPractice ? {readerReturnView:'practice'} : null));
+    assert.equal(new URL(destination).searchParams.size,1);
+    assert.equal(new URL(destination).searchParams.get('page'),slug);
+    // The reader sees the chart URL as its referrer and shares the first document's daily key.
+    ctx.document.referrer=location.href;
+    ctx.location=new URL(destination);
+    vm.runInContext(`(${tracker})('https://board.test','${slug}','',['${slug}'])`,ctx);
+    assert.deepEqual(requests.map(r=>JSON.parse(r.body)),[{page:slug,source}]);
+    assert.equal(requests[0].keepalive,true);
+    assert.equal(requests[0].referrerPolicy,'no-referrer');
   }
 });
 test('language falls back to English without navigator.language and honours saved lang',()=>{
@@ -224,7 +263,7 @@ test('static head carries the SEO and Open Graph tags that crawlers read without
   assert.doesNotMatch(sm,/<changefreq>/,'no changefreq');
   for(const b of sm.match(/<url>[\s\S]*?<\/url>/g)){
     const loc=b.match(/<loc>([^<]*)<\/loc>/)[1], lastmod=b.match(/<lastmod>([^<]*)<\/lastmod>/)?.[1], m=loc.slice(url.length).match(/^(ko|en|ja)\/(.+)$/);
-    if(!m){assert.equal(lastmod,undefined,loc+' (app) has no lastmod');continue;}
+    if(!m){assert.equal(lastmod,undefined,loc+' app page has no lastmod');continue;}
     const page=contentSources().pages[m[1]].pages.find(p=>p.slug===m[2]);
     assert.equal(lastmod,page.updated,loc+' lastmod is the page date');
     const built=require('../tools/build-site').contentPage(html,m[1],m[2]);
@@ -270,9 +309,9 @@ test('language URLs override saved/browser language and settings preserve the ac
   assert.equal(automatic.store.lang,'ja','root still detects the browser language');
   assert.equal(boot({v:4,lang:'ko'},undefined,{navigator:{language:'en-US',getGamepads:()=>[]}}).store.lang,'ko','root keeps saved preferences');
 });
-test('Pages build publishes only app assets, locale pages and the generated music catalog',()=>{
-  const path=require('node:path'), {buildSite}=require('../tools/build-site');
-  const {output}=buildSite();
+siteTest('Pages build publishes only app assets, locale pages and the generated music catalog',output=>{
+  const path=require('node:path');
+  assert.throws(()=>require('../tools/build-site').buildSite(output),{code:'EEXIST'},'an isolated build never replaces existing files');
   for(const lang of ['ko','en','ja'])assert.ok(fs.existsSync(path.join(output,lang,'index.html')));
   assert.equal(fs.readFileSync(path.join(output,'sitemap.xml'),'utf8'),require('../tools/build-site').sitemap(html),'generated sitemap');
   for(const lang of ['ko','en','ja'])for(const slug of require('../tools/build-site').contentSources().slugs)
@@ -350,11 +389,10 @@ test('search text: static localized apps, hreflang and legacy query override',()
   const c=boot(undefined,undefined,env('?lang=xx',saves,replaced));assert.equal(c.store.lang,'ko');assert.deepEqual(saves,[]);assert.deepEqual(replaced,[],'junk leaves the URL alone');
   const d=boot({v:4,lang:'en'},undefined,{location:{search:'',pathname:'/',hash:''},URLSearchParams});assert.equal(d.store.lang,'en');
 });
-test('guide and privacy pages: same slugs in every language, crawlable text, approved scripts only, working links',()=>{
-  const path=require('node:path'), {contentSources,contentPage,buildSite}=require('../tools/build-site');
+siteTest('guide and privacy pages: same slugs in every language, crawlable text, approved scripts only, working links',output=>{
+  const path=require('node:path'), {contentSources,contentPage}=require('../tools/build-site');
   const content=contentSources(), a=boot();
-  assert.ok(['privacy/','guide/','about/'].every(s=>content.slugs.includes(s)),'privacy policy, guide index and about/contact page exist');
-  const {output}=buildSite();
+  assert.ok(['privacy/','guide/','about/','data/rank-atlas/'].every(s=>content.slugs.includes(s)),'core articles are present in the page catalog');
   // The site, LICENSE included, names the operator by the handle master_shin (2026-10-16 user decision).
   assert.ok(fs.existsSync(path.join(output,'LICENSE')),'LICENSE is published with the site');
   for(const f of fs.readdirSync(output,{recursive:true}).filter(f=>/\.(html|xml|json|txt)$|^LICENSE$/.test(f)))
@@ -365,7 +403,7 @@ test('guide and privacy pages: same slugs in every language, crawlable text, app
     assert.ok(page.startsWith('<!doctype html>')&&page.includes(`<html lang="${lang}">`),where+' document');
     assert.equal((head.match(/rel="canonical"/g)||[]).length,1,where+' one canonical');
     assert.equal(head.includes('http://'),false,where+' head has no http://');
-    assert.deepEqual(page.match(/<script\b[^>]*>/g),['<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8394509799881324" crossorigin="anonymous">','<script type="application/ld+json">',...(slug==='data/sidestep/' ? ['<script type="module" data-sidestep>'] : []),'<script data-pageviews>'],where+' only AdSense, JSON-LD and daily view counting');
+    assert.deepEqual(page.match(/<script\b[^>]*>/g),['<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8394509799881324" crossorigin="anonymous">','<script type="application/ld+json">',...(slug==='data/sidestep/' ? ['<script type="module" data-sidestep>'] : []),'<script data-pageviews>',...(slug==='data/rank-atlas/' ? ['<script data-open-reader>'] : [])],where+' only approved page scripts');
     const ld=JSON.parse(page.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
     assert.equal(ld.url,a.SITE_URL+lang+'/'+slug);assert.equal(ld.inLanguage,lang);
     if(slug!=='data/sidestep/') assert.doesNotMatch(offNames(page),BANNED,where+' uses no official character names but the selectable ones (decision 3(no-official-ip))');
@@ -374,11 +412,40 @@ test('guide and privacy pages: same slugs in every language, crawlable text, app
     assert.ok(practiceLinks.length>=2,where+' practice links in the header and footer');
     for(const [, href] of practiceLinks)
       assert.equal(new URL(href,ld.url).href,a.SITE_URL+lang+'/?view=practice');
-    // The only embed allowed is the operator's YouTube video in privacy-enhanced mode, lazy-loaded (decision 4(single-page)).
-    for(const [frame] of page.matchAll(/<iframe\b[^>]*>/g))assert.match(frame,/^<iframe src="https:\/\/www\.youtube-nocookie\.com\/embed\/[\w-]{11}" title="[^"]+" loading="lazy"/,where+' iframe');
+    const frames=page.match(/<iframe\b[^>]*>/g)||[];
+    if(slug==='data/rank-atlas/'){
+      assert.equal(frames.length,1,where+' one chart');
+      const src=frames[0].match(/\bsrc="([^"]+)"/)?.[1];
+      assert.ok(src,where+' chart URL');
+      assert.match(frames[0],/\btitle="[^"]+"/);
+      assert.equal(new URL(src,ld.url).href,a.SITE_URL+'rank-atlas/'+lang+'.html',where+' same-origin localized chart');
+      const frameFile=path.join(output,'rank-atlas',lang+'.html');
+      const chart=fs.readFileSync(frameFile,'utf8');
+      assert.match(chart,new RegExp('<html lang="'+lang+'"'));
+      assert.match(chart,/<html[^>]*data-chart-state="loading"/,where+' starts in loading state');
+      assert.match(chart,/<fieldset(?=[^>]*id="chart-content")(?=[^>]*\bdisabled\b)(?=[^>]*\bhidden\b)[^>]*>/,where+' controls start unavailable without a successful render');
+      assert.doesNotMatch(chart,/data-pageviews|\{\{\w+\}\}/,where+' chart is localized, with visits counted by the article');
+      assert.match(chart,/<meta\b[^>]*name="robots"[^>]*content="[^"]*\bnoindex\b/,where+' chart is embedded content');
+      assert.ok(chart.includes('<link rel="canonical" href="'+ld.url+'">'),where+' chart identifies its parent article');
+      const scripts=[...chart.matchAll(/<script\b[^>]*\bsrc="([^"]+)"/g)].map(m=>m[1]);
+      const styles=[...chart.matchAll(/<link\b[^>]*rel="stylesheet"[^>]*href="([^"]+)"/g)].map(m=>m[1]);
+      assert.ok(scripts.length && styles.length,where+' chart loads its implementation and styles');
+      for(const asset of [...scripts,...styles]){
+        const url=new URL(asset,a.SITE_URL+'rank-atlas/'+lang+'.html');
+        assert.equal(url.origin,new URL(a.SITE_URL).origin);
+        assert.ok(fs.statSync(path.join(output,url.pathname)).isFile(),where+' '+asset);
+      }
+      const legacy=fs.readFileSync(path.join(output,lang,'rank-atlas','index.html'),'utf8');
+      const redirect=legacy.match(/<meta\b[^>]*http-equiv="refresh"[^>]*content="0;\s*url=([^"]+)"/i);
+      assert.ok(redirect,where+' old URL redirects without JavaScript');
+      assert.equal(new URL(redirect[1],a.SITE_URL+lang+'/rank-atlas/').href,ld.url);
+    }else{
+      for(const frame of frames)assert.match(frame,/^<iframe src="https:\/\/www\.youtube-nocookie\.com\/embed\/[\w-]{11}" title="[^"]+" loading="lazy"/,where+' approved video');
+    }
     assert.ok(page.includes('mailto:tlstjdgus3@gmail.com'),where+' shows the contact address');
     // Substance, not a stub: AdSense rejects thin pages. Japanese/Korean count characters, English counts more of them.
-    if(slug==='data/') assert.ok(page.includes('class="cards data-index"') && page.includes('data/sidestep/'));
+    if(slug==='data/') assert.ok(page.includes('class="cards data-index"') && page.includes('data/sidestep/') && page.includes('data/rank-atlas/'));
+    else if(slug==='data/rank-atlas/') assert.ok(page.includes(content.pages[lang].pages.find(p=>p.slug===slug).lead),where+' localized chart introduction');
     else assert.ok(text(page).length>(lang==='en'?1800:900),where+' has real article text: '+text(page).length);
     const file=path.join(output,lang,slug,'index.html');
     assert.equal(fs.readFileSync(file,'utf8'),page,where+' is what the build wrote');
@@ -395,8 +462,8 @@ test('guide and privacy pages: same slugs in every language, crawlable text, app
   const en=require('../tools/build-site').localizedPage(html,'en');
   assert.ok(en.includes('href="../en/privacy/" data-page="privacy/"')&&en.includes('href="../en/guide/ewgf/" data-page="guide/ewgf/"'));
 });
-test('each mode links to a real guide, and the preview server opens folder URLs like GitHub Pages',async t=>{
-  const path=require('node:path'), {contentSources,buildSite}=require('../tools/build-site'), slugs=contentSources().slugs;
+siteTest('each mode links to a real guide, and the preview server opens folder URLs like GitHub Pages',async (output,t)=>{
+  const path=require('node:path'), {contentSources}=require('../tools/build-site'), slugs=contentSources().slugs;
   for(const lang of ['ko','en','ja']){
     const a=boot({v:4,lang});
     for(const m of Object.keys(a.MODES)){
@@ -406,17 +473,17 @@ test('each mode links to a real guide, and the preview server opens folder URLs 
     }
   }
   assert.doesNotMatch(html.match(/<a[^>]+id="dGuide"[^>]*>/)[0], /\btarget=/, 'the guide is read in the app');
-  buildSite();
-  const {resolve,createServer,ROOT}=require('../tools/serve');
-  assert.equal(resolve('/ko/guide/').file,path.join(ROOT,'ko','guide','index.html'));
-  assert.equal(resolve('/').file,path.join(ROOT,'index.html'));
+  const {resolve:resolveFile,createServer}=require('../tools/serve');
+  const resolve=url=>resolveFile(url,output);
+  assert.equal(resolve('/ko/guide/').file,path.join(output,'ko','guide','index.html'));
+  assert.equal(resolve('/').file,path.join(output,'index.html'));
   assert.deepEqual(resolve('/ko/guide'),{redirect:'/ko/guide/'},'folder without slash redirects like Pages');
   assert.equal(resolve('/../AGENTS.md'),null,'no escape from _site/');
   assert.equal(resolve('/nope/'),null);
   assert.deepEqual(resolve('/ko?lang=en&x=1'),{redirect:'/ko/?lang=en&x=1'},'redirect preserves query');
   assert.deepEqual(resolve('//ko'),{redirect:'/ko/'},'redirect remains on this origin');
   for(const bad of ['/ko/%0a/..','/ko%00','/%ZZ','/..%5cAGENTS.md'])assert.equal(resolve(bad),null,bad);
-  const server=createServer();
+  const server=createServer(output);
   await new Promise(r=>server.listen(0,'127.0.0.1',r));
   t.after(()=>new Promise(r=>server.close(r)));
   const request=pathname=>new Promise((resolve,reject)=>{
@@ -430,7 +497,7 @@ test('each mode links to a real guide, and the preview server opens folder URLs 
   const redirect=await request('//ko?x=1');
   assert.equal(redirect.status,301);assert.equal(redirect.headers.location,'/ko/?x=1');
   const read=fs.createReadStream;
-  const mocked=t.mock.method(fs,'createReadStream',()=>read(path.join(ROOT,'missing-during-rebuild.html')));
+  const mocked=t.mock.method(fs,'createReadStream',()=>read(path.join(output,'missing-during-rebuild.html')));
   assert.equal((await request('/ko/')).status,404,'file removed between stat and open does not crash the server');
   mocked.mock.restore();
   const ok=await request('/ko/');assert.equal(ok.status,200);assert.ok(ok.body.startsWith('<!doctype html>'));

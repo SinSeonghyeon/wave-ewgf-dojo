@@ -6,7 +6,7 @@ module.exports = {
     siteName: '미시마 도장',
     practice: '연습하기',
     data: '데이터',
-    dataLead: '미시마 도장에서 직접 측정한 철권 데이터를 주제별로 살펴보세요.',
+    dataLead: '철권의 시즌별 계급 분포와 캐릭터별 횡신 실측 결과를 살펴보세요.',
     contents: '이 글의 목차',
     guides: '가이드',
     privacy: '개인정보처리방침',

@@ -2,16 +2,20 @@ const assert = require('node:assert/strict');
 const path = require('node:path');
 const fs = require('node:fs');
 const source = require('../src/pages/data/sidestep/sidestep-data.json');
+const {withTestSite} = require('./helpers/site.cjs');
 
-async function smoke() {
-  require('../tools/build-site').buildSite();
+async function smoke(output) {
   const {launch}=require('../tools/cdp');
-  const browser=await launch({port:9357,profile:'dojo-sidestep-smoke',webgl:false});
+  const probe=require('node:net').createServer();
+  await new Promise(resolve=>probe.listen(0,'127.0.0.1',resolve));
+  const port=probe.address().port;
+  await new Promise(resolve=>probe.close(resolve));
+  const browser=await launch({port,profile:'dojo-sidestep-'+process.pid+'-'+port,webgl:false});
   const {evalJs,send,navigate}=browser;
   const rows=selector=>evalJs(`Array.from(document.querySelectorAll('${selector} tbody tr'),tr=>Array.from(tr.cells,c=>c.textContent))`);
   const set=(selector,value,event='change')=>evalJs(`{const el=document.querySelector('${selector}');el.value=${JSON.stringify(value)};el.dispatchEvent(new Event('${event}'));}`);
   const tab=id=>evalJs(`document.querySelector('.data-tabs [href="#${id}"]').click()`);
-  const server=require('../tools/serve').createServer();
+  const server=require('../tools/serve').createServer(output);
   try {
     await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
     const base='http://127.0.0.1:'+server.address().port;
@@ -218,7 +222,11 @@ async function smoke() {
       }
       console.log(`${lang}: 43 overall ranks, five rankings, all direction scores, profile flags, comparison, first-hit counts and mobile layout passed`);
     }
-  }finally{browser.close();server.close();}
+  }finally{
+    browser.close();
+    server.closeAllConnections();
+    await new Promise(resolve=>server.close(resolve));
+  }
 }
 
-smoke().catch(error=>{console.error(error);process.exitCode=1;});
+withTestSite(smoke).catch(error=>{console.error(error);process.exitCode=1;});

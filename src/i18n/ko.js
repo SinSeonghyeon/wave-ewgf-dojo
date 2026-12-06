@@ -1,5 +1,7 @@
 // 한국어 UI strings. ko.js, en.js and ja.js must hold the same keys (tests/i18n-pages.test.cjs). Dynamic text is a function value.
 const I18N_KO = {
+  'nav.rankAtlas':'철권 7·8 계급 분포',
+  'nav.rankAtlasNote':'현재 시즌에서 고른 계급 이상이 각 시즌에 얼마나 있었는지 비교',
   'acct.taken':"이미 등록된 닉네임입니다. 이전에 비밀번호를 설정했다면 기존 계정 로그인을 누르세요.",
   'acct.welcome':"도장 계정",
   'acct.register':"등록하기",

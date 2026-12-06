@@ -12,6 +12,20 @@ let popularStatus = 'nav.loading';
 let popularLoadedAt = 0;
 let popularLoading = false;
 const readerPages = [...$('navTree').querySelectorAll('[data-page]')].map(link=>link.dataset.page);
+const atlasPage = 'data/rank-atlas/';
+const readerHeadSelector = 'title,meta[name="description"],link[rel="canonical"],link[rel="alternate"][hreflang],meta[property^="og:"],meta[name^="twitter:"],script[type="application/ld+json"]';
+let appHead;
+
+function restoreAppHead() {
+  if (!appHead) return;
+  document.head.querySelectorAll(readerHeadSelector).forEach(node=>node.remove());
+  document.head.append(...appHead);
+  appHead = undefined;
+}
+
+function atlasPath(lang) { return new URL(ASSET_ROOT+lang+'/'+atlasPage, location.href).pathname; }
+function atlasPathLang() { return LANGS.find(lang=>location.pathname===atlasPath(lang)); }
+
 function setSidebar(expanded) {
   $('navTree').hidden = !expanded;
   $('appShell').dataset.expanded = String(expanded);
@@ -54,6 +68,7 @@ function setSiteView(view, firstVisit = false) {
     $('practiceView').querySelectorAll('dialog[open]').forEach(dialog=>dialog.close());
   }
   if (view!=='reader' && activeReaderPage) {
+    restoreAppHead();
     readerRequest?.abort();
     readerControls = undefined;
     readerSelection = undefined;
@@ -141,6 +156,7 @@ function scrollReaderHash(root) {
 }
 
 async function openReader(page, {focus = true, source = visiblePage(), returnView = readerReturnView} = {}) {
+  restoreAppHead();
   readerSourcePage = source;
   readerRequest?.abort();
   readerSelection = page===activeReaderPage ? readerControls?.selection() ?? readerSelection : undefined;
@@ -164,21 +180,54 @@ async function openReader(page, {focus = true, source = visiblePage(), returnVie
   const fallback = $('readerFallback');
   status.textContent = T('nav.loading');
   fallback.href = url.href;
+  if (page==='data/rank-atlas/') fallback.search = '?standalone=1';
   fallback.hidden = true;
   if (focus) window.scrollTo(0, 0);
   try {
     const response = await fetch(url, {signal:controller.signal, mode:'same-origin'});
     if (!response.ok) throw new Error('reader response');
-    const article = new DOMParser().parseFromString(await response.text(), 'text/html').querySelector('article');
+    const parsed = new DOMParser().parseFromString(await response.text(), 'text/html');
+    const article = parsed.querySelector('article');
     if (controller.signal.aborted) return;
     if (!article) throw new Error('reader markup');
+    if (page===atlasPage) {
+      appHead = [...document.head.querySelectorAll(readerHeadSelector)];
+      appHead.forEach(node=>node.remove());
+      for (const node of parsed.head.querySelectorAll(readerHeadSelector)) document.head.append(document.importNode(node,true));
+    }
     article.querySelectorAll('script').forEach(script=>script.remove());
     article.querySelectorAll('a[href]').forEach(a=>{ a.href = new URL(a.getAttribute('href'), url).href; });
+    const chartFrame = article.querySelector('iframe.rank-atlas-frame[src]');
+    if (chartFrame) {
+      // Restore the comparison before the translated frame draws for the first time.
+      chartFrame.rankAtlasSelection = readerSelection;
+      readerControls = {selection: () => chartFrame.readRankAtlasSelection?.() ?? chartFrame.rankAtlasSelection};
+      chartFrame.src = new URL(chartFrame.getAttribute('src'), url).href;
+      // A gesture inside this same-origin frame activates the parent too, but its events do not bubble out.
+      chartFrame.addEventListener('load', () => {
+        const doc = chartFrame.contentDocument;
+        if (!doc) return;
+        const unlock = event => {
+          if (event.isTrusted && (!navigator.userActivation || navigator.userActivation.isActive)) unlockAudio();
+        };
+        for (const type of ['pointerup', 'keydown']) doc.addEventListener(type, unlock, {signal:controller.signal});
+      }, {signal:controller.signal});
+    }
     article.lang = store.lang;
     const assets = new URL(ASSET_ROOT+'data-assets/sidestep/', location.href);
     if (page==='data/sidestep/') {
       article.style.setProperty('--sidestep-portraits', 'url("'+new URL('portraits.webp', assets).href+'")');
       for (const link of article.querySelectorAll('.data-tabs a')) link.dataset.section = link.hash.slice(1);
+    }
+    if (chartFrame && (focus || !source) && matchMedia('(max-width:899px), (max-height:740px)').matches) {
+      // Its initial height changes when the embedded chart lays out the season rows.
+      chartFrame.addEventListener('load', () => requestAnimationFrame(() => {
+        if (controller.signal.aborted) return;
+        const heading = article.querySelector('h1');
+        const menuHeight = matchMedia('(max-width:899px)').matches ? $('sidebar').getBoundingClientRect().height : 0;
+        heading.style.scrollMarginTop = (menuHeight + 4) + 'px';
+        heading.scrollIntoView({block:'start'});
+      }), {once:true, signal:controller.signal});
     }
     root.append($('readerStyles').content.cloneNode(true), article);
     loadedReaderPage = page;
@@ -220,10 +269,19 @@ function showSiteLocation(firstVisit = false, startFree = false) {
   const hash = location.hash;
   const lobbyAnchor = ['#lobby','#lobbyResources','#postsCard'].includes(hash);
   const practiceAnchor = ['#practiceView','#histCard','#bestsCard','#boardCard'].includes(hash);
-  const page = query.get('page');
+  const publicLang = atlasPathLang();
+  const page = publicLang ? atlasPage : query.get('page');
   if (!lobbyAnchor && !practiceAnchor && readerPages.includes(page)) {
+    if (page===atlasPage && !publicLang) {
+      const url = new URL(location.href);
+      url.pathname = atlasPath(store.lang);
+      url.searchParams.delete('page');
+      url.searchParams.delete('view');
+      url.searchParams.delete('c');
+      window.history.replaceState(window.history.state, '', url);
+    }
     if (siteView==='reader' && loadedReaderPage===page && activeReaderPage===page && $('readerArticle').shadowRoot?.querySelector('article')?.lang===store.lang) {
-      if (readerControls) readerControls.syncLocation();
+      if (readerControls?.syncLocation) readerControls.syncLocation();
       else scrollReaderHash($('readerArticle').shadowRoot);
       return;
     }
@@ -238,6 +296,8 @@ function showSiteLocation(firstVisit = false, startFree = false) {
 function siteInit() {
   if (REPLAY) return;
   if (siteRoutingEnabled()) {
+    // Unlike fragment links, these document-relative URLs must survive pushState to an article.
+    for (const link of document.querySelectorAll('link[rel="icon"],a[hreflang]')) link.href = link.href;
     showSiteLocation(true);
     if (siteView==='practice') window.history.replaceState({...window.history.state, char:charId()}, '');
   } else {
@@ -269,7 +329,12 @@ function navigateSite(view, hash, page, startFree) {
   const url = new URL(location.href);
   url.searchParams.delete('page');
   url.searchParams.delete('view');
-  if (page) url.searchParams.set('page', page);
+  if (atlasPathLang()) url.pathname = new URL(ASSET_ROOT+(PAGE_LANG ? store.lang+'/' : ''), location.href).pathname;
+  if (page===atlasPage) {
+    url.pathname = atlasPath(store.lang);
+    url.searchParams.delete('c');
+  }
+  else if (page) url.searchParams.set('page', page);
   else if (view==='practice') {
     url.searchParams.set('view', 'practice');
     if (charId()!==CHAR_DEFAULT) url.searchParams.set('c', charId());
@@ -285,8 +350,9 @@ function navigateSite(view, hash, page, startFree) {
 addEventListener('popstate', () => {
   if (REPLAY || !siteRoutingEnabled()) return;
   setChar(new URLSearchParams(location.search).get('c') || window.history.state?.char, false);
-  const lang = PAGE_LANG && LANGS.find(l=>location.pathname.endsWith('/'+l+'/'));
+  const lang = atlasPathLang() || (PAGE_LANG && LANGS.find(l=>location.pathname.endsWith('/'+l+'/')));
   if (lang && lang!==store.lang) {
+    restoreAppHead();
     store.lang = lang;
     save();
     renderAll();

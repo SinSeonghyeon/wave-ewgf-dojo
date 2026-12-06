@@ -2,6 +2,7 @@
 // Local preview: node tools/build-site.js, then node tools/serve.js (folder links require HTTP).
 const fs = require('node:fs');
 const path = require('node:path');
+const os = require('node:os');
 const vm = require('node:vm');
 const {tracksAt} = require('./update-bgm');
 const {assemble} = require('./assemble');
@@ -117,6 +118,20 @@ function contentPage(source, lang, slug, all=contentSources()){
   const theme=pick(/<meta name="theme-color" content="[^"]*">/);
   const locales={ko:'ko_KR',en:'en_US',ja:'ja_JP'};
   const title=page.title+' | '+ui.siteName;
+  // Place this after the article's keepalive pageview. Only this document has the original
+  // referrer, and the shared daily key prevents its reader from reporting a second visit.
+  const appEntry = slug==='data/rank-atlas/' ? `<script data-open-reader>
+if (window.top === window && /^https?:$/.test(location.protocol) && !new URLSearchParams(location.search).has('standalone')) {
+  const app = new URL(${JSON.stringify(lobby)}, location.href);
+  app.search = location.search;
+  app.searchParams.set('page', ${JSON.stringify(slug)});
+  app.hash = location.hash;
+  // Reload this history entry so a refresh retains its private return destination.
+  const state = history.state?.readerReturnView === 'practice' ? {readerReturnView:'practice'} : null;
+  history.replaceState(state, '', app.href);
+  location.reload();
+}
+</script>` : '';
   const ld={'@context':'https://schema.org','@type':isGuide?'Article':'WebPage',headline:page.title,name:page.title,description:page.description,
     inLanguage:lang,url:url(lang),dateModified:page.updated,image:site+'og.png',
     author:{'@type':'Person',name:'master_shin'},publisher:{'@type':'Organization',name:ui.siteName,url:site+lang+'/'}};
@@ -182,6 +197,7 @@ ${isGuide?`<p class="crumbs"><a href="${at('guide/')}">${escape(ui.home)}</a> â€
 <p class="lead">${escape(page.lead)}</p>
 <p class="meta">${escape(ui.updated)}: ${page.updated}</p>
 ${articleBody}
+${appEntry}
 </article>
 <footer>
 <p>${nav.replace(/\n/g,' Â· ')}</p>
@@ -195,6 +211,21 @@ ${articleBody}
 }
 
 // Every public URL with its language alternates, generated from the same page list the build writes (2026-10-01; was a hand-kept file).
+function rankAtlasPage(source,lang){
+  const directory=path.join(ROOT,'src','pages','rank-atlas');
+  const copy=require(path.join(directory,'copy.json'));
+  const site=source.match(/<link rel="canonical" href="([^"]+)">/)[1];
+  const head=`<link rel="canonical" href="${site}${lang}/data/rank-atlas/">`;
+  const template=fs.readFileSync(path.join(directory,'index.html'),'utf8');
+  return template.replace(/\{\{(\w+)\}\}/g,(_,key)=>{
+    if(key==='head')return head;
+    if(key==='lang')return lang;
+    const value=copy[key]?.[LANGS.indexOf(lang)];
+    if(!value)throw new Error('Missing rank atlas translation: '+lang+' '+key);
+    return escape(value);
+  });
+}
+
 function sitemap(source, all=contentSources()){
   const site=source.match(/<link rel="canonical" href="([^"]+)">/)[1];
   const entry=(loc,alt,lastmod)=>`  <url>\n    <loc>${loc}</loc>\n${lastmod?`    <lastmod>${lastmod}</lastmod>\n`:''}${Object.entries(alt).map(([l,h])=>`    <xhtml:link rel="alternate" hreflang="${l}" href="${h}"/>`).join('\n')}\n  </url>`;
@@ -209,15 +240,31 @@ function sitemap(source, all=contentSources()){
 
 function buildSite(outDir=path.join(ROOT,'_site')){
   const output=path.resolve(outDir);
-  // Build only in the dedicated output tree, never overwrite app sources or publish scratch files.
   const allowed=path.join(ROOT,'_site');
-  if(output!==allowed)throw new Error('Build output must be '+allowed);
-  fs.rmSync(output,{recursive:true,force:true});
-  fs.mkdirSync(output,{recursive:true});
+  if(output===allowed){
+    if(fs.lstatSync(output,{throwIfNoEntry:false})?.isSymbolicLink())throw new Error('Refusing linked build output: '+output);
+    fs.rmSync(output,{recursive:true,force:true});
+  }else{
+    // An isolated build may only CREATE its output beneath a real temporary fixture.
+    const fixture=path.dirname(output);
+    if(path.basename(output)!=='_site' || !/^mishima-dojo-build-[a-zA-Z0-9]{6}$/.test(path.basename(fixture)) ||
+       path.dirname(fixture)!==fs.realpathSync(os.tmpdir()) || fs.realpathSync(fixture)!==fixture)
+      throw new Error('Unsafe build output: '+output);
+  }
+  fs.mkdirSync(output);
   const write=(name,data)=>{const target=path.join(output,name);fs.mkdirSync(path.dirname(target),{recursive:true});fs.writeFileSync(target,data);};
   const source=assemble();
   write('index.html',source);
   for(const lang of LANGS)write(lang+'/index.html',localizedPage(source,lang));
+  for(const lang of LANGS){
+    write('rank-atlas/'+lang+'.html',rankAtlasPage(source,lang));
+    const target='../data/rank-atlas/';
+    const title=require('../src/pages/rank-atlas/copy.json').title[LANGS.indexOf(lang)];
+    write(lang+'/rank-atlas/index.html',`<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=${target}"><link rel="canonical" href="${target}"><title>${escape(title)}</title></head><body><a href="${target}">${escape(title)}</a></body></html>\n`);
+  }
+  for(const asset of ['style.css','data.js','regional.js','seven-data.js','app.js','badges.webp','t7-badges.webp']){
+    write('rank-atlas/'+asset,fs.readFileSync(path.join(ROOT,'src','pages','rank-atlas',asset)));
+  }
   const content=contentSources();
   for(const lang of LANGS)for(const slug of content.slugs)write(lang+'/'+slug+'index.html',contentPage(source,lang,slug,content));
   fs.cpSync(path.join(ROOT,'src/pages/data/sidestep/browser'),path.join(output,'data-assets/sidestep'),{recursive:true});
@@ -243,4 +290,4 @@ function buildSite(outDir=path.join(ROOT,'_site')){
   return {output,tracks:tracks.length};
 }
 if(require.main===module)console.log(buildSite());
-module.exports={localizedPage,dictionaries,buildSite,contentSources,validateContent,contentPage,sitemap};
+module.exports={localizedPage,dictionaries,buildSite,contentSources,validateContent,contentPage,rankAtlasPage,sitemap};

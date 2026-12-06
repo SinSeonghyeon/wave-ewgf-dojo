@@ -13,7 +13,8 @@ const recordPrefix = GUEST_STORE+'-history-'+JSON.stringify(account?.nick.normal
 const LANGS = ['ko','en','ja'];
 // Localized HTML is generated from this file; an explicit page language wins over browser/saved preferences.
 const PAGE_LANG = document.documentElement?.dataset?.pageLang || '';
-const ASSET_ROOT = PAGE_LANG ? '../' : '';
+// History can move the live app to a nested article URL. Resolve assets from its original deployment directory.
+const ASSET_ROOT = /^https?:/.test(document.baseURI) ? new URL(PAGE_LANG ? '../' : './', document.baseURI).href : PAGE_LANG ? '../' : '';
 // 결정 39(replay): the replay window is this page in an <iframe> with ?replay=1. It plays a recorded run through the engine and writes
 // nothing — no localStorage, no backend, no BGM, notices, rewards or dialogs — and takes no live input (35-replay.js).
 const REPLAY = typeof location!=='undefined' && typeof window!=='undefined' && window.parent!==window && /(?:^|[?&])replay=1(?:&|$)/.test(location.search||'');

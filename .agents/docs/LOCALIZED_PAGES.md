@@ -30,6 +30,6 @@ node tools/build-site.js
 python -m http.server 8080 --directory _site
 ```
 
-`http://localhost:8080/ko/`·`/en/`·`/ja/`를 연다. 빌드할 때 기존 `_site`는 교체되므로 직접 편집하지 않는다. 언어별 스모크는 빌드 결과를 로컬 HTTP로 제공하고 백엔드는 비활성화한다. JavaScript 없는 초기 HTML, 영어 브라우저/저장 언어 충돌, 언어 전환·새로고침·연습 세션·공유 저장소·미디어 경로를 검증한다. 실제 GitHub Actions 실행·운영 검색 색인은 로컬 검증 범위 밖이다.
+`http://localhost:8080/ko/`·`/en/`·`/ja/`를 연다. 빌드할 때 기존 `_site`는 교체되므로 직접 편집하지 않는다. 언어별·계급 분포·횡신 스모크와 페이지 빌드 테스트는 실행별 임시 폴더를 사용한다. 언어별 스모크는 해당 빌드를 로컬 HTTP로 제공하고 백엔드는 비활성화한다. JavaScript 없는 초기 HTML, 영어 브라우저/저장 언어 충돌, 언어 전환·새로고침·연습 세션·공유 저장소·미디어 경로를 검증한다. 실제 GitHub Actions 실행·운영 검색 색인은 로컬 검증 범위 밖이다.
 
 참고: [GitHub Pages 사용자 지정 워크플로](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages), [Google 다국어 사이트 안내](https://developers.google.com/search/docs/specialty/international/managing-multi-regional-sites).

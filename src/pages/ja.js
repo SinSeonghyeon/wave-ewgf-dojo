@@ -6,7 +6,7 @@ module.exports = {
     siteName: '三島道場',
     practice: '練習する',
     data: 'データ',
-    dataLead: '三島道場で実測した鉄拳のデータをテーマ別に掲載しています。',
+    dataLead: 'シーズンごとの段位分布と、キャラクター別の横移動性能の実測結果を確認できます。',
     contents: 'この記事の目次',
     guides: 'ガイド',
     privacy: 'プライバシーポリシー',

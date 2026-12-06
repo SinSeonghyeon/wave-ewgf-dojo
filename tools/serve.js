@@ -10,19 +10,19 @@ const TYPES = {'.html':'text/html; charset=utf-8', '.css':'text/css; charset=utf
   '.png':'image/png', '.webp':'image/webp', '.mp3':'audio/mpeg', '.ico':'image/x-icon'};
 
 // Map a request path to a file inside _site/, or null. Folders need the trailing slash, like Pages (it redirects /ko → /ko/).
-function resolve(urlPath){
+function resolve(urlPath, root=ROOT){
   const [pathname, query=''] = urlPath.split(/\?(.*)/s);
   let rel;
   try{ rel = decodeURIComponent(pathname); }catch(e){ return null; }
   if(!rel.startsWith('/') || /[\\\x00-\x1f\x7f]/.test(rel)) return null;
-  const file = path.resolve(ROOT, '.'+rel);
-  if(file !== ROOT && !file.startsWith(ROOT+path.sep)) return null; // no ../ escapes
+  const file = path.resolve(root, '.'+rel);
+  if(file !== root && !file.startsWith(root+path.sep)) return null; // no ../ escapes
   // A rebuild can remove files between requests; stat/open failures must not stop the server.
   try{
     const stat = fs.statSync(file);
     if(stat.isDirectory()){
       if(!rel.endsWith('/')){
-        const canonical = '/'+path.relative(ROOT,file).split(path.sep).filter(Boolean).map(encodeURIComponent).join('/');
+        const canonical = '/'+path.relative(root,file).split(path.sep).filter(Boolean).map(encodeURIComponent).join('/');
         return {redirect: canonical.replace(/\/$/,'')+'/'+(query?'?'+query:'')};
       }
       const index = path.join(file, 'index.html');
@@ -34,9 +34,10 @@ function resolve(urlPath){
   }
 }
 
-function createServer(){
+function createServer(root=ROOT){
+  root=path.resolve(root);
   return http.createServer((req, res) => {
-    const hit = resolve(req.url);
+    const hit = resolve(req.url, root);
     if(hit && hit.redirect){ res.writeHead(301, {Location: hit.redirect}); return res.end(); }
     if(!hit){ res.writeHead(404, {'Content-Type':'text/plain; charset=utf-8'}); return res.end('404 Not Found'); }
     const stream = fs.createReadStream(hit.file);

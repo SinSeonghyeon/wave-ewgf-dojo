@@ -1,5 +1,7 @@
 // 日本語 UI strings. ko.js, en.js and ja.js must hold the same keys (tests/i18n-pages.test.cjs). Dynamic text is a function value.
 const I18N_JA = {
+  'nav.rankAtlas':'鉄拳7・8の段位分布',
+  'nav.rankAtlasNote':'現シーズンの段位を基準に、その段位以上の割合をシーズンごとに比較',
   'acct.taken':"登録済みのニックネームです。パスワードを設定済みなら「既存アカウントにログイン」を選んでください。",
   'acct.welcome':"道場アカウント",
   'acct.register':"登録する",
