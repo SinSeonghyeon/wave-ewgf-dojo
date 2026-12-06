@@ -108,7 +108,7 @@ function renderCharTiles(){
 function setChar(c, updateUrl = true){
   if(!CHAR_IDS.includes(c) || c===charId()) return;
   const wave = charCap('wave');
-  store.char = c; save();
+  store.char = c; save(); customWarm(); // 결정 45(sound-pack): this character's own clips are ready before its first sound
   if(updateUrl && typeof location!=='undefined'){ // keep ?c= in step so a reload or a shared address opens the same character
     const params = new URLSearchParams(location.search);
     if(c===CHAR_DEFAULT){ params.delete('c'); params.set('view','practice'); } else params.set('c', c);

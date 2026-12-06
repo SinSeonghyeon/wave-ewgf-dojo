@@ -336,7 +336,7 @@
           <div class="stage-start"><button class="challenge-start" id="dStart" type="button" hidden><small id="dStartMode"></small><span data-i18n="trial.start">도전 시작</span></button></div>
           <div class="hud-hint" id="hudHint"></div>
           <div class="segc hud-side" id="sideSel" role="group" data-i18n-aria="set.side" aria-label="캐릭터 방향"><button type="button" data-side="1" aria-pressed="true" data-i18n="set.side1Short" data-i18n-aria="set.side1" aria-label="1P (→ 가 앞)">1P</button><button type="button" data-side="-1" aria-pressed="false" data-i18n="set.side2Short" data-i18n-aria="set.side2" aria-label="2P (← 가 앞)">2P</button></div>
-          <button class="hud-gear hud-fit" id="fitOpen" type="button" data-i18n-aria="fit.hud" aria-label="옷장 · 업적" title="👕"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M15.5 3 20 5.6l1.6 5.2-3.2 1.1-1-2.3V21H6.6V9.6l-1 2.3-3.2-1.1L4 5.6 8.5 3c.6 1.6 1.9 2.5 3.5 2.5s2.9-.9 3.5-2.5z"/></svg></button>
+          <button class="hud-gear hud-fit" id="fitOpen" type="button" data-i18n-aria="fit.hud" aria-label="옷장 · 업적 · 직접 그리기 · 사운드 팩" title="👕"><span class="notice-new" id="fitNew" hidden data-i18n="notice.new">NEW</span><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M15.5 3 20 5.6l1.6 5.2-3.2 1.1-1-2.3V21H6.6V9.6l-1 2.3-3.2-1.1L4 5.6 8.5 3c.6 1.6 1.9 2.5 3.5 2.5s2.9-.9 3.5-2.5z"/></svg></button>
           <button class="hud-gear hud-reward" id="rewardOpen" type="button" disabled data-count="0" data-ready="false"><svg viewBox="0 0 28 28" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 12V9a7 7 0 0 1 7-5h6a7 7 0 0 1 7 5v3M3 12h22v12H3zM8 5v7m12-7v7M3 17h9m4 0h9"/><path d="M12 14h4v6h-4z"/></svg><span class="reward-count" id="rewardCount" aria-hidden="true" hidden></span></button>
           <div class="reward-toast" id="rewardToast" role="status" aria-live="polite" aria-atomic="true" hidden></div>
           <div class="jackpot" id="jackpot" hidden><div class="jp-rays"></div><canvas class="jp-fall" id="jpFall" aria-hidden="true"></canvas><div class="jp-box" id="jpBox" aria-hidden="true">?</div><div class="jp-card"><div class="jp-title" id="jpTitle"></div><canvas class="jp-canvas" id="jpCanvas" width="200" height="200" aria-hidden="true"></canvas><div class="jp-ach" id="jpAch"></div><div class="jp-item" id="jpItem"></div><button class="btn jp-ok" id="jpOk" type="button" data-i18n="fit.ok">확인</button><div class="jp-hint" id="jpHint"></div></div><div class="jp-white"></div></div>
@@ -538,14 +538,49 @@
 
   <dialog class="share fit" id="fitDlg" aria-labelledby="fitTitle">
     <div class="set-head"><h2 id="fitTitle" data-i18n="fit.title">옷장</h2>
-      <div class="segc" id="fitTabs" role="group"><button type="button" data-view="fit" aria-pressed="true" data-i18n="fit.tabFit">옷장</button><button type="button" data-view="ach" aria-pressed="false" data-i18n="fit.tabAch">업적</button></div>
+      <div class="segc" id="fitTabs" role="group"><button type="button" data-view="fit" aria-pressed="true" data-i18n="fit.tabFit">옷장</button><button type="button" data-view="ach" aria-pressed="false" data-i18n="fit.tabAch">업적</button><button type="button" data-view="draw" aria-pressed="false" data-i18n="fit.tabDraw">직접 그리기</button><button type="button" data-view="sound" aria-pressed="false" data-i18n="fit.tabSound">사운드 팩</button></div>
       <button class="btn ghost" id="fitClose" type="button" data-i18n="share.close">닫기</button></div>
     <p class="fit-daily" id="fitDaily"></p>
     <div class="fit-wear" id="fitWear">
       <div class="fit-preview"><canvas id="fitPreview" width="200" height="220" data-i18n-aria="fit.canvasAria" aria-label="코스튬 미리보기"></canvas><button class="btn ghost" id="fitReset" type="button" data-i18n="fit.reset">기본 복장</button></div>
       <div class="fit-slots" id="fitSlots"></div>
+      <p class="note fit-studio-hint"><span id="fitCustomOn" hidden data-i18n="fit.customOn"></span> <span data-i18n="fit.studioHint"></span> <button class="fit-link" id="fitStudioGo" type="button" data-i18n="fit.studioGo">직접 그리기 →</button></p>
     </div>
     <div class="fit-ach" id="fitAch" hidden></div>
+    <div class="studio" id="fitDraw" hidden>
+      <div class="studio-head"><b id="cuChar"></b>
+        <div class="segc" id="cuOn" role="group" data-i18n-aria="cu.use"><button type="button" data-on="1" aria-pressed="true" data-i18n="cu.useOn">내 그림 쓰기</button><button type="button" data-on="0" aria-pressed="false" data-i18n="cu.useOff">옷장 복장</button></div></div>
+      <p class="studio-status" id="cuStatus" role="status" hidden></p>
+      <div class="studio-body">
+        <div class="fit-preview"><canvas id="cuPreview" width="200" height="220" data-i18n-aria="fit.canvasAria" aria-label="코스튬 미리보기"></canvas>
+          <div class="fit-chips" id="cuParts" role="group" data-i18n-aria="cu.parts"></div></div>
+        <div class="studio-edit">
+          <div class="studio-tools">
+            <div class="segc" id="cuTools" role="group" data-i18n-aria="cu.tools"><button type="button" data-tool="pen" aria-pressed="true" data-i18n="cu.pen">펜</button><button type="button" data-tool="erase" aria-pressed="false" data-i18n="cu.erase">지우개</button><button type="button" data-tool="fill" aria-pressed="false" data-i18n="cu.fill">채우기</button><button type="button" data-tool="pick" aria-pressed="false" data-i18n="cu.pick">스포이트</button></div>
+            <input type="color" id="cuColor" value="#141821" data-i18n-aria="cu.color" aria-label="색">
+            <div class="studio-swatches" id="cuSwatches"></div>
+            <label class="range"><span data-i18n="cu.size">굵기</span><input type="range" id="cuSize" min="1" max="16" step="1" value="4"><output id="cuSizeOut">4</output><span class="studio-dot" aria-hidden="true"><i id="cuSizeDot"></i></span></label>
+          </div>
+          <div class="studio-box" id="cuBox"><div class="studio-canvas" id="cuWrap"><canvas id="cuGuide" width="128" height="128" aria-hidden="true"></canvas><canvas id="cuCanvas" width="128" height="128" data-i18n-aria="cu.canvasAria" aria-label="부위 그림판"></canvas></div></div>
+          <p class="note studio-hint" id="cuHint"></p>
+          <div class="studio-actions"><button class="btn" id="cuSeed" type="button" data-i18n="cu.seed">지금 복장에서 시작</button><button class="btn ghost" id="cuUndo" type="button" data-i18n="cu.undo">되돌리기</button><button class="btn ghost" id="cuImage" type="button" data-i18n="cu.image">이미지 불러오기</button><button class="btn ghost" id="cuClear" type="button" data-i18n="cu.clear">이 부위 지우기</button></div>
+        </div>
+      </div>
+      <div class="studio-share"><button class="btn ghost" id="cuExport" type="button" data-i18n="cu.export">시트 내보내기 (PNG)</button><button class="btn ghost" id="cuImport" type="button" data-i18n="cu.import">시트 가져오기</button><button class="btn ghost" id="cuReset" type="button" data-i18n="cu.reset">전부 지우기</button></div>
+      <p class="note" data-i18n="cu.note"></p>
+      <input type="file" id="cuImageFile" accept="image/png,image/jpeg,image/webp,image/gif" hidden><input type="file" id="cuSheetFile" accept="image/png,image/webp" hidden>
+    </div>
+    <div class="studio" id="fitSound" hidden>
+      <div class="studio-head"><b id="spChar"></b>
+        <div class="segc" id="spOn" role="group" data-i18n-aria="sp.use"><button type="button" data-on="1" aria-pressed="true" data-i18n="sp.useOn">내 소리 쓰기</button><button type="button" data-on="0" aria-pressed="false" data-i18n="sp.useOff">기본 소리</button></div></div>
+      <p class="studio-status" id="spStatus" role="status" hidden></p>
+      <p class="note" data-i18n="sp.limits"></p>
+      <label class="studio-name"><span data-i18n="sp.name">팩 이름</span><input type="text" id="spName" maxlength="40" autocomplete="off"></label>
+      <div class="sp-rows" id="spRows"></div>
+      <div class="studio-share"><button class="btn" id="spExport" type="button" data-i18n="sp.export">팩 내보내기</button><button class="btn ghost" id="spImport" type="button" data-i18n="sp.import">팩 가져오기</button><button class="btn ghost" id="spReset" type="button" data-i18n="sp.reset">전부 기본으로</button></div>
+      <p class="note" data-i18n="sp.note"></p>
+      <input type="file" id="spClipFile" accept="audio/*" hidden><input type="file" id="spPackFile" accept=".json,application/json" hidden>
+    </div>
   </dialog>
 
   <nav class="section-links" data-i18n-aria="view.sections"><a href="#histCard" id="analysisLink" data-practice data-i18n="view.analysis">연습 분석</a><a href="#boardCard" data-practice data-i18n="board.title">순위</a><a href="#postsCard" data-lobby data-i18n="posts.title">한마디</a></nav>
@@ -659,6 +694,7 @@
 @@include js/26-backend-config.js
 @@include js/27-donate.js
 @@include js/28-rewards.js
+@@include js/28-studio.js
 @@include js/29-account.js
 @@include js/29-backend.js
 @@include js/30-language.js

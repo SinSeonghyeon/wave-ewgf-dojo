@@ -68,6 +68,7 @@
 | `src/js/26-backend-config.js` | `BOARD_URL`(비우면 백엔드 UI 전체 숨김), 로컬 미리보기의 방문·인기 페이지 예시 데이터 |
 | `src/js/27-donate.js` | 후원 대화상자·결과창 안내·헤더 말풍선 |
 | `src/js/28-rewards.js` | 업적 카운터·보상 상자·잭팟 연출·옷장 대화상자 |
+| `src/js/28-studio.js` | 옷장 창의 "직접 그리기"(부위 시트·그림판·PNG 시트 공유)와 "사운드 팩"(캐릭터별 음원·팩 파일 공유), IndexedDB `mishima-dojo-custom` |
 | `src/js/29-account.js` | 닉네임 계정 연결·복원, IndexedDB 변경 큐와 확인 처리, 기기별 최근 도전 30건, 게스트 도전 직후 순위 제출, 출석·보상 동기화 |
 | `src/js/29-backend.js` | 도전 완주 처리, 순위(등록·삭제·경합 방지, 옛 워커의 413이면 다시보기 없이 재등록, 다시보기가 있는 행의 ▶), 닉네임, 방문자, 한마디·답글·투표·본인 수정/삭제(`ownChange`·`live.edit`)·왕관(`crownHTML`, `live.crowns`) |
 | `src/js/30-language.js` | `applyStatic`·`renderAll`·`setLang` |
@@ -125,12 +126,14 @@
 | 입력 장치·키 설정·핫키 | `03-store`(`HOTKEYS`) `07-input` `08-touch` `09-history` `13-button`(`onButton`의 합성 입력) `23-settings-ui` | `input` `smoke-bindings` | 결정 11·28·29·35·36 |
 | 소리 | `05-sound` | `sound` `smoke-sound` | 결정 8 |
 | 옷장·업적·보상 | `01-wardrobe-items` `28-rewards` `33-fighter` | `wardrobe-rewards` | 결정 15 |
+| 직접 그리기 | `28-studio`(`CU_PARTS`·`customParts`·`cuSeedInto`·`cuSheet`) `33-fighter`(`drawFighter`의 `CU`·`limb`) `28-rewards`(`fitView`) `app.html`(`#fitDraw`) `style.css`(`.studio`) | `studio` `smoke-studio` | 결정 44 |
+| 사운드 팩 | `28-studio`(`SP_SLOTS`·`customSfxUrl`·`spParse`·`spCheck`) `05-sound`(`playSfx`·`sfxPool`의 `이름|blob 주소` 키·`sfxDrop`) `app.html`(`#fitSound`) | `studio` `smoke-studio` | 결정 45 |
 | 공지·후원 | `02-notices` `25-notices-ui` `27-donate` | `i18n-pages` `modals` | 결정 20·21 |
 | 언어·정적 페이지 | `src/i18n/*` `04-i18n` `30-language` `tools/build-site.js` `src/pages/*` | `i18n-pages` `smoke-locales` | `LOCALIZED_PAGES.md`, 결정 4·7 |
 | 화면·3D 도장 | `src/style.css` `31-stage` `33-fighter` `35-dojo3d` | `stage` `smoke-design` | 결정 5 |
 | 공유 카드·og.png | `22-share-model` `24-share-dialog` `34-share-draw` `tools/make-og.js` | `i18n-pages` | — |
 
-새 캐릭터를 추가할 때(결정 34): `02-chars`의 `CHARS` 한 항목(능력 플래그·기술·레시피), 세 언어 `char.<id>.name`·`char.<id>.moves`(타일 설명), 초상 `portrait`(`src/assets/portrait-<id>.webp`, 240×300), 워커 `CHARS`, 캐릭터별 모드 문구가 필요하면 `mode.<mode>.desc.<id>`·`hint.<mode>.<id>`(없으면 공용 문구), 타일은 `CHAR_IDS`로 자동 생성(`renderCharTiles`)되므로 HTML은 손대지 않는다. 새 저스트 기술이면 `poseAt` 포즈·`fx`·`HIT_CONTACT_MS`. 모드 탭·순위 탭은 `MODES.needs`로 자동으로 걸러진다.
+새 캐릭터를 추가할 때(결정 34): 사운드 팩 목록 `SP_SLOTS[<id>]`(`28-studio`, 그 캐릭터가 실제로 내는 소리 — 빠지면 테스트가 잡는다)와 같은 소리를 다른 기술명으로 부르면 세 언어 `sp.ev.<소리>.<id>`, `02-chars`의 `CHARS` 한 항목(능력 플래그·기술·레시피), 세 언어 `char.<id>.name`·`char.<id>.moves`(타일 설명), 초상 `portrait`(`src/assets/portrait-<id>.webp`, 240×300), 워커 `CHARS`, 캐릭터별 모드 문구가 필요하면 `mode.<mode>.desc.<id>`·`hint.<mode>.<id>`(없으면 공용 문구), 타일은 `CHAR_IDS`로 자동 생성(`renderCharTiles`)되므로 HTML은 손대지 않는다. 새 저스트 기술이면 `poseAt` 포즈·`fx`·`HIT_CONTACT_MS`. 모드 탭·순위 탭은 `MODES.needs`로 자동으로 걸러진다.
 
 도전 모드(결정 38)에 보이는 것은 `TRIAL_MODES` 중 `BOARDS_OFF`에 없는 모드(`CHALLENGE_MODES`)이고, 순위 탭도 `BOARDS_OFF`를 거른다. 끈 보드를 다시 켜려면 `BOARDS_OFF`에서 빼고 숨긴 안내 문구(10회 도전 순위 문장)를 되돌린다. 다시보기 녹화는 측정 모드(`startTrial`→`endTrial`)에만 연결돼 있다. 도전마다 연습 탭(`wave`·`rush`·`backdash`)이 있고 `MODES[m].of`가 그 도전을 가리킨다. 탭이 도전의 연습을 나누는지는 모드 이름을 직접 비교하지 말고 `modeKind()`·`practiceOf(도전)`으로만 묻는다: `renderMode`의 `PANEL_MODES` 루프(도전의 패널·`body.<도전>-mode`), `bdMode()`(bd10 타임라인·크게 알리기), `bdActive`(웨이브 연습의 백대시 판정), 더미 격파 연습(`setMode`의 `rushIdle`이 타입 더미를 세우고 `endTrial`이 지우지 않음, `rushStrike`는 점수 없이 `tryHit`만, `endCommand`는 웨이브 연속 유지, 1P/2P `setSide`는 새 더미). 이름·설명·힌트·가이드는 탭 자신의 것을 쓴다.
 
@@ -587,3 +590,17 @@ OG 카드   buildOgCard(): og.png용 소개 모델(style:'wood', hero:null, tagl
 - **재생**: `refPlay(key, t0)`가 지금 캐릭터에 그 시트가 있으면 `refSprite.run = {key, sp, t0, char, cut}`(`cut` = 이미 무대에 칸이 있으면 어둠에서 떠오르지 않고 바로 바꿈). 도발은 `fx.taunt`(모든 도발), 기원권은 `strike`(모든 기원권, 다음 기원권은 처음부터). `drawRefSprite`(`frame()`에서 SD 인형 다음)는 `refFrame(now, t0)` = 누른 칸부터 센 60Hz 칸(`frameSlot`)의 칸을 그린다. 캐릭터가 바뀌거나 `n`을 넘으면 끝. `keep`이 없는 시트(도발 — 자세가 77칸보다 길다)는 `anim.kind`가 그 기술이 아니게 되거나(후속기·캔슬의 `tjCut`·걷기), `resetInput`의 `refStop`(모드 변경·대화상자·blur·도전 시작)에도 끝 — 마지막 칸이 `REF_OUT` 프레임에 종이 타듯 사라진다(`refBurn`, 처음 `REF_IN` 프레임은 어둠에서 떠오름, 연출 끔·움직임 줄이기면 페이드만, file:// 사본은 캔버스 오염으로 페이드만). 외곽선 `REF_LINE`. 더미 반대쪽에 그리고, 칸의 먼 쪽 끝이 무대를 벗어나면 `REF_EDGE`에 맞게 칸을 줄이되 인형 → 칸 앞 끝 간격(`gap` − 앞쪽 폭×배율)은 그대로 둔다 — 카즈야 칸 앞 끝에 녹화된 상대가 서 있어 좁은 화면에서도 인형을 덮지 않는다.
 - **불러오기**: 첫 입력(`unlockAudio`의 `refPreload`)·캐릭터 변경(`setChar`)에서 지금 캐릭터의 시트를, 다시보기 창은 `replayLoad`가 런의 캐릭터로 바꾼 뒤 그 캐릭터의 시트를(보는 사람의 저장 캐릭터 시트는 받지 않음), 재생할 때 아직이면 그때 받는다(`refSprite.imgs`, `CHARS`는 데이터로만). 기본 캐릭터라 모든 방문자가 첫 입력 뒤 카즈야 시트를 한 번 받는다.
 - **테스트**: `chars`(모든 `refs` 파일이 있고 WebP 크기 = `cols×w` × `ceil(n/cols)×h`), `giwon`(명중·헛침 모두 `giwonLink.t0`부터, 다음 기원권은 `cut`으로 처음부터, `refFrame`, 기원권은 걷기·기원초·`resetInput`에도 계속이고 132칸 뒤·캐릭터 변경에 끝, 도발은 후속기·걷기·`resetInput`에 끝), `replay`(다시보기 창은 보는 사람이 아니라 런의 캐릭터 시트를 받음).
+
+## 스튜디오: 직접 그리기 · 사운드 팩 (결정 44·45)
+
+`28-studio.js` 한 파일. 상태는 `custom{look[캐릭터]{on,parts{부위:canvas},any}, sound[캐릭터]{on,name,clips{소리:{blob,name,url}}}}`이고 저장은 IndexedDB `mishima-dojo-custom`의 `kv` 저장소이고 **부위·음원마다 키 하나**다(`look:<캐릭터>:<부위>` = PNG data URL, `look:<캐릭터>:on`, `sound:<캐릭터>:<소리>` = `{blob,name}`, `sound:<캐릭터>:on`·`:name`, 탭을 열어 본 적 `seen:draw`·`seen:sound`). 설정 키도 바꾼 것만 쓴다. 가져오기는 항상 교체 확인을 받고 바로 한 트랜잭션으로 쓴다(다른 탭의 저장을 조회하지 않는다). 부트 복원(`cuRestore`)은 그 전에 이미 손댄 부위(`cuUi.touched`)를 덮지 않는다. 음원 검사는 `spUi.req`로 캐릭터·소리별 마지막 요청만 반영한다. 진입점: 옷장 버튼·옷장 탭의 안내 줄, 처음 열기 전까지 NEW 표시(`renderStudioNew`). `#fitDlg`는 `#practiceView` 안에 있으므로 연습 화면 밖에서 열지 않는다(보이지 않는 모달이 화면을 막는다). 편집은 바뀐 키만 한 트랜잭션으로 쓰고(`cuWrite`의 `cuUi.dirty`, `spSave(c, 이름들)`), 통째 교체는 가져오기·전부 지우기(`'*'`)뿐이라 두 탭이 같은 캐릭터의 다른 부위를 고쳐도 둘 다 남는다. `store`·워커·계정은 건드리지 않는다. 부트 때 `customLoad()`가 읽고, 다시보기 창은 쓰지 않는다.
+
+- 부위 시트: `CU_PARTS`가 부위별 크기(px, 인형 1단위 = 2px)와 공유 PNG 시트(304×160) 안의 칸 위치를 정한다. head 128×128 · body 64×64 · arm 24×48 · leg 24×56 · hand 32×32 · foot 48×24. **이 표를 바꾸면 이미 공유된 시트가 깨진다.**
+- 그리기 연결: 그림을 쓸지는 **look이 직접 말한다** — `liveLook()`(`01-wardrobe-items`) = `currentLook()` + `custom: customParts()`. `drawFighter`는 look을 생략하면 `liveLook()`을 쓰고(무대·공유 카드), 미리보기는 `liveLook()`을 넘긴다. `currentLook()`·`lookOf()`만 넘기면 항상 옷장 그림이다. `drawFighter`가 `look.custom`을 `CU`로 읽어 부위별로 벡터 그림 대신 시트를 그린다. 팔·다리는 `limb()`가 관절 사이 선분에 맞춰 회전·늘림(무릎을 들면 다리 시트를 위·아래 절반으로). 머리 시트는 얼굴·머리카락 전체를, 몸통 시트는 띠·상의·등 장식을 대신한다. tint 잔상과 `lookOf()`로 만든 미리보기(보상 연출)는 쓰지 않는다. `currentLook()`의 키는 그대로(테스트가 6슬롯을 검사).
+- 밑그림: `cuSeedInto(canvas, 부위, look)`는 나머지 부위를 투명 시트로 바꾼 look으로 중립 자세를 그려 그 부위만 얻는다(`CU_SEED` = 칸 안의 인형 원점). 편집 칸의 흐린 안내선과 "지금 복장에서 시작"이 함께 쓴다.
+- 편집: `#cuCanvas`가 열린 부위의 원본이고 `cuCommit()`이 look에 복사 → 미리보기 → 0.5초 뒤 저장(`cuSaveSoon`, 캐릭터별 타이머. 창을 닫거나 페이지를 떠나면 `cuFlush`가 바로 쓴다). 상태는 `cuUi`(부위·도구·색·굵기·되돌리기·그리는 포인터 `pid`)이고 되돌리기는 부위나 캐릭터가 바뀌면 비운다. 획은 포인터 하나만 받는다(두 번째 손가락 무시). 안내선은 기본 인형의 단색 실루엣.
+- 가져오기 방어: 시트는 304×160의 1~4배만(`cuSheetScale`), 부위 이미지는 8MB·1600만 픽셀 이하의 png/jpg/webp/gif만. 음원은 형식 목록(`SP_TYPE_OK`, 브라우저가 모르는 형식 이름을 주면 확장자로 판단)·1MB·10초·재생 가능 여부.
+- 새 소리 이름(`SND`)을 더하면 `SP_SLOTS`의 해당 캐릭터 줄과 세 언어 `sp.ev.<소리>`가 필요하다(`tests/studio.test.cjs`가 검사).
+- 소리 연결: `playSfx(이름)`이 `customSfxUrl(이름)`을 물어 지정 음원이 있으면 풀 키 `이름|blob 주소`로 재생한다(기본 음원용 `SFX_GAIN`·`SFX_START` 미적용). 음원을 바꾸거나 지우면 `sfxDrop(url)`로 그 풀을 버린다. 캐릭터가 내는 소리 목록은 `SP_SLOTS`, 표시 이름은 `sp.ev.<소리>[.<캐릭터>]`.
+- 미리 만들기: `customWarm()`이 지금 캐릭터의 지정 음원 풀을 미리 만든다(첫 조작 `unlockAudio`, `setChar`, 음원 지정·가져오기·복원).
+- 팩 파일: `{app:'mishima-dojo', kind:'soundpack', v:1, char, name, sounds:{소리:{name,type,data(base64)}}}`. `char`는 기록만 하고 가져올 때는 읽지 않는다(결정 45). `spParse`는 지금 캐릭터의 소리·허용 형식·크기만 받아들이고 `spCheck`가 재생 가능 여부와 길이를 확인한다(길이 정보가 없는 녹음은 `spDecodeSec`로 디코딩해 잰다). 미리 듣기는 탭·창을 떠나면 멈춘다(`spTestStop`).

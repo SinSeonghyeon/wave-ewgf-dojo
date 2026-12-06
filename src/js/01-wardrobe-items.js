@@ -108,5 +108,8 @@ const ACH = {
 let lookCache = null; // slot → item objects for store.fit; rebuilt when the outfit changes
 const lookOf = f => Object.fromEntries(SLOTS.map(s => [s, ITEMS[s][f[s]] || ITEMS[s].base]));
 function currentLook(){ return lookCache || (lookCache = lookOf(store.fit)); }
+// 결정 44(custom-look): the outfit as it is shown live — the wardrobe look plus the parts the player drew for this character.
+// A caller that wants the drawing asks for this look (or passes none); lookOf()/currentLook() alone are always wardrobe only.
+const liveLook = () => ({...currentLook(), custom:customParts()});
 function setFit(slot, id){ if(!ITEMS[slot] || !ITEMS[slot][id] || !owned(id)) return false; store.fit[slot] = id; lookCache = null; save(); renderFit(); return true; }
 

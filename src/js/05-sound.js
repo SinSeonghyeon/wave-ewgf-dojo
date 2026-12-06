@@ -25,9 +25,13 @@ const SFX_START = {hit:0.12, giwon:0, giwonCh:0}; // 기원권 두 음원은 원
 const sfxVolume = name => (store.sound?store.sfxVol/100:0)*(SFX_GAIN[name]??1);
 const snd = { ok: typeof Audio!=='undefined', unlocked:false, catalogReady:true, bgm:null, track:-1, queue:[], paused:false, pool:{}, idx:{}, lock:null, release:null };
 function mkAudio(src, loop){ const a = new Audio(); a.preload='auto'; a.loop=!!loop; a.src=ASSET_ROOT+src; return a; }
-function sfxPool(name){ return snd.pool[name] || (snd.pool[name] = [0,1,2].map(() => mkAudio(SND[name], false))); } // 3 voices so a fast wave can overlap
-function playSfx(name){
+// 결정 45(sound-pack): a clip the player assigned to this character's sound replaces the built-in file. Its pool key is 'name|blob URL',
+// so SFX_GAIN and SFX_START (tuned for the built-in files) do not apply and a replaced clip never reuses stale voices.
+function sfxPool(key){ const cut = key.indexOf('|'); return snd.pool[key] || (snd.pool[key] = [0,1,2].map(() => { if(cut<0) return mkAudio(SND[key], false); const a = new Audio(); a.preload='auto'; a.src=key.slice(cut+1); return a; })); } // 3 voices so a fast wave can overlap
+function sfxDrop(url){ for(const key of Object.keys(snd.pool)) if(key.endsWith('|'+url)){ for(const a of snd.pool[key]){ a.pause(); a.removeAttribute('src'); try{ a.load(); }catch(e){} } delete snd.pool[key]; delete snd.idx[key]; } }
+function playSfx(sound){
   if(!snd.ok || !store.sound || !snd.unlocked || store.sfxVol<=0) return;
+  const url = customSfxUrl(sound), name = url ? sound+'|'+url : sound;
   const p = sfxPool(name), i = snd.idx[name] = ((snd.idx[name]||0)+1) % p.length, a = p[i];
   a.volume = sfxVolume(name); try{ a.currentTime = SFX_START[name]??0; }catch(e){}
   const r = a.play(); if(r && r.catch) r.catch(()=>{});
@@ -125,7 +129,7 @@ function playFanfare(){
     return () => bus.disconnect();
   }catch(e){}
 }
-function unlockAudio(){ if(REPLAY) return; refPreload(); /* the first gesture also fetches the reference sheets (35-dojo3d; a replay window: replayLoad) */ dailyGift(); /* first gesture reserves the daily gift */ if(!snd.ok || snd.unlocked) return; snd.unlocked=true; Object.keys(SND).filter(name=>name!=='bgm').forEach(sfxPool); bgmSync(); }
+function unlockAudio(){ if(REPLAY) return; refPreload(); /* the first gesture also fetches the reference sheets (35-dojo3d; a replay window: replayLoad) */ dailyGift(); /* first gesture reserves the daily gift */ if(!snd.ok || snd.unlocked) return; snd.unlocked=true; Object.keys(SND).filter(name=>name!=='bgm').forEach(sfxPool); customWarm(); bgmSync(); }
 addEventListener('pointerdown', unlockAudio);
 addEventListener('visibilitychange', () => { if(document.hidden && !REPLAY) { resetInput(); endTrial(true); } bgmSync(); }); // a hidden replay just catches up when it is shown again
 addEventListener('focus', bgmSync);
