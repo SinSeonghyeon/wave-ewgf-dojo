@@ -85,6 +85,10 @@ test('CODE_MAP file map lists every src/ file', () => {
   const map = read('.agents/docs/CODE_MAP.md');
   const section = map.slice(map.indexOf('## 파일 지도'), map.indexOf('## 기능별 색인'));
   assert.ok(section.length > 500, 'file map section found');
-  const missing = walk('src').filter(f => !section.includes('`'+f+'`') && !section.includes('`'+path.basename(f)+'`'));
+  // An image folder under src/assets/ may be documented once by its path (e.g. `src/assets/viewer-art/`) with its naming rule.
+  const folders = [...section.matchAll(/`(src\/assets\/[^`\s]+\/)`/g)].map(m => m[1]);
+  const listed = f => section.includes('`'+f+'`') || section.includes('`'+path.basename(f)+'`') ||
+    (/\.(?:webp|png)$/.test(f) && folders.some(dir => f.startsWith(dir)));
+  const missing = walk('src').filter(f => !listed(f));
   assert.deepEqual(missing, [], 'add a row to the CODE_MAP 파일 지도 for each new src file');
 });

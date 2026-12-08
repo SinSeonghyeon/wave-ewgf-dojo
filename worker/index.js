@@ -6,6 +6,10 @@
 //          DELETE /score {board,nick,token} → {ok,deleted} + the /top shape   (the token owner can delete only their own row on that board)
 //          GET  /visits → {day,today,total}   ·   POST /visits → counts one visit for today (KST) and returns the same
 //          GET  /pageviews → top 5 by daily average over 7 KST days   ·   POST /pageviews → increments one allowed page
+//          GET  /players/search?q=nickname → {players:[{id,name,platform}]} from Wavu's public nickname search
+//          GET  /players/profile?id=...  → character game counts and paged match history
+//          GET  /players/window?id=...&before=...[&feed=replays] → {before,after,source:{replays},replays} that player's Wavu replays in (before-700, before]
+//                (/players/*: 502 {error:'upstream'} · 504 {error:'timeout'} · 503 {error:'busy'} while Wavu asked to back off after a 429/503)
 //          GET  /posts → {rows[≤50: {id,nick,text,created_at,edited_at,deleted,up,down,replies[]}], crowns:{nick:[[board,rank]…]}}   ·   POST /posts {nick,token,text} → {ok,id,rows,crowns}
 //          POST /reply {nick,token,id,text} → {ok,id,postId,rows} (many one-level replies per post)   ·   DELETE /posts/:id (Bearer ADMIN_TOKEN, also drops votes/replies)
 //          POST /vote {nick,token,id,v: 1|-1|0} → {ok,id,mine,rows}   (2026-09-13: sets the caller's like/dislike on post `id`, 0 clears it; one vote per nick per post;
@@ -102,6 +106,9 @@ export const nickKey = n => n.normalize('NFKC').toLowerCase(); // uniqueness key
 const randomToken = () => Array.from(crypto.getRandomValues(new Uint8Array(24)), b => b.toString(16).padStart(2, '0')).join('');
 // Registered display nick for (nick, token), or null when the nickname is unknown or the token does not match.
 import {accountRoute,sessionOwner} from './accounts.js';
+import {playerWindow} from './player-window.js';
+import {playerProfile} from './player-profile.js';
+import {searchPlayers} from './player-search.js';
 async function owner(db, nick, token, now) {
   const n = cleanNick(nick); if (!n || typeof token !== 'string' || !token) return null;
   if(token.startsWith('s1_')) return sessionOwner(db,nickKey(n),token,now);
@@ -342,6 +349,21 @@ async function route(request, env, now) {
   if ((method === 'POST' || (method === 'DELETE' && (path === '/score' || path === '/post'))) && !originOk(request, env)) return json({error: 'origin'}, 403);
   if(path.startsWith('/account/')) return accountRoute(path.slice(9),request,env,now,{cleanNick,nickKey,limited,ip,dayKey});
   if (path === '/' && method === 'GET') return json({ok: true, service: 'mishima-dojo-board', season: seasonKey(now)});
+  if ((path === '/players/window' || path === '/players/profile') && method === 'GET') {
+    if (!originOk(request,env)) return json({error:'origin'},403);
+    const handler = path === '/players/profile' ? playerProfile : playerWindow;
+    return handler(url.searchParams,request,env,now,{limited,ip});
+  }
+  if (path === '/players/search' && method === 'GET') {
+    if (!originOk(request, env)) return json({error:'origin'}, 403);
+    const query = (url.searchParams.get('q') || '').trim();
+    // 3..64 counts visible characters: zero-width and other format characters (\p{Cf}) fill neither bound. Wavu still gets the
+    // query as typed; the raw cap keeps such padding bounded.
+    const length = [...query.replace(/\p{Cf}/gu, '').trim()].length;
+    if (length < 3 || length > 64 || [...query].length > 256 || /[\p{Cc}\p{Zl}\p{Zp}]/u.test(query)) return json({error:'query'}, 400);
+    if (await limited(env, 'NICK_LIMIT', 'player-search:' + ip(request))) return json({error:'rate'}, 429);
+    return searchPlayers(query, now);
+  }
 
   if (path === '/top' && method === 'GET') {
     const board = url.searchParams.get('board');

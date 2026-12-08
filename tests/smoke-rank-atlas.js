@@ -330,8 +330,8 @@ async function waitForChart(browser, url, frame, state) {
 async function checkChartRecovery(browser, origin) {
   await browser.send('Network.enable');
   await browser.send('Network.setCacheDisabled',{cacheDisabled:true});
-  for(const [index,script] of ['app.js','regional.js','seven-data.js','data.js'].entries()){
-    const lang=['ko','en','ja','ko'][index];
+  for(const [index,script] of ['app.js','regional.js','seven-data.js','data.js','distribution.js'].entries()){
+    const lang=['ko','en','ja'][index%3];
     await browser.send('Network.setBlockedURLs',{urls:['*/rank-atlas/'+script]});
     // Exercise the common reader as well as the standalone fallback.
     const url=origin+'/'+lang+'/data/rank-atlas/'+(index ? '?standalone=1' : '');

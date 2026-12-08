@@ -139,6 +139,33 @@ function atlasData() {
   return context.window.rankAtlasData;
 }
 
+test('the assembled viewer uses the current atlas season for individual shares and cumulative percentiles', () => {
+  const {series,ranks}=atlasData();
+  const season=Math.max(...series.map(s=>s.season));
+  const samples=series.filter(s=>s.game===8 && s.season===season && s.scope==='region');
+  const total=samples.reduce((sum,s)=>sum+s.sampleSize,0);
+  const source=require('../tools/assemble').assemble();
+  const sample=source.match(/const sample=(\{"season":\d+,"date":"[\d-]+","counts":\[[\d,]+\]\});/)[1];
+  const common=fs.readFileSync(path.join(directory,'distribution.js'),'utf8').replace(/\r\n/g,'\n');
+  const viewer=fs.readFileSync(path.join(directory,'../../js/35-player-labels.js'),'utf8')
+    .replace(/\r\n/g,'\n').replace('/*@@CURRENT_RANK_SAMPLE@@*/null',sample);
+  assert.ok(source.includes(common.trim()) && source.includes(viewer.trim()));
+  const actual=vm.runInNewContext(common+viewer+'\nviewerRankDistribution()');
+  assert.equal(actual.season,season);
+  assert.equal(actual.date,samples[0].date);
+  assert.equal(actual.total,total);
+  assert.equal(actual.rows.length,ranks.length);
+  let atOrAbove=total;
+  actual.rows.forEach((row,index)=>{
+    const count=samples.reduce((sum,s)=>sum+s.rows.find(r=>r.name===ranks[index].name).count,0);
+    assert.equal(row.code,index);
+    assert.equal(row.count,count);
+    assert.equal(row.share,100*count/total);
+    assert.equal(row.top,100*atOrAbove/total);
+    atOrAbove-=count;
+  });
+});
+
 test('regional rank counts account for the full sample, with percentages ordered strongest first', () => {
   const {series} = atlasData();
   assert.equal(new Set(series.map(s => s.id)).size, series.length);

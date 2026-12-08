@@ -45,4 +45,6 @@ jobs:
       - if: always()
         run: node tests/smoke-sidestep.js
       - if: always()
+        run: node tests/smoke-player-viewer.js
+      - if: always()
         run: node tests/smoke-rank-atlas.js

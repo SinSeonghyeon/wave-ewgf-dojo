@@ -66,17 +66,17 @@ rankAtlasStartup(() => {
       range:(low,high)=>'上位'+low+'–'+high+'%'
     }
   }[lang] || {};
-  const palette = ['#99a6ae','#99a6ae','#99a6ae','#54b4cb','#64c1d1','#71d1d5','#46956e','#52a77b','#66b887','#c6ad54','#dabc58','#e9ce65','#bf803e','#d58e49','#e59e57','#c85d62','#da6670','#ee7d80','#9063b8','#a075c8','#b78bd5','#437fa9','#4c97c1','#5aaaca','#70bcd8','#baa45c','#d4b65e','#d99b59','#eda868','#c86370','#d26c7e','#d67b90','#dd88a4','#e596b7','#e5a4cb','#dfb5d6','#ded1e4','#f2e5fa'];
   const index = new Map(atlas.ranks.map((rank, i) => [rank.name, i]));
   const counts = new Map();
   for (const region of atlas.series) {
     if (region.game !== 8 || region.scope !== 'region') continue;
+    // Pool the six regions of one sampling day: the latest day of each season, as the player viewer does.
     let sample = counts.get(region.season);
-    if (!sample) {
-      sample = {season:region.season, date:region.date, total:0, counts:new Array(region.rows.length).fill(0)};
+    if (sample && region.date < sample.date) continue;
+    if (!sample || region.date > sample.date) {
+      sample = {season:region.season, date:region.date, counts:new Array(region.rows.length).fill(0)};
       counts.set(region.season, sample);
     }
-    sample.total += region.sampleSize;
     for (const rank of region.rows) sample.counts[index.get(rank.name)] += rank.count;
   }
   const seasons = seven.samples.map(sample => ({
@@ -86,18 +86,15 @@ rankAtlasStartup(() => {
     rows:sample.rows
   }));
   for (const sample of counts.values()) {
-    let cumulative = 0;
-    const rows = [];
-    const thresholds = new Map();
-    for (let level=sample.counts.length-1; level>=0; level--) {
-      cumulative += sample.counts[level];
-      const rank = atlas.ranks[level];
-      const share = 100*cumulative/sample.total;
-      thresholds.set(rank.name, share);
-      if (!sample.counts[level]) continue;
-      rows.push({level, hi:share, color:palette[level], name:rank.name});
+    const {total,rows:bins}=tekken8RankDistribution(sample.counts);
+    const thresholds=new Map();
+    const rows=[];
+    for (const bin of bins.slice().reverse()) {
+      const name=atlas.ranks[bin.code].name;
+      thresholds.set(name,bin.top);
+      if (bin.count) rows.push({level:bin.code,hi:bin.top,color:bin.color,name});
     }
-    if (rows.length) seasons.push({game:8, season:sample.season, date:sample.date, total:sample.total, thresholds, rows});
+    if (rows.length) seasons.push({game:8,season:sample.season,date:sample.date,total,thresholds,rows,bins});
   }
   seasons.sort((a,b)=>a.game-b.game || a.season-b.season);
   for (const sample of seasons) {
@@ -163,19 +160,6 @@ rankAtlasStartup(() => {
       for (const view of built.values()) if(view.s.game===game) view.answer.classList.add('has-sprite');
     }).catch(()=>{});
   }
-  function rankIcon(game,level) {
-    const icon=create('span','rank-badge t'+game);
-    icon.setAttribute('aria-hidden','true');
-    icon.style.setProperty('--badge-index',level);
-    return icon;
-  }
-  function rankArtwork(game,rank) {
-    if (rank.lastLevel===undefined) return rankIcon(game,rank.level);
-    const group=create('span','badge-group');
-    group.setAttribute('aria-hidden','true');
-    for (let level=rank.level;level<=rank.lastLevel;level++) group.append(rankIcon(game,level));
-    return group;
-  }
   function sampleLabel(s) {
     if (s.total == null) return '';
     const n=fmt.format(s.total);
@@ -189,36 +173,22 @@ rankAtlasStartup(() => {
     const date=create('small','',s.date);
     label.append(create('strong','',s.short),date);
     label.title=[s===current?words.now:'',s.date,sampleLabel(s)].filter(Boolean).join(' · ');
-    const band=create('div','band');
-    const segments=new Map();
-    for (const r of s.rows.slice().reverse()) {
-      const segment=create('i','segment');
-      segment.dataset.rank=r.name;
-      segment.append(rankArtwork(s.game,r));
-      segment.style.width=(r.hi-r.lo)+'%';
-      segment.style.backgroundColor=r.color;
-      segment.title=r.name+' · '+words.range(fmtThreshold(r.lo),fmtThreshold(r.hi));
-      segments.set(r,segment);
-      band.append(segment);
-    }
-    band.append(create('i','cursor'));
+    const strip=createRankBand(s.game,s.rows,r=>r.name+' · '+words.range(fmtThreshold(r.lo),fmtThreshold(r.hi)));
     const answer=create('div','answer');
     if (byGame.get(s.game)) answer.classList.add('has-sprite');
     answer.setAttribute('role','img');
     const fallback=create('span','rank-emblem wordmark');
     fallback.setAttribute('aria-hidden','true');
     answer.append(fallback);
-    container.append(label,band,answer);
-    built.set(s.key,{s,band,segments,answer,fallback});
+    container.append(label,strip.band,answer);
+    built.set(s.key,{s,strip,answer,fallback});
     return container;
   }
   function updateRows() {
     for (const view of built.values()) {
       const rank=picked(view.s,percentile);
-      view.band.style.setProperty('--cut-left',(100-percentile)+'%');
+      view.strip.select(rank,percentile);
       if (rank===view.rank) continue;
-      if (view.rank) view.segments.get(view.rank).classList.remove('is-hit');
-      view.segments.get(rank).classList.add('is-hit');
       view.rank=rank;
       view.answer.classList.toggle('has-sprite',!!byGame.get(view.s.game));
       view.answer.style.setProperty('--rank-color',rank.color);
@@ -340,9 +310,7 @@ rankAtlasStartup(() => {
   }
   function histogramBins(s) {
     if (s.game===7) return s.rows.slice().reverse();
-    return counts.get(s.season).counts.map((count,level)=>({
-      level, name:atlas.ranks[level].name, color:palette[level], count, share:100*count/s.total
-    }));
+    return s.bins.map(bin=>({...bin,level:bin.code,name:atlas.ranks[bin.code].name}));
   }
   function histogramSeason(s,bins) {
     const panel=create('article','hist-season');

@@ -20,7 +20,8 @@ name = "POST_LIMIT"
 namespace_id = "1001"
 simple = { limit = 3, period = 60 }
 
-# Per-IP limit for POST /nick (10 per minute): stops bulk nickname squatting.
+# Per-IP limit (10 per minute) for POST /nick, which stops bulk nickname squatting, and separately keyed per IP for
+# GET /players/search and GET /players/profile (each a Wavu page read). Account login/link also key it by IP and nickname.
 [[ratelimits]]
 name = "NICK_LIMIT"
 namespace_id = "1002"
@@ -38,3 +39,18 @@ simple = { limit = 30, period = 60 }
 name = "PAGE_VIEW_LIMIT"
 namespace_id = "1004"
 simple = { limit = 30, period = 60 }
+
+# Per-IP limit for GET /players/window (20 per minute). A single roster can span a different replay interval for each character;
+# the viewer pauses 20/40/60 s on 429 and resumes, so large rosters still finish. Kept well under WAVU_REPLAY_LIMIT so one
+# visitor cannot use up the shared budget of a whole Cloudflare location.
+[[ratelimits]]
+name = "PLAYER_RANK_LIMIT"
+namespace_id = "1005"
+simple = { limit = 20, period = 60 }
+
+# Shared budget for Wavu's replay feed (GET /players/window cache misses), one key for all visitors: 60 per minute
+# per Cloudflare location, Wavu's suggested pace of about one request a second. Over it the Worker answers 503 busy.
+[[ratelimits]]
+name = "WAVU_REPLAY_LIMIT"
+namespace_id = "1006"
+simple = { limit = 60, period = 60 }

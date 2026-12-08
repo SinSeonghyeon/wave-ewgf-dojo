@@ -34,9 +34,38 @@ function resolve(urlPath, root=ROOT){
   }
 }
 
+// Exercise the deployed search handler during preview without sending local requests to the production Worker.
+async function previewPlayerRequest(req,res){
+  const host = req.headers.host || '';
+  const origin = 'http://'+host;
+  if (!/^(?:localhost|127\.0\.0\.1|\[::1\])(?::\d+)?$/i.test(host) ||
+      req.headers['sec-fetch-site']==='cross-site' || (req.headers.origin && req.headers.origin!==origin)) {
+    res.writeHead(403);
+    return res.end();
+  }
+  try {
+    const {default:worker} = await import('../worker/entry.js');
+    const request = new Request(origin+req.url,{headers:{origin}});
+    const response = await worker.fetch(request,{ALLOWED_ORIGINS:origin});
+    const body = await response.text();
+    res.writeHead(response.status,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'});
+    res.end(body);
+  } catch {
+    res.writeHead(502,{'Content-Type':'application/json'});
+    res.end(JSON.stringify({error:'upstream'}));
+  }
+}
+
+// Same path test as the Worker's router: the URL pathname without trailing slashes (/players/search/ is /players/search).
+function isPlayerPath(url){
+  try{ return ['/players/search','/players/profile','/players/window'].includes(new URL('http://localhost'+url).pathname.replace(/\/+$/,'')); }
+  catch(e){ return false; }
+}
+
 function createServer(root=ROOT){
   root=path.resolve(root);
   return http.createServer((req, res) => {
+    if (req.method==='GET' && isPlayerPath(req.url)) return previewPlayerRequest(req,res);
     const hit = resolve(req.url, root);
     if(hit && hit.redirect){ res.writeHead(301, {Location: hit.redirect}); return res.end(); }
     if(!hit){ res.writeHead(404, {'Content-Type':'text/plain; charset=utf-8'}); return res.end('404 Not Found'); }

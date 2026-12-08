@@ -18,11 +18,23 @@
 
 ## 파일 지도
 
-데이터 목록의 `/<언어>/data/rank-atlas/`는 횡신 자료와 같은 정적 글·앱 리더를 사용한다. 공유 주소는 앱 리더로 열며 주소창·canonical·공유 메타데이터는 해당 언어의 공개 글에 맞춘다. `?standalone=1`은 정적 글을 표시한다. 기존 주소 `/<언어>/rank-atlas/`도 새 글로 연결한다. `src/pages/rank-atlas/`의 `index.html`·`copy.json`으로 세 언어 차트 프레임을 조립해 같은 출처에서 읽는다. `style.css`는 분포 막대·계급별 비율 비교 레이아웃을 제공한다. `app.js`는 철권 8의 `data.js` 계급과 `regional.js` 권역별 계정 수, 철권 7의 `seven-data.js` 계급별 기록 수·점유율에서 구한 누적 경계로 같은 상위 비율의 계급을 찾고, 현재 시즌의 같은 상위 비율에 해당하는 계급 이상의 표본 비율과 시즌 간 차이를 계산한다. 언어를 바꿀 때 리더가 기존 차트의 시즌·백분위·배지 확대·시즌별 선택 계급과 가로 위치를 읽어 새 차트에 전달한다. 하단에는 같은 체크박스로 선택한 시즌별 계급 점유율을 공통 세로축으로 표시한다. `badges.webp`와 `t7-badges.webp`는 하위부터 정렬한 영문 계급 배지다.
+계급 분포표와 전적 뷰어는 `src/pages/rank-atlas/distribution.js`의 철권 8 계급별 색상·표본 수·점유율·누적 상위 비율 계산과 띠·배지 DOM을 공유한다. `src/pages/rank-atlas/band.css`는 양쪽의 띠 구간·커서·스프라이트 크기와 위치를 지정한다. 전적 뷰어에는 빌드할 때 현재 시즌의 6권역 합계만 넣는다.
+
+`src/assets/viewer-art/`는 전적 뷰어가 프로필·대전을 그릴 때 불러오는 WebP다. `face/<코드>.webp`·`full/<코드>.webp`는 Wavu `chara_id`(`VIEWER_WAVU_FIGHTERS`의 43명)마다 한 장씩이다. 계급 배지는 사본 없이 계급 분포의 `src/pages/rank-atlas/badges.webp` 스프라이트 칸(`--badge-index` = 리플레이 계급 번호 0~37)을 쓴다. 이미지별 출처는 [PLAYER_VIEWER_ART.md](PLAYER_VIEWER_ART.md).
+
+데이터 목록의 `/<언어>/data/rank-atlas/`는 횡신 자료와 같은 정적 글·앱 리더를 사용한다. 공유 주소는 앱 리더로 열며 주소창·canonical·공유 메타데이터는 해당 언어의 공개 글에 맞춘다. `?standalone=1`은 정적 글을 표시한다. 기존 주소 `/<언어>/rank-atlas/`도 새 글로 연결한다. `src/pages/rank-atlas/`의 `index.html`·`copy.json`으로 세 언어 차트 프레임을 조립해 같은 출처에서 읽는다. `style.css`는 아틀라스 페이지 배치와 계급별 비율 비교를, 공유 `band.css`는 분포 막대를 맡는다. `app.js`는 철권 8의 `data.js` 계급과 `regional.js` 권역별 계정 수, 철권 7의 `seven-data.js` 계급별 기록 수·점유율에서 구한 누적 경계로 같은 상위 비율의 계급을 찾고, 현재 시즌의 같은 상위 비율에 해당하는 계급 이상의 표본 비율과 시즌 간 차이를 계산한다. 언어를 바꿀 때 리더가 기존 차트의 시즌·백분위·배지 확대·시즌별 선택 계급과 가로 위치를 읽어 새 차트에 전달한다. 하단에는 같은 체크박스로 선택한 시즌별 계급 점유율을 공통 세로축으로 표시한다. `badges.webp`와 `t7-badges.webp`는 하위부터 정렬한 영문 계급 배지다.
 
 | 파일 | 내용 |
 |---|---|
 | `src/pages/data/index.js` | 등록된 실측 글로 언어별 자료 목록 생성 |
+| `src/js/35-player-labels.js` | Wavu 캐릭터명 표(`VIEWER_WAVU_FIGHTERS`, 번역과 분리), 철권 ID·프로필 주소 해석(`parsePlayerLookup`), 계급·스테이지·버전 표시, 빌드 때 넣는 현재 시즌 분포 |
+| `src/pages/rank-atlas/distribution.js` · `src/pages/rank-atlas/band.css` | 계급 분포 페이지와 전적 뷰어가 공유하는 철권 8 계급 색·점유율·누적 비율 계산, 분포 막대·배지 DOM과 스타일 |
+| `src/js/35-player-records.js` | 전적 뷰어의 DOM 없는 계산: 자동 계급 조회 대상(`viewerRankTargets`: 판수 상위 `VIEWER_ROSTER_TOP`=5명 + `rating - 2*deviation`이 가장 큰 1명, `all`이면 전원), 프로필 응답 검사·경기 병합, 리플레이 구간 반영(캐릭터별 계급·최고 계급·시즌 최고·UTC 일별 철권력·모르는 점수), 기기 저장 항목 복원·생성·최근 30명 정리, 승패·연승·캐릭터별·90일 활동 집계 |
+| `src/js/35-player-viewer.js` | 전적 뷰어 화면: Wavu 프로필과 캐릭터별 기록, 현재 시즌 분포에서의 계급 위치, UTC 일별 철권력·최근 90일 활동, 불러온 랭크전의 종합 통계. 리플레이 조회 대기열과 기기 저장 읽기·쓰기 |
+| `worker/player-search.js` | Wavu 공개 검색 결과에서 ID·현재 닉네임·플랫폼 추출 및 캐시. 로컬 미리보기와 배포 Worker가 같은 핸들러 사용 |
+| `worker/player-profile.js` | 철권 ID로 Wavu 공개 프로필의 캐릭터별 누적 기록, 경기 목록과 다음 페이지 위치를 읽음 |
+| `worker/wavu-html.js` | 모든 Wavu 요청이 거치는 `fetchWavu`(사이트 주소 User-Agent, 429·503이면 `Retry-After` 동안 `busy`)와 검색·프로필이 공유하는 크기 제한 HTML 읽기·텍스트 엔티티 복원 |
+| `worker/player-window.js` | Wavu 리플레이 공개 API의 700초 구간에서 요청한 철권 ID의 경기 행만 골라 돌려줌(계급·철권력·경기 상세용) |
 | `src/pages/data/sidestep/index.js` · `src/pages/data/sidestep/browser/tables.mjs` | 횡신 페이지, 정적 표와 검색·정렬·비교 |
 | `src/pages/data/sidestep/browser/reader.mjs` | 정적 페이지와 앱 리더의 공통 진입점, 탭·캐릭터 선택과 차트 조작 |
 | `src/pages/data/sidestep/ko.json` · `src/pages/data/sidestep/en.json` · `src/pages/data/sidestep/ja.json` | 횡신 페이지 번역 |
@@ -96,8 +108,9 @@
 | `tests/smoke-*.js` | 헤드리스 Chrome/Edge 브라우저 검사. 조립한 페이지를 `.sandbox/`나 임시 폴더에 쓰고 `stageAssets()`로 자원을 복사. `smoke-replay`는 페이지를 로컬 http로 띄워 실제 도전 → 등록 → ▶ 재생까지 본다 |
 | `tests/fake-d1.js` | node:sqlite 인메모리 가짜 D1 |
 | `tools/assemble.js` | `src/` → 한 페이지. `sourceFileContaining()`은 생성 상수를 고치는 도구가 대상 파일을 찾는 데 쓴다 |
+| `tools/rank-samples.js` | 계급 분포의 권역별 표본(`regional.js`) 읽기(네트워크 코드 없음). `latestRankSample()`은 조립 때 전적 뷰어에 넣을 현재 시즌 합계, 수집은 `tools/update-rank-regions.js` |
 | `tools/build-site.js` | Pages 산출물 생성, 언어별 정적 번역, 글 주소·필수 원고·내부 링크 검증(`validateContent`), 가이드·개인정보 페이지(`contentPage`)와 `sitemap.xml` 생성 |
-| `tools/cdp.js` | 헤드리스 브라우저 공용 모듈(`launch`·`stageAssets`·`sfxFiles`) |
+| `tools/cdp.js` | 헤드리스 브라우저 공용 모듈(`launch`·`stageAssets`·`sfxFiles`). 기본 `--mute-audio`(출력만 끔, 재생 상태 검사는 그대로), `SMOKE_AUDIO=1`이면 소리 켬 |
 | `tools/serve.js` | `_site/` 로컬 미리보기 서버(의존성 없음). 폴더 주소 → `index.html`, 쿼리를 보존하는 동일 출처 301, 파일 읽기 실패 처리. `createServer()`는 HTTP 회귀 테스트에서도 사용 |
 | `tools/update-bgm.js` · `measure-bgm.js` | `src/js/05-sound.js`의 `BGM_TRACKS`·`BGM_GAIN` 재생성 |
 | `tools/make-og.js` | `og.png` 재생성 |

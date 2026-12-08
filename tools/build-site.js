@@ -27,8 +27,8 @@ function localizedPage(source, lang){
   let markup=source.slice(0,split);
   markup=markup.replace(/(<([a-z][\w-]*)\b[^>]*\bdata-i18n(-html)?="([^"]+)"[^>]*>)[\s\S]*?<\/\2>/gi,
     (_,open,tag,isHtml,key)=>open+(isHtml?t(key):escape(t(key)))+'</'+tag+'>');
-  markup=markup.replace(/<[a-z][^>]*\bdata-i18n-(?:title|aria)="[^"]+"[^>]*>/gi, tag=>{
-    for(const [kind,attr] of [['title','title'],['aria','aria-label']]){
+  markup=markup.replace(/<[a-z][^>]*\bdata-i18n-(?:title|aria|placeholder)="[^"]+"[^>]*>/gi, tag=>{
+    for(const [kind,attr] of [['title','title'],['aria','aria-label'],['placeholder','placeholder']]){
       const key=tag.match(new RegExp('data-i18n-'+kind+'="([^"]+)"'))?.[1];
       if(!key)continue;
       const pattern=new RegExp(' '+attr+'="[^"]*"');
@@ -106,6 +106,8 @@ function contentPage(source, lang, slug, all=contentSources()){
   const site=source.match(/<link rel="canonical" href="([^"]+)">/)[1];
   const rel=target=>'../'.repeat(1+slug.split('/').filter(Boolean).length)+target;
   const lobby=rel(lang+'/');
+  const labels=(all.dictionaries ??= dictionaries(source))[lang];
+  const searchField=escape(labels['lookup.globalField']), searchButton=escape(labels['lookup.globalSearch']), searchHelp=escape(labels['lookup.globalHelp']);
   const at=target=>target ? rel(lang+'/'+target) : lobby+'?view=practice';
   const url=l=>site+l+'/'+slug;
   const isGuide=slug.startsWith('guide/')&&slug!=='guide/';
@@ -191,7 +193,7 @@ ${css}</style>
 </head>
 <body>
 <div class="page">
-<header class="top"><a class="brand" href="${lobby}">${escape(ui.siteName)}</a><nav>${nav}</nav><div class="langs">${langs}</div></header>
+<header class="top"><a class="brand" href="${lobby}">${escape(ui.siteName)}</a><form class="global-player-search" id="globalPlayerSearch" role="search" action="${lobby}#playerViewer" method="get"><input id="globalPlayer" name="player" type="search" required maxlength="512" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="search" aria-label="${searchField}" aria-describedby="globalPlayerHelp" title="${searchHelp}" placeholder="${searchField}"><span class="global-player-help" id="globalPlayerHelp">${searchHelp}</span><button type="submit">${searchButton}</button></form><nav>${nav}</nav><div class="langs">${langs}</div></header>
 ${isGuide?`<p class="crumbs"><a href="${at('guide/')}">${escape(ui.home)}</a> ›</p>\n`:''}<article>
 <h1>${escape(page.title)}</h1>
 <p class="lead">${escape(page.lead)}</p>
@@ -262,12 +264,13 @@ function buildSite(outDir=path.join(ROOT,'_site')){
     const title=require('../src/pages/rank-atlas/copy.json').title[LANGS.indexOf(lang)];
     write(lang+'/rank-atlas/index.html',`<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=${target}"><link rel="canonical" href="${target}"><title>${escape(title)}</title></head><body><a href="${target}">${escape(title)}</a></body></html>\n`);
   }
-  for(const asset of ['style.css','data.js','regional.js','seven-data.js','app.js','badges.webp','t7-badges.webp']){
+  for(const asset of ['style.css','band.css','data.js','regional.js','seven-data.js','distribution.js','app.js','badges.webp','t7-badges.webp']){
     write('rank-atlas/'+asset,fs.readFileSync(path.join(ROOT,'src','pages','rank-atlas',asset)));
   }
   const content=contentSources();
   for(const lang of LANGS)for(const slug of content.slugs)write(lang+'/'+slug+'index.html',contentPage(source,lang,slug,content));
   fs.cpSync(path.join(ROOT,'src/pages/data/sidestep/browser'),path.join(output,'data-assets/sidestep'),{recursive:true});
+  fs.cpSync(path.join(ROOT,'src/assets/viewer-art'),path.join(output,'viewer-art'),{recursive:true});
   write('data-assets/sidestep/portraits.webp',fs.readFileSync(path.join(ROOT,'src/pages/data/sidestep/portraits.webp')));
   write('sitemap.xml',sitemap(source,content));
   for(const name of fs.readdirSync(ROOT)){

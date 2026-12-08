@@ -8,7 +8,11 @@ function recordPageView(backend, page, previousPage, readerPages) {
   } catch {
     return;
   }
-  let source = previousPage ? 'internal:' + previousPage : 'direct';
+  let source = 'direct';
+  if (previousPage) {
+    const tracked = ['practice','lobby',...readerPages].includes(previousPage);
+    source = tracked ? 'internal:' + previousPage : 'internal';
+  }
   if (!previousPage && document.referrer) {
     try {
       const referrer = new URL(document.referrer);

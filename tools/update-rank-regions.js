@@ -3,12 +3,10 @@
 // Keep one request in flight, and write the aggregate only after all three samples pass.
 'use strict';
 const fs = require('node:fs');
-const path = require('node:path');
 const {setTimeout: delay} = require('node:timers/promises');
+const {samplesFile: defaultOutput, regionCount, sampleSection, readSamples} = require('./rank-samples');
 
-const defaultOutput = path.resolve(__dirname, '../src/pages/rank-atlas/regional.js');
 const dates = ['2025-03-23', '2026-03-08', '2026-11-29'];
-const regionCount = 6; // Named region_id codes 0–5. Omit unmapped codes.
 const interval = 700;
 
 async function replays(end, fetchImpl) {
@@ -82,10 +80,7 @@ async function updateRankRegions({output = defaultOutput, fetchImpl = fetch, dry
   const samples = [];
   for (const [index, date] of dates.entries()) samples.push(await sampleDay(date, index + 1, fetchImpl));
   const original = fs.readFileSync(output, 'utf8');
-  const section = /\/\/ BEGIN GENERATED SAMPLES([\s\S]*?)\/\/ END GENERATED SAMPLES/;
-  const block = original.match(section);
-  if (!block) throw new Error('Missing generated sample markers in ' + output);
-  const stored = JSON.parse(block[1]);
+  const stored = readSamples(original);
   const regions = ['Asia', 'Middle East', 'Oceania', 'Americas', 'Europe', 'Africa'];
   for (const sample of samples) {
     const previous = stored.find(item => item.date === sample.date && item.season === sample.season);
@@ -105,7 +100,7 @@ async function updateRankRegions({output = defaultOutput, fetchImpl = fetch, dry
   const replacement = '// BEGIN GENERATED SAMPLES\n[\n' + generated + '\n]\n// END GENERATED SAMPLES';
   const temporary = output + '.' + process.pid + '.tmp';
   try {
-    fs.writeFileSync(temporary, original.replace(section, replacement), {flag: 'wx'});
+    fs.writeFileSync(temporary, original.replace(sampleSection, replacement), {flag: 'wx'});
     fs.renameSync(temporary, output);
   } finally {
     fs.rmSync(temporary, {force: true});
