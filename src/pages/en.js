@@ -7,6 +7,8 @@ module.exports = {
     practice: 'Practice',
     data: 'Data',
     dataLead: 'Explore seasonal rank distributions and measured sidestep performance by character.',
+    lookupTitle: 'Tekken 8 match history',
+    lookupLead: 'Explore most-played characters, game counts and ranked matches in the dojo viewer. Open the player’s EWGF profile to compare.',
     contents: 'On this page',
     guides: 'Guides',
     privacy: 'Privacy policy',
@@ -550,7 +552,7 @@ module.exports = {
     },
     {
       slug: 'privacy/',
-      updated: '2026-12-05',
+      updated: '2026-12-06',
       title: 'Privacy Policy',
       description: 'What Mishima Dojo stores, how it uses browser storage, advertising (Google AdSense) cookies, and how to delete your data.',
       lead: 'Login is optional. Guest progress stays in the browser. Signed-in counters, attendance, achievements, unclaimed rewards and outfits are stored in Cloudflare D1 for restoration on other devices. Bindings and recent challenges stay on each device.',
@@ -562,6 +564,7 @@ module.exports = {
 <p>The following is stored in your browser\'s storage (localStorage). Your nickname and ownership token are also sent for server authentication; leaderboard records, posts and votes are sent when you use the server features described below.</p>
 <ul>
 <li>Settings (language, sound, key and pad bindings, display options)</li>
+<li>When you search for a nickname, the dojo server sends the query to Wavu. The dojo viewer uses the Tekken ID to read character play counts and matches from the public Wavu profile. Opening a profile retrieves public Wavu replays to check character ranks and daily Tekken Power. Opening match details also retrieves the replay for that match. To send fewer requests to Wavu, the confirmed character ranks and daily Tekken Power of the 30 most recently opened players are kept in this browser, so reopening a player only checks newer matches. They are never sent to our server, and clearing the site data in your browser removes them. The EWGF comparison link opens EWGF.GG in a new tab.</li>
 <li>Practice records, best records per mode, running statistics, achievements, outfits and daily rewards</li>
 <li>Which announcements you have read and which posts you liked or disliked</li>
 <li>Your nickname and a random token that proves you own it</li>

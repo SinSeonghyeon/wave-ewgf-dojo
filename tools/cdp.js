@@ -15,6 +15,9 @@ const fs = require('fs');
 // CHROME_PATH overrides the search (CI sets it). Windows paths first, then the usual Linux/macOS locations.
 const CHROME = [process.env.CHROME_PATH,'C:/Program Files/Google/Chrome/Application/chrome.exe','C:/Program Files (x86)/Google/Chrome/Application/chrome.exe','C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',
   '/usr/bin/google-chrome','/usr/bin/google-chrome-stable','/usr/bin/chromium','/usr/bin/chromium-browser','/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'].find(p=>p&&fs.existsSync(p));
+// Smoke runs play BGM and effects. The headless browser is muted by default; SMOKE_AUDIO=1 lets you hear it.
+// --mute-audio silences the output only: media still loads and plays, so audio state checks are unchanged.
+const MUTED = process.env.SMOKE_AUDIO!=='1';
 const sleep = ms => new Promise(r=>setTimeout(r,ms));
 const fileUrl = p => require('url').pathToFileURL(path.resolve(p)).href;
 
@@ -22,7 +25,7 @@ async function launch({port, profile, windowSize='1280,900', webgl=true}){ // we
   if(!CHROME){ console.error('Chrome/Edge not found'); process.exit(2); }
   // CI runners (Ubuntu 24.04) block the Chrome sandbox's user namespaces and have no GPU, so WebGL needs SwiftShader there.
   // Locally the sandbox stays on and nothing changes.
-  const chrome = spawn(CHROME, ['--headless=new','--disable-gpu',...(process.env.CI?['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader']:[]),...(webgl?[]:['--disable-webgl']),'--no-first-run','--no-default-browser-check',`--remote-debugging-port=${port}`,'--user-data-dir='+path.join(os.tmpdir(),profile),'--window-size='+windowSize,'about:blank'], {stdio:'ignore'});
+  const chrome = spawn(CHROME, ['--headless=new',...(MUTED?['--mute-audio']:[]),'--disable-gpu',...(process.env.CI?['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader']:[]),...(webgl?[]:['--disable-webgl']),'--no-first-run','--no-default-browser-check',`--remote-debugging-port=${port}`,'--user-data-dir='+path.join(os.tmpdir(),profile),'--window-size='+windowSize,'about:blank'], {stdio:'ignore'});
   const kill = () => { try{ chrome.kill(); }catch(e){} };
   try{
     let list;

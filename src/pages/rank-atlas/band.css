@@ -1,0 +1,15 @@
+:where(.rank-atlas-band).band { position: relative; display: flex; width: 100%; height: 22px; align-items: stretch; background: var(--surface,var(--panel)); cursor: crosshair; touch-action: pan-y; isolation: isolate }
+:where(.rank-atlas-band) > .segment { display: grid; place-items: center; min-width: 0; height: 100%; flex-shrink: 0; overflow: hidden; container-type: size }
+:where(.rank-atlas-band) > .segment > :where(.rank-atlas-icon).rank-badge { width: min(100cqw,200cqh); aspect-ratio: 2; pointer-events: none; filter: drop-shadow(0 1px 1px var(--page,var(--bg))) }
+:where(.rank-atlas-group).badge-group { display: flex; align-items: center; justify-content: center; width: 100%; pointer-events: none }
+:where(.rank-atlas-band) > .segment > :where(.rank-atlas-group).badge-group { width: min(100cqw,600cqh) }
+:where(.rank-atlas-group).badge-group > :where(.rank-atlas-icon).rank-badge { width: 33.333%; min-width: 0; flex: 0 1 auto }
+:where(.rank-atlas-band) > .segment:first-child { border-radius: 3px 0 0 3px }
+:where(.rank-atlas-band) > .segment:nth-last-child(2) { border-radius: 0 3px 3px 0 }
+:where(.rank-atlas-band) > .segment.is-hit { box-shadow: inset 0 2px var(--ink),inset 0 -2px var(--ink) }
+:where(.rank-atlas-band) > .cursor { position: absolute; z-index: 1; top: -4px; bottom: -4px; width: 2px; left: var(--cut-left); background: var(--ink); transform: translateX(-50%); pointer-events: none }
+:where(.rank-atlas-icon).rank-badge { display: block; width: min(86px,100%); aspect-ratio: 2; object-fit: contain }
+:where(.rank-atlas-icon).rank-badge { background-image: var(--rank-sprite,url("./badges.webp")); background-size: 100% 3800%; background-position: center calc(var(--badge-index) * 100% / 37); background-repeat: no-repeat }
+:where(.rank-atlas-icon).rank-badge.t7 { background-image: var(--rank-sprite,url("./t7-badges.webp")); background-size: 100% 3700%; background-position: center calc(var(--badge-index) * 100% / 36) }
+@media(max-width: 700px) { :where(.rank-atlas-band).band { height: 18px } }
+@media(forced-colors: active) { :where(.rank-atlas-band).band,:where(.rank-atlas-icon).rank-badge { forced-color-adjust: none } }

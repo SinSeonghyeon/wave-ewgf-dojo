@@ -410,7 +410,7 @@ function rememberLinkOffer(){try{localStorage.setItem(linkOfferKey(),'1');}catch
 const nickCheckedViews = new Set();
 function checkSiteNick(){
   if(siteView!=='lobby') nickCheckedViews.delete('lobby');
-  if(REPLAY || !BOARD_URL || siteView==='reader' || nickCheckedViews.has(siteView) || modalOpen()) return;
+  if(REPLAY || !BOARD_URL || !['lobby','practice'].includes(siteView) || nickCheckedViews.has(siteView) || modalOpen()) return;
   nickCheckedViews.add(siteView);
   if(account)return;
   if(hasNick()){
@@ -426,6 +426,9 @@ function backendInit(){
   if(REPLAY){ $('boardCard').hidden = $('postsCard').hidden = true; return; } // 결정 39(replay): the replay window has no community side
   document.querySelectorAll('.section-links a[href="#boardCard"],.section-links a[href="#postsCard"],[data-community]').forEach(a=>a.hidden=!BOARD_URL);
   $('boardCard').hidden = $('postsCard').hidden = !BOARD_URL;
+  // Player records come through the Worker too: no Worker, no search box or record links.
+  $('globalPlayerSearch').hidden = !BOARD_URL;
+  document.querySelectorAll('[data-lookup]').forEach(a=>{ (a.closest('.lobby-resource')||a).hidden=!BOARD_URL; });
   if(!BOARD_URL) return;
   if(!boardTabs().includes(board.tab)) board.tab = boardTabs()[0] || board.tab; // a character without a wave opens on a board it can reach
   visitsLoad(); renderNick();

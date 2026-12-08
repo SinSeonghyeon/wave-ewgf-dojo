@@ -9,7 +9,9 @@
   <title>{{title}} | {{brand}}</title>
   {{head}}
   <base target="_blank">
+  <link rel="stylesheet" href="./band.css">
   <link rel="stylesheet" href="./style.css">
+  <script defer src="./distribution.js"></script>
   <script defer src="./data.js"></script>
   <script defer src="./regional.js"></script>
   <script defer src="./seven-data.js"></script>
@@ -41,7 +43,7 @@
     <section id="trend" aria-labelledby="trend-title">
       <header class="section-head prevalence-head">
         <h2 id="trend-title">{{prevalence}}</h2>
-        <span class="threshold-anchor"><span id="threshold-origin"></span><span id="trend-rank-icon" class="rank-badge t8" aria-hidden="true"></span></span>
+        <span class="threshold-anchor"><span id="threshold-origin"></span><span id="trend-rank-icon" class="rank-atlas-icon rank-badge t8" aria-hidden="true"></span></span>
       </header>
       <div class="trend-subhead" id="trend-badge"></div>
       <svg id="trend-svg" role="img"></svg>

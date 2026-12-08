@@ -11,6 +11,7 @@
 // the include order in src/app.html is the execution order.
 const fs = require('node:fs');
 const path = require('node:path');
+const {latestRankSample} = require('./rank-samples'); // no network code: the collector lives in update-rank-regions.js
 const SRC = path.resolve(__dirname, '..', 'src');
 const MIME = {'.webp':'image/webp', '.png':'image/png'};
 
@@ -26,7 +27,8 @@ function assemble(){
     return body;
   });
   if(/^@@include /m.test(html)) throw new Error('unresolved @@include in src/app.html');
-  return html.replace(/@@DATA_URI:([^@\s]+)@@/g, (_, file) => {
+  return html.replace('/*@@CURRENT_RANK_SAMPLE@@*/null',()=>JSON.stringify(latestRankSample()))
+    .replace(/@@DATA_URI:([^@\s]+)@@/g, (_, file) => {
     const mime = MIME[path.extname(file)];
     if(!mime) throw new Error('no MIME type for '+file);
     return 'data:'+mime+';base64,'+fs.readFileSync(path.join(SRC, file)).toString('base64');

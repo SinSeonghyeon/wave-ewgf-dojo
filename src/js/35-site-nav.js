@@ -36,11 +36,16 @@ function setSidebar(expanded) {
 }
 
 function renderSiteSelection() {
+  const lookupLink = $('navTree').querySelector('[data-lookup]');
+  if (lookupLink && siteView==='lookup') {
+    lookupLink.setAttribute('aria-current', 'page');
+    lookupLink.closest('details').open = true;
+  } else lookupLink?.removeAttribute('aria-current');
   for (const id of ['navLobby', 'navPractice', 'navGuide', 'navData']) {
     const link = $(id);
     const view = id==='navLobby' ? 'lobby' : id==='navPractice' ? 'practice' : 'reader';
     const category = link.dataset.page;
-    link.dataset.active = String(view===siteView && (!category || activeReaderPage.startsWith(category)));
+    link.dataset.active = String((id==='navData' && siteView==='lookup') || (view===siteView && (!category || activeReaderPage.startsWith(category))));
     if (view===siteView && (!category || activeReaderPage===category)) link.setAttribute('aria-current', 'page');
     else link.removeAttribute('aria-current');
   }
@@ -54,9 +59,38 @@ function renderSiteSelection() {
 
 function visiblePage() { return siteView==='reader' ? loadedReaderPage || readerReturnView : siteView; }
 
+function viewerReturnURL() {
+  const route=window.history.state?.readerPlayer;
+  if (!route || typeof route.href!=='string') return null;
+  const url=new URL(route.href,location.href);
+  if (url.origin!==location.origin || url.hash!=='#playerViewer') return null;
+  // The language may have changed while reading. Return to the same profile in the current language.
+  if (PAGE_LANG) url.pathname=new URL(ASSET_ROOT+store.lang+'/',location.href).pathname;
+  return url;
+}
+// Called by the viewer when a profile finishes loading. Back, Forward and reload reopen this
+// player instead of repeating a nickname search that may list several people.
+function rememberViewerProfile(id) {
+  if (!siteRoutingEnabled() || location.hash!=='#playerViewer' || window.history.state?.viewerId===id) return;
+  window.history.replaceState({...window.history.state,viewerId:id},'');
+}
+// Keep the viewer's scroll position on its history entry before leaving it.
+function rememberViewerScroll() {
+  if (siteView!=='lookup' || !siteRoutingEnabled()) return;
+  window.history.replaceState({...window.history.state,viewerScroll:Math.round(window.scrollY)},'');
+}
+function viewerScroll() {
+  const state=window.history.state, id=playerViewerViews.get($('playerViewer'))?.profileId();
+  return id && state?.viewerId===id && Number.isFinite(state.viewerScroll) ? state.viewerScroll : 0;
+}
+function renderPlayerTools() {
+  mountPlayerViewer($('playerViewer'));
+}
+
 function setSiteView(view, firstVisit = false) {
   const previousPage = visiblePage();
   const enteringPractice = view==='practice' && (firstVisit || siteView!=='practice');
+  if (siteView==='lookup' && view!=='lookup') playerViewerViews.get($('playerViewer'))?.cancelPending();
   if (siteView!==view && siteView==='practice') {
     ++shareOpenRequest; // font loading may outlive the screen, even across a round trip
     stopStage();
@@ -81,6 +115,8 @@ function setSiteView(view, firstVisit = false) {
   $('lobby').hidden = view!=='lobby';
   $('practiceView').hidden = view!=='practice';
   $('reader').hidden = view!=='reader';
+  $('playerLookup').hidden = view!=='lookup';
+  if (view==='lookup') renderPlayerTools();
   checkSiteNick();
   if (enteringPractice) {
     // The first stage frame can run before ResizeObserver after revealing a hidden canvas.
@@ -91,7 +127,7 @@ function setSiteView(view, firstVisit = false) {
     if (boardLoadPending) boardLoad();
   }
   renderSiteSelection();
-  if (!PREVIEW_STATS && view!=='reader' && (firstVisit || previousPage!==view)) recordPageView(BOARD_URL, view, firstVisit ? '' : previousPage, readerPages);
+  if (!PREVIEW_STATS && (view==='lobby' || view==='practice') && (firstVisit || previousPage!==view)) recordPageView(BOARD_URL, view, firstVisit ? '' : previousPage, readerPages);
   if (view==='lobby') {
     if (!live.posts) postsLoad();
     loadPopularPages();
@@ -166,11 +202,12 @@ async function openReader(page, {focus = true, source = visiblePage(), returnVie
   activeReaderPage = page;
   setSiteView('reader');
   const back = $('readerBack');
-  back.href = readerReturnView==='practice' ? '#practiceView' : '#lobby';
+  const playerURL=readerReturnView==='viewer' && viewerReturnURL();
+  back.href = playerURL ? playerURL.href : readerReturnView==='practice' ? '#practiceView' : '#lobby';
   back.toggleAttribute('data-practice', readerReturnView==='practice');
   back.toggleAttribute('data-lobby', readerReturnView==='lobby');
   const backLabel = $('readerBackLabel');
-  backLabel.dataset.i18n = readerReturnView==='practice' ? 'nav.resume' : 'nav.return';
+  backLabel.dataset.i18n = playerURL ? 'nav.returnPlayer' : readerReturnView==='practice' ? 'nav.resume' : 'nav.return';
   backLabel.textContent = T(backLabel.dataset.i18n);
   const url = new URL(ASSET_ROOT+store.lang+'/'+page, location.href);
   const host = $('readerArticle');
@@ -256,6 +293,7 @@ async function openReader(page, {focus = true, source = visiblePage(), returnVie
 }
 
 function renderSiteLanguage() {
+  if (siteView==='lookup') renderPlayerTools();
   renderPopularPages();
   if (activeReaderPage) openReader(activeReaderPage, {focus:false, source:readerSourcePage});
 }
@@ -266,7 +304,21 @@ function siteRoutingEnabled() {
 
 function showSiteLocation(firstVisit = false, startFree = false) {
   const query = new URLSearchParams(location.search);
+  if (location.hash==='#playerLookup' && siteRoutingEnabled()) {
+    // The separate EWGF search tab was folded into the viewer. Keep its old address working.
+    const url = new URL(location.href);
+    url.hash = 'playerViewer';
+    window.history.replaceState(window.history.state, '', url);
+  }
   const hash = location.hash;
+  if (hash==='#playerLookup' || hash==='#playerViewer') {
+    goSiteDestination('lookup', hash, firstVisit);
+    const player = query.get('player');
+    const savedId=window.history.state?.viewerId;
+    if (player && (!savedId || playerViewerViews.get($('playerViewer'))?.profileId()!==savedId))
+      searchViewer(player,query.get('asName')==='1',savedId);
+    return;
+  }
   const lobbyAnchor = ['#lobby','#lobbyResources','#postsCard'].includes(hash);
   const practiceAnchor = ['#practiceView','#histCard','#bestsCard','#boardCard'].includes(hash);
   const publicLang = atlasPathLang();
@@ -285,7 +337,7 @@ function showSiteLocation(firstVisit = false, startFree = false) {
       else scrollReaderHash($('readerArticle').shadowRoot);
       return;
     }
-    const returnView = window.history.state?.readerReturnView==='practice' ? 'practice' : 'lobby';
+    const returnView = viewerReturnURL() ? 'viewer' : window.history.state?.readerReturnView==='practice' ? 'practice' : 'lobby';
     openReader(page, {focus:!firstVisit, source:firstVisit ? '' : visiblePage(), returnView});
     return;
   }
@@ -295,6 +347,12 @@ function showSiteLocation(firstVisit = false, startFree = false) {
 
 function siteInit() {
   if (REPLAY) return;
+  if (typeof ResizeObserver==='function') {
+    const header = document.querySelector('#appShell > header.top');
+    if (header) new ResizeObserver(() => {
+      document.documentElement.style.setProperty('--dojo-header-height', Math.ceil(header.getBoundingClientRect().height)+'px');
+    }).observe(header);
+  }
   if (siteRoutingEnabled()) {
     // Unlike fragment links, these document-relative URLs must survive pushState to an article.
     for (const link of document.querySelectorAll('link[rel="icon"],a[hreflang]')) link.href = link.href;
@@ -311,12 +369,14 @@ function goSiteDestination(view, hash, firstVisit = false, startFree = false) {
   if (startFree) setMode('free');
   setSiteView(view, firstVisit);
   if (firstVisit && !hash) return;
-  const destination = $(hash.slice(1) || (view==='practice' ? 'practiceView' : 'lobby'));
+  const destination = view==='lookup' ? $('playerLookup') : $(hash.slice(1) || (view==='practice' ? 'practiceView' : 'lobby'));
   if (destination && !destination.closest('[hidden]')) {
     destination.tabIndex = -1;
     destination.classList.add('site-focus-target');
     if (!modalOpen()) destination.focus({preventScroll:true});
-    if (destination.id==='lobby' || destination.id==='practiceView') window.scrollTo(0, 0);
+    // Returning to an already loaded profile restores where the visitor left it.
+    if (view==='lookup') window.scrollTo(0, viewerScroll());
+    else if (destination.id==='lobby' || destination.id==='practiceView') window.scrollTo(0, 0);
     else destination.scrollIntoView();
   } else window.scrollTo(0, 0);
 }
@@ -329,6 +389,8 @@ function navigateSite(view, hash, page, startFree) {
   const url = new URL(location.href);
   url.searchParams.delete('page');
   url.searchParams.delete('view');
+  url.searchParams.delete('player');
+  url.searchParams.delete('asName');
   if (atlasPathLang()) url.pathname = new URL(ASSET_ROOT+(PAGE_LANG ? store.lang+'/' : ''), location.href).pathname;
   if (page===atlasPage) {
     url.pathname = atlasPath(store.lang);
@@ -341,8 +403,18 @@ function navigateSite(view, hash, page, startFree) {
   }
   else url.searchParams.delete('c');
   url.hash = ['#lobby', '#practiceView'].includes(hash) || page ? '' : hash;
-  const returnView = siteView==='reader' ? readerReturnView : siteView;
-  const state = page ? {readerReturnView:returnView} : view==='practice' ? {char:charId()} : null;
+  let returnView = siteView==='reader' ? readerReturnView : siteView;
+  let readerPlayer = siteView==='reader' ? window.history.state?.readerPlayer : null;
+  rememberViewerScroll();
+  if (page && siteView==='lookup') {
+    returnView='viewer';
+    const profileURL=new URL(location.href), id=playerViewerViews.get($('playerViewer'))?.profileId();
+    profileURL.hash='playerViewer';
+    if (id && !profileURL.searchParams.get('player')) profileURL.searchParams.set('player',id);
+    readerPlayer={href:profileURL.pathname+profileURL.search+profileURL.hash,id,scroll:window.history.state?.viewerScroll};
+    window.history.replaceState({...window.history.state,viewerId:id},'',profileURL);
+  }
+  const state = page ? {readerReturnView:returnView,readerPlayer} : view==='practice' ? {char:charId()} : null;
   if (url.href!==location.href) window.history.pushState(state, '', url);
   showSiteLocation(false, startFree);
 }
@@ -362,6 +434,36 @@ addEventListener('popstate', () => {
 });
 
 $('navOpen').addEventListener('click', () => setSidebar($('navTree').hidden));
+function searchViewer(player, forceName, savedId) {
+  $('globalPlayer').value = player;
+  $('globalPlayerAsName').hidden = !/^[a-z0-9]{12}$/i.test(player.trim());
+  playerViewerViews.get($('playerViewer')).search(savedId || player, !savedId && forceName);
+}
+$('globalPlayer').addEventListener('input', () => {
+  $('globalPlayerAsName').hidden = !/^[a-z0-9]{12}$/i.test($('globalPlayer').value.trim());
+});
+$('globalPlayerSearch').addEventListener('keydown', event => event.stopPropagation());
+$('globalPlayerSearch').addEventListener('submit', event => {
+  event.preventDefault();
+  const player = $('globalPlayer').value.trim();
+  if (!player) { $('globalPlayer').focus(); return; }
+  const forceName = event.submitter===$('globalPlayerAsName');
+  if (!siteRoutingEnabled()) {
+    goSiteDestination('lookup', '#playerViewer');
+    searchViewer(player, forceName);
+    return;
+  }
+  const url = new URL(location.href);
+  for (const key of ['page','view','c','asName']) url.searchParams.delete(key);
+  if (atlasPathLang()) url.pathname = new URL(ASSET_ROOT+(PAGE_LANG ? store.lang+'/' : ''),location.href).pathname;
+  url.searchParams.set('player', player);
+  if (forceName) url.searchParams.set('asName', '1');
+  url.hash = 'playerViewer';
+  rememberViewerScroll();
+  if (url.href!==location.href) window.history.pushState(null, '', url);
+  else window.history.replaceState(null,'',url);
+  showSiteLocation();
+});
 $('sidebar').addEventListener('keydown', event => {
   if ((event.key==='Enter' || event.key===' ') && event.target.closest?.('a,button,summary')) event.stopPropagation();
 });
@@ -370,6 +472,13 @@ $('appShell').addEventListener('click', event => {
       event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
   const link = event.composedPath()[0].closest?.('a');
   if (!link || link.target || link=== $('readerFallback')) return;
+  if (link===$('readerBack') && readerReturnView==='viewer' && viewerReturnURL()) {
+    event.preventDefault();
+    const {id,scroll}=window.history.state.readerPlayer;
+    window.history.pushState({viewerId:id,viewerScroll:scroll},'',viewerReturnURL());
+    showSiteLocation();
+    return;
+  }
   if (siteView==='reader' && link.dataset.section) {
     const heading=$('readerArticle').shadowRoot?.getElementById(link.dataset.section);
     if(heading){
@@ -383,6 +492,12 @@ $('appShell').addEventListener('click', event => {
   let page = link.dataset.page;
   let practice = 'practice' in link.dataset;
   const lobby = 'lobby' in link.dataset;
+  if ('lookup' in link.dataset) {
+    event.preventDefault();
+    if (matchMedia('(max-width:899px)').matches) setSidebar(false);
+    navigateSite('lookup', '#playerViewer');
+    return;
+  }
   if (siteView==='reader' && !page && !practice && !lobby) {
     const base = new URL(ASSET_ROOT+store.lang+'/', location.href);
     const url = new URL(link.href);

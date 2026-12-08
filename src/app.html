@@ -32,12 +32,43 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Brush+Script&family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;500;700&family=Noto+Sans+JP:wght@400;500;700&family=Dela+Gothic+One&family=JetBrains+Mono:wght@500;700&display=swap">
 <style>
+@@include pages/rank-atlas/band.css
 @@include style.css
 </style>
 </head>
 
 
 <div class="app-shell" id="appShell">
+  <header class="top">
+    <div class="brand">
+      <div>
+        <h1 data-i18n="app.title">미시마 도장</h1>
+        <p data-i18n="app.headerNote">철권 입력 연습</p>
+      </div>
+    </div>
+    <form class="global-player-search" id="globalPlayerSearch" role="search" action="#playerViewer" method="get">
+      <input id="globalPlayer" name="player" type="search" required maxlength="512" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="search" aria-describedby="globalPlayerHelp" data-i18n-title="lookup.globalHelp" placeholder="닉네임 · 철권 ID · URL" data-i18n-placeholder="lookup.globalField" data-i18n-aria="lookup.globalField" aria-label="닉네임 또는 철권 ID">
+      <span class="global-player-help" id="globalPlayerHelp" data-i18n="lookup.globalHelp">닉네임 3자 이상, 철권 ID(예: AbCd-1234-EfGh) 또는 EWGF.GG·Wavu 프로필 주소를 입력하세요.</span>
+      <button type="submit" data-i18n="lookup.globalSearch">전적 검색</button>
+      <button type="submit" name="asName" value="1" id="globalPlayerAsName" data-i18n="lookup.asName" hidden>닉네임으로 검색</button>
+    </form>
+    <div class="top-right">
+      <div class="utility-extras">
+        <button class="notice-btn" id="noticeOpen" type="button" data-i18n-aria="notice.open" data-i18n-title="notice.open" aria-label="공지사항 열기"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg><span data-i18n="notice.button">공지</span><span class="notice-new" id="noticeBadge" data-i18n="notice.new">NEW</span></button>
+        <div class="src" id="srcBadge">⌨ 키보드 대기</div>
+        <button class="nick-btn" id="nickBtn" hidden></button>
+        <div class="donate-nudge" id="donateNudge" data-active="false" data-motion="false"><button class="donate-btn" id="donateTop" type="button" hidden data-i18n="donate.btn">🍚 후원하기 🍚</button><div class="donate-bubble" id="donateBubble" role="status" aria-live="polite" hidden data-i18n="donate.bubble">응애… 밥 줘… 🍚</div></div>
+        <div class="visits" id="visits"></div>
+      </div>
+      <div class="bgm-player" role="group" data-i18n-aria="bgm.player">
+      <button class="bgm-btn" id="bgmBtn" type="button" aria-pressed="true" data-i18n-aria="bgm.aria" data-i18n-title="bgm.aria" aria-label="배경음 켜기/끄기"><svg viewBox="0 0 24 24" width="27" height="27" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4 6 8H3v8h3l5 4z"/><g class="on"><path d="M15 8a6 6 0 0 1 0 8M18 5a10 10 0 0 1 0 14"/></g><g class="off"><path d="m16 9 6 6m0-6-6 6"/></g></svg></button>
+        <button id="bgmPlay" type="button"><span aria-hidden="true">Ⅱ</span></button>
+        <button id="bgmNext" type="button" data-i18n-aria="bgm.next" data-i18n-title="bgm.next"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 20 20" fill="currentColor"><path d="M4 3v14l10-7zM15 3h2v14h-2z"/></svg></button>
+        <span id="bgmTrack" class="bgm-track"></span>
+      </div>
+      <div class="lang" id="langSel" role="group" aria-label="Language"><button data-lang="ko" aria-pressed="true">한국어</button><button data-lang="en" aria-pressed="false">EN</button><button data-lang="ja" aria-pressed="false">日本語</button></div>
+    </div>
+  </header>
 <aside class="sidebar" id="sidebar">
   <nav class="sidebar-nav" data-i18n-aria="nav.title" aria-label="도장 탐색">
     <div class="sidebar-rail">
@@ -69,6 +100,7 @@
         <div class="sidebar-branch">
           <a href="ko/data/" data-page="data/" data-i18n="nav.data">데이터</a>
           <a href="ko/data/sidestep/" data-page="data/sidestep/" data-i18n="nav.sidestep">횡신 성능 데이터</a>
+          <a href="#playerViewer" data-lookup data-i18n="lookup.title">철권 8 전적 조회</a>
           <a href="ko/data/rank-atlas/" data-page="data/rank-atlas/" data-i18n="nav.rankAtlas">철권 7·8 계급 분포</a>
         </div>
       </details>
@@ -118,13 +150,7 @@
   </nav>
 </aside>
 <div class="wrap">
-  <header class="top">
-    <div class="brand">
-      <div>
-        <h1 data-i18n="app.title">미시마 도장</h1>
-        <p data-i18n="app.headerNote">철권 입력 연습</p>
-      </div>
-    </div>
+  <div class="top practice-mode-shell">
     <div class="mode-bar">
     <button class="char-open" id="charOpen" type="button" aria-haspopup="dialog" data-i18n-title="char.open"><img id="charOpenFace" width="80" height="80" alt="" draggable="false"><span class="char-open-text"><small data-i18n="char.label">캐릭터</small><b id="charOpenName">카즈야</b></span><span class="char-open-caret" aria-hidden="true">▾</span></button>
     <nav class="modes" role="tablist" data-i18n-aria="modes.aria" aria-label="연습 모드" id="modes">
@@ -140,21 +166,7 @@
       <button role="tab" class="challenge-tab" id="challengeOpen" type="button" aria-selected="false" aria-haspopup="dialog"><svg class="challenge-ico" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 4l11 11M12.5 17.5l5-5M15 15l4.5 4.5M20 4 9 15M6.5 12.5l5 5M9 15l-4.5 4.5"/></svg><span class="challenge-tab-name" data-i18n="challenge.tab">도전 모드</span><small id="challengeTabMode"></small></button>
     </nav>
     </div>
-    <div class="top-right">
-      <button class="notice-btn" id="noticeOpen" type="button" data-i18n-aria="notice.open" data-i18n-title="notice.open" aria-label="공지사항 열기"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg><span data-i18n="notice.button">공지</span><span class="notice-new" id="noticeBadge" data-i18n="notice.new">NEW</span></button>
-      <div class="bgm-player" role="group" data-i18n-aria="bgm.player">
-      <button class="bgm-btn" id="bgmBtn" type="button" aria-pressed="true" data-i18n-aria="bgm.aria" data-i18n-title="bgm.aria" aria-label="배경음 켜기/끄기"><svg viewBox="0 0 24 24" width="27" height="27" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4 6 8H3v8h3l5 4z"/><g class="on"><path d="M15 8a6 6 0 0 1 0 8M18 5a10 10 0 0 1 0 14"/></g><g class="off"><path d="m16 9 6 6m0-6-6 6"/></g></svg></button>
-        <button id="bgmPlay" type="button"><span aria-hidden="true">Ⅱ</span></button>
-        <button id="bgmNext" type="button" data-i18n-aria="bgm.next" data-i18n-title="bgm.next"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 20 20" fill="currentColor"><path d="M4 3v14l10-7zM15 3h2v14h-2z"/></svg></button>
-        <span id="bgmTrack" class="bgm-track"></span>
-      </div>
-      <div class="lang" id="langSel" role="group" aria-label="Language"><button data-lang="ko" aria-pressed="true">한국어</button><button data-lang="en" aria-pressed="false">EN</button><button data-lang="ja" aria-pressed="false">日本語</button></div>
-      <div class="src" id="srcBadge">⌨ 키보드 대기</div>
-      <button class="nick-btn" id="nickBtn" hidden></button>
-      <div class="donate-nudge" id="donateNudge" data-active="false" data-motion="false"><button class="donate-btn" id="donateTop" type="button" hidden data-i18n="donate.btn">🍚 후원하기 🍚</button><div class="donate-bubble" id="donateBubble" role="status" aria-live="polite" hidden data-i18n="donate.bubble">응애… 밥 줘… 🍚</div></div>
-      <div class="visits" id="visits"></div>
-    </div>
-  </header>
+  </div>
 
   <main class="lobby" id="lobby" hidden>
     <div class="lobby-main">
@@ -167,6 +179,7 @@
       <section class="lobby-resources" id="lobbyResources" aria-labelledby="lobbyResourcesTitle">
         <h2 id="lobbyResourcesTitle"><a href="ko/data/" data-page="data/" data-i18n="nav.data">데이터</a></h2>
         <article class="lobby-resource"><h3><a href="ko/data/sidestep/" data-page="data/sidestep/" data-i18n="nav.sidestep">횡신 성능 데이터</a></h3></article>
+        <article class="lobby-resource"><h3><a href="#playerViewer" data-lookup data-i18n="lookup.title">철권 8 전적 조회</a></h3></article>
         <article class="lobby-resource">
           <h3><a id="rankAtlasLink" href="ko/data/rank-atlas/" data-page="data/rank-atlas/" data-i18n="nav.rankAtlas">철권 7·8 계급 분포</a></h3>
           <p data-i18n="nav.rankAtlasNote">현재 시즌에서 고른 계급 이상이 각 시즌에 얼마나 있었는지 비교</p>
@@ -206,6 +219,9 @@
       </form>
       <div class="card-msg" id="postMsg"></div>
     </div>
+  </main>
+  <main id="playerLookup" hidden>
+    <div id="playerViewer"></div>
   </main>
   <main class="reader" id="reader" hidden>
     <div class="reader-bar">
@@ -667,6 +683,10 @@
 @@include js/33-fighter.js
 @@include js/34-share-draw.js
 @@include js/35-dojo3d.js
+@@include pages/rank-atlas/distribution.js
+@@include js/35-player-labels.js
+@@include js/35-player-records.js
+@@include js/35-player-viewer.js
 @@include js/35-replay.js
 @@include pages/pageviews-client.js
 @@include js/35-site-nav.js
