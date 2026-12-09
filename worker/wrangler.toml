@@ -2,6 +2,7 @@
 name = "mishima-dojo-board"
 main = "entry.js"
 compatibility_date = "2025-09-01"
+compatibility_flags = ["fetch_redirect_error"]
 
 # Browser origins allowed to call the API (comma-separated, no trailing slash). Add a custom domain here when one is connected.
 # Anything else gets no CORS headers and 403 on POST, so copies of the page cannot use the leaderboard/posts/visits.
